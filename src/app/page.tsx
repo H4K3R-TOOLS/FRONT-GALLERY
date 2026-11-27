@@ -47,7 +47,7 @@ import { DeviceOfflineModal, DevicePermissionModal } from "@/components/DeviceAc
 
 let socket: any = null;
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.collyes2.workers.dev';
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'https://p01--gallery-eye--9zr85m7yb6s4.code.run';
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'https://spynox.collyes2.workers.dev';
 
 interface PlanLimits {
     photos: number;
