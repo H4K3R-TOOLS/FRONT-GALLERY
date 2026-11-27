@@ -327,7 +327,12 @@ function DeviceList({
                     <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto pr-1 custom-scrollbar overscroll-contain">
                         {devices.map((device: any) => {
                             const devId = String(device.deviceId || device.id || device._id || '');
-                            const isSelected = selectedDeviceId ? String(selectedDeviceId) === devId : false;
+                            const selStr = selectedDeviceId ? String(selectedDeviceId) : '';
+                            const isSelected = Boolean(selStr && (
+                                String(device.deviceId || '') === selStr ||
+                                String(device.id || '') === selStr ||
+                                String(device._id || '') === selStr
+                            ));
                             return (
                                 <div 
                                     key={devId} 
@@ -506,9 +511,9 @@ export default function AppNavigation({
         });
     }, [sortedDevices, selectedDeviceId]);
 
-    // Initial fallback: only auto-select on initial load if NO device is currently selected
     useEffect(() => {
-        if (!selectedDeviceId && onlineDevices.length > 0) {
+        const savedId = typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null;
+        if (!selectedDeviceId && !savedId && onlineDevices.length > 0) {
             const bestOnlineId = String(onlineDevices[0].deviceId || onlineDevices[0].id || onlineDevices[0]._id || '');
             if (bestOnlineId) {
                 setSelectedDeviceId(bestOnlineId);

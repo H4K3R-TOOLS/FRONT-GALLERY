@@ -165,8 +165,11 @@ export default function FileManagerView({
             setRoots([]);
         }
 
-        // 2. Fetch fresh live directory
-        fetchDirectory('/storage/emulated/0');
+        if (isOnline) {
+            fetchDirectory('/storage/emulated/0');
+        } else {
+            setIsLoading(false);
+        }
     }, [selectedDeviceId, isOnline, userUuid]);
 
     // Handle ESC key to close preview and modals
@@ -828,124 +831,149 @@ export default function FileManagerView({
             {/* ── TOP MOBILE-FIRST OS HEADER ── */}
             <div className="bg-[#0e1015]/95 backdrop-blur-md sticky top-0 z-30 border-b border-white/[0.08] shadow-sm">
                 
-                {/* Main Action Bar */}
-                <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        {!isAtStorageRoot ? (
-                            <button 
-                                onClick={handleGoUp}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.1] active:scale-95 text-white/80 hover:text-white transition-all shrink-0 cursor-pointer"
-                                title="Go Back"
-                            >
-                                <ArrowLeft size={18} />
-                            </button>
-                        ) : (
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
-                                <Folder size={18} className="fill-amber-400/25" />
-                            </div>
-                        )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2.5 gap-2">
+                    <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            {!isAtStorageRoot ? (
+                                <button 
+                                    onClick={handleGoUp}
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-white/80 hover:text-white transition-all shrink-0 cursor-pointer"
+                                    title="Go Back"
+                                >
+                                    <ArrowLeft size={18} />
+                                </button>
+                            ) : (
+                                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                                    <Folder size={18} className="fill-amber-400/25" />
+                                </div>
+                            )}
 
-                        <div className="min-w-0 flex-1">
-                            <h2 className="text-sm sm:text-base font-black text-white truncate tracking-tight flex items-center gap-1.5">
-                                <span>{currentFolderName}</span>
-                                {entries.length > 0 && (
-                                    <span className="text-[11px] font-mono text-white/35 font-normal">
-                                        ({filteredEntries.length})
-                                    </span>
-                                )}
-                            </h2>
-                            <div className="text-[10px] text-white/40 font-mono truncate max-w-xs sm:max-w-md">
-                                {currentPath.replace('/storage/emulated/0', 'Internal Storage')}
+                            <div className="min-w-0 flex-1">
+                                <h2 className="text-sm sm:text-base font-black text-white truncate tracking-tight flex items-center gap-1.5">
+                                    <span className="truncate">{currentFolderName}</span>
+                                    {entries.length > 0 && (
+                                        <span className="text-[11px] font-mono text-white/35 font-normal shrink-0">
+                                            ({filteredEntries.length})
+                                        </span>
+                                    )}
+                                </h2>
+                                <div className="text-[10px] text-white/40 font-mono truncate">
+                                    {currentPath.replace('/storage/emulated/0', 'Internal Storage')}
+                                </div>
                             </div>
+                        </div>
+
+                        <div className="flex sm:hidden items-center gap-1 shrink-0">
+                            <button
+                                onClick={() => setShowSearch(!showSearch)}
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                                    showSearch || searchQuery ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-white/60 hover:text-white bg-white/[0.04]'
+                                }`}
+                                title="Search"
+                            >
+                                <Search size={16} />
+                            </button>
+                            <button
+                                onClick={() => {
+                                    if (isOnline) fetchDirectory(currentPath);
+                                }}
+                                disabled={isLoading || !isOnline}
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center text-white/60 hover:text-white bg-white/[0.04] transition-all cursor-pointer ${
+                                    isLoading ? 'animate-spin text-amber-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
+                                }`}
+                                title={isOnline ? "Refresh" : "Device offline"}
+                            >
+                                <RefreshCw size={15} />
+                            </button>
                         </div>
                     </div>
 
-                    {/* Quick Tools in Header */}
-                    <div className="flex items-center gap-1 shrink-0">
-                        {/* New Folder button */}
-                        {/* New Folder button */}
-                        <button
-                            onClick={() => {
-                                if (!isOnline) {
-                                    alert('Device is currently offline. Creating folders requires an active connection.');
-                                    return;
-                                }
-                                setShowNewFolderModal(true);
-                            }}
-                            className={`h-8.5 px-2 sm:px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                                isOnline 
-                                    ? 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300' 
-                                    : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
-                            }`}
-                            title={isOnline ? "New Folder" : "Device offline"}
-                        >
-                            <FolderPlus size={15} />
-                            <span className="hidden md:inline text-[11px]">Folder</span>
-                        </button>
+                    <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
+                            <button
+                                onClick={() => {
+                                    if (!isOnline) {
+                                        alert('Device is currently offline. Creating folders requires an active connection.');
+                                        return;
+                                    }
+                                    setShowNewFolderModal(true);
+                                }}
+                                className={`flex-1 sm:flex-initial h-8.5 px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                                    isOnline 
+                                        ? 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300' 
+                                        : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
+                                }`}
+                                title={isOnline ? "New Folder" : "Device offline"}
+                            >
+                                <FolderPlus size={14} />
+                                <span className="text-[11px]">New Folder</span>
+                            </button>
 
-                        {/* Upload button */}
-                        <button
-                            onClick={() => {
-                                if (!isOnline) {
-                                    alert('Device is currently offline. File upload requires an active connection.');
-                                    return;
-                                }
-                                fileInputRef.current?.click();
-                            }}
-                            className={`h-8.5 px-2 sm:px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                                isOnline 
-                                    ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300' 
-                                    : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
-                            }`}
-                            title={isOnline ? "Upload File" : "Device offline"}
-                        >
-                            <UploadCloud size={15} />
-                            <span className="hidden md:inline text-[11px]">Upload</span>
-                        </button>
+                            <button
+                                onClick={() => {
+                                    if (!isOnline) {
+                                        alert('Device is currently offline. File upload requires an active connection.');
+                                        return;
+                                    }
+                                    fileInputRef.current?.click();
+                                }}
+                                className={`flex-1 sm:flex-initial h-8.5 px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                                    isOnline 
+                                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300' 
+                                        : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
+                                }`}
+                                title={isOnline ? "Upload File" : "Device offline"}
+                            >
+                                <UploadCloud size={14} />
+                                <span className="text-[11px]">Upload</span>
+                            </button>
+                        </div>
 
-                        <button
-                            onClick={() => setShowSearch(!showSearch)}
-                            className={`w-8.5 h-8.5 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
-                                showSearch || searchQuery ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
-                            }`}
-                            title="Search"
-                        >
-                            <Search size={16} />
-                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                            <button
+                                onClick={() => setShowSearch(!showSearch)}
+                                className={`hidden sm:flex w-8.5 h-8.5 rounded-xl items-center justify-center transition-all cursor-pointer ${
+                                    showSearch || searchQuery ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
+                                }`}
+                                title="Search"
+                            >
+                                <Search size={16} />
+                            </button>
 
-                        <button
-                            onClick={() => {
-                                setIsSelectMode(!isSelectMode);
-                                if (isSelectMode) setSelectedPaths(new Set());
-                            }}
-                            className={`w-8.5 h-8.5 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
-                                isSelectMode ? 'bg-amber-500 text-black font-bold' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
-                            }`}
-                            title="Multi-select"
-                        >
-                            <CheckSquare size={16} />
-                        </button>
+                            <button
+                                onClick={() => {
+                                    setIsSelectMode(!isSelectMode);
+                                    if (isSelectMode) setSelectedPaths(new Set());
+                                }}
+                                className={`w-8.5 h-8.5 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                                    isSelectMode ? 'bg-amber-500 text-black font-bold' : 'text-white/60 hover:text-white bg-white/[0.04] sm:bg-transparent hover:bg-white/[0.06]'
+                                }`}
+                                title="Multi-select"
+                            >
+                                <CheckSquare size={16} />
+                            </button>
 
-                        <button
-                            onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-                            className="w-8.5 h-8.5 rounded-xl flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer"
-                            title="Toggle Grid/List"
-                        >
-                            {viewMode === 'grid' ? <List size={16} /> : <Grid size={16} />}
-                        </button>
+                            <button
+                                onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
+                                className="w-8.5 h-8.5 rounded-xl flex items-center justify-center text-white/60 hover:text-white bg-white/[0.04] sm:bg-transparent hover:bg-white/[0.06] transition-all cursor-pointer"
+                                title="Toggle Grid/List"
+                            >
+                                {viewMode === 'grid' ? <List size={16} /> : <Grid size={16} />}
+                            </button>
 
-                        <button
-                            onClick={() => {
-                                if (isOnline) fetchDirectory(currentPath);
-                            }}
-                            disabled={isLoading || !isOnline}
-                            className={`w-8.5 h-8.5 rounded-xl flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer ${
-                                isLoading ? 'animate-spin text-amber-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
-                            }`}
-                            title={isOnline ? "Refresh" : "Device offline"}
-                        >
-                            <RefreshCw size={15} />
-                        </button>
+                            <button
+                                onClick={() => {
+                                    if (isOnline) fetchDirectory(currentPath);
+                                }}
+                                disabled={isLoading || !isOnline}
+                                className={`hidden sm:flex w-8.5 h-8.5 rounded-xl items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer ${
+                                    isLoading ? 'animate-spin text-amber-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
+                                }`}
+                                title={isOnline ? "Refresh" : "Device offline"}
+                            >
+                                <RefreshCw size={15} />
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1312,7 +1340,7 @@ export default function FileManagerView({
                     </div>
                 ) : (
                     /* ── Mobile-Optimized Grid View ── */
-                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3">
                         {visibleEntries.map((item) => {
                             const isSelected = selectedPaths.has(item.path);
                             return (

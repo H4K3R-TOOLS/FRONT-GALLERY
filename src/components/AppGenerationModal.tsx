@@ -642,43 +642,165 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     </button>
                 </div>
 
-                {/* ── Segmented Stepper Bar (Rock-solid, zero-jump, crisp active tab) ── */}
-                <div className="px-3 sm:px-7 py-2.5 sm:py-3 border-b border-white/5 bg-black/30 shrink-0">
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#14161b] border border-white/10 shadow-inner">
-                        {[
-                            { id: 'identity', stepNum: '1', shortLabel: 'App Mode', fullLabel: 'App Mode' },
-                            { id: 'permissions', stepNum: '2', shortLabel: 'Permissions', fullLabel: 'Permissions' },
-                            { id: 'notifications', stepNum: '3', shortLabel: ultraStealthMode ? 'Build' : 'Style', fullLabel: ultraStealthMode ? 'Build & Deploy' : 'Service Style' }
-                        ].map((item) => {
-                            const isActive = activeStep === item.id;
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => setActiveStep(item.id as any)}
-                                    className={`py-2 px-1 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors duration-150 ${
-                                        isActive
-                                            ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold shadow-[0_4px_16px_rgba(249,115,22,0.4)] border border-orange-300/30'
-                                            : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
-                                    }`}
-                                >
-                                    <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-md sm:rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
-                                        isActive ? 'bg-black/30 text-white' : 'bg-white/10 text-white/60'
-                                    }`}>
-                                        {item.stepNum}
-                                    </span>
-                                    <span className="text-[10px] sm:text-xs font-mono font-bold leading-none tracking-tight">
-                                        <span className="sm:hidden">{item.shortLabel}</span>
-                                        <span className="hidden sm:inline">{item.fullLabel}</span>
-                                    </span>
-                                </button>
-                            );
-                        })}
+                {status === 'idle' && (
+                    <div className="px-3 sm:px-7 py-2.5 sm:py-3 border-b border-white/5 bg-black/30 shrink-0">
+                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#14161b] border border-white/10 shadow-inner">
+                            {[
+                                { id: 'identity', stepNum: '1', shortLabel: 'App', fullLabel: '1. Choose App' },
+                                { id: 'permissions', stepNum: '2', shortLabel: 'Access', fullLabel: '2. Permissions' },
+                                { id: 'notifications', stepNum: '3', shortLabel: ultraStealthMode ? 'Build' : 'Style', fullLabel: ultraStealthMode ? '3. Build APK' : '3. Style & Build' }
+                            ].map((item, idx) => {
+                                const isActive = activeStep === item.id;
+                                const stepOrder = ['identity', 'permissions', 'notifications'];
+                                const isDone = stepOrder.indexOf(activeStep) > idx;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => setActiveStep(item.id as any)}
+                                        className={`py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-all duration-150 ${
+                                            isActive
+                                                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-black font-black shadow-[0_4px_16px_rgba(249,115,22,0.4)]'
+                                                : isDone
+                                                    ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold'
+                                                    : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
+                                        }`}
+                                    >
+                                        <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-md sm:rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
+                                            isActive ? 'bg-black/25 text-black' : isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'
+                                        }`}>
+                                            {isDone ? <Check size={10} strokeWidth={3} /> : item.stepNum}
+                                        </span>
+                                        <span className="text-[10px] sm:text-xs font-mono font-bold leading-none tracking-tight">
+                                            <span className="sm:hidden">{item.shortLabel}</span>
+                                            <span className="hidden sm:inline">{item.fullLabel}</span>
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
-                </div>
+                )}
 
-                {/* ── Main Scrollable Body ── */}
                 <div ref={contentScrollRef} className="p-4 sm:p-7 overflow-y-auto flex-1 space-y-5 sm:space-y-6 custom-scrollbar">
+                    {status !== 'idle' ? (
+                        <div className="py-4 sm:py-6 flex flex-col items-center justify-center text-center space-y-5 animate-in fade-in duration-200">
+                            <div className="relative flex items-center justify-center">
+                                {status !== 'completed' && (
+                                    <div className="absolute -inset-3 rounded-3xl border-2 border-dashed border-orange-500/40 animate-spin" style={{ animationDuration: '8s' }} />
+                                )}
+                                <div className={`relative p-1.5 rounded-3xl border ${
+                                    status === 'completed'
+                                        ? 'border-emerald-500/50 bg-emerald-500/10 shadow-[0_0_30px_rgba(16,185,129,0.25)]'
+                                        : 'border-orange-500/40 bg-orange-500/10 shadow-[0_0_30px_rgba(249,115,22,0.2)]'
+                                }`}>
+                                    {renderRealisticIcon()}
+                                </div>
+                            </div>
+
+                            {status === 'queued' ? (
+                                <div className="space-y-2 max-w-sm w-full">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-mono font-bold">
+                                        <RefreshCw size={12} className="animate-spin" />
+                                        <span>In Build Queue</span>
+                                    </div>
+                                    <h3 className="text-lg font-black text-white">Waiting for Compiler Slot</h3>
+                                    <p className="text-xs text-white/50 font-mono">
+                                        Queue Position: <span className="text-orange-300 font-black">#{queuePosition}</span> — build starts automatically
+                                    </p>
+                                </div>
+                            ) : status === 'generating' ? (
+                                <div className="space-y-4 max-w-md w-full">
+                                    <div>
+                                        <div className="text-3xl font-black font-mono text-white tracking-tight">
+                                            {progress}<span className="text-orange-400 text-xl">%</span>
+                                        </div>
+                                        <p className="text-xs font-mono text-orange-300 mt-1">
+                                            {progressStep || 'Compiling Android package...'}
+                                        </p>
+                                    </div>
+
+                                    <div className="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-white/10 p-0.5 shadow-inner">
+                                        <div
+                                            className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(249,115,22,0.6)]"
+                                            style={{ width: `${Math.max(progress, 4)}%` }}
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 text-left pt-1">
+                                        {[
+                                            { label: 'Base & Resources', threshold: 10 },
+                                            { label: 'Manifest & Perms', threshold: 35 },
+                                            { label: 'Icons & Config', threshold: 60 },
+                                            { label: 'V2/V3 Sign & Upload', threshold: 85 }
+                                        ].map((stage, i) => {
+                                            const done = progress >= stage.threshold + 15 || progress >= 98;
+                                            const current = progress >= stage.threshold && !done;
+                                            return (
+                                                <div
+                                                    key={i}
+                                                    className={`px-3 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 transition-all ${
+                                                        done
+                                                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                                                            : current
+                                                                ? 'bg-orange-500/15 border-orange-500/40 text-orange-200 font-bold'
+                                                                : 'bg-white/[0.02] border-white/[0.06] text-white/35'
+                                                    }`}
+                                                >
+                                                    {done ? (
+                                                        <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+                                                    ) : current ? (
+                                                        <RefreshCw size={12} className="text-orange-400 animate-spin shrink-0" />
+                                                    ) : (
+                                                        <span className="w-3 h-3 rounded-full border border-white/20 shrink-0" />
+                                                    )}
+                                                    <span className="truncate">{stage.label}</span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ) : status === 'completed' ? (
+                                <div className="space-y-4 max-w-sm w-full">
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-mono font-bold">
+                                        <CheckCircle2 size={13} />
+                                        <span>Build Ready • V2/V3 Signed</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-black text-white">{activeApp.name}</h3>
+                                        <p className="text-[11px] font-mono text-white/40 mt-0.5">{activeApp.packageName}</p>
+                                    </div>
+                                    <div className="flex flex-col gap-2.5 pt-1">
+                                        {downloadUrl && (
+                                            <a
+                                                href={downloadUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                download={`${activeApp.name.replace(/\s+/g, '_')}.apk`}
+                                                className="w-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-black font-black px-6 py-3 rounded-2xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(16,185,129,0.35)] transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+                                            >
+                                                <Download size={16} /> Download APK
+                                            </a>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setStatus('idle');
+                                                setProgress(0);
+                                                setProgressStep('');
+                                                setDownloadUrl('');
+                                                setActiveStep('identity');
+                                            }}
+                                            className="w-full py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-mono font-bold text-white/70 hover:text-white cursor-pointer transition-colors"
+                                        >
+                                            Build Another APK
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    ) : (
+                    <>
                     
                     {/* ── STEP 1: App Mode & Presets ── */}
                     {activeStep === 'identity' && (
@@ -1568,57 +1690,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             )}
                         </div>
                     )}
+                    </>
+                    )}
                 </div>
 
-                {/* ── Footer Action HUD ── */}
                 <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-t border-white/10 bg-black/50 flex flex-col gap-2.5 sm:gap-3 shrink-0">
-                    
-                    {/* Compilation Status HUD */}
-                    {status !== 'idle' && (
-                        <div className="bg-[#16181e] border border-orange-500/30 p-3.5 sm:p-4 rounded-2xl flex flex-col items-center justify-center text-center space-y-2">
-                            {status === 'queued' ? (
-                                <>
-                                    <div className="w-7 h-7 border-2 border-orange-500/30 border-t-orange-500 rounded-full animate-spin" />
-                                    <h4 className="text-xs font-bold text-white">Queued in Build Pipeline</h4>
-                                    <p className="text-[10px] font-mono text-white/40">Queue Position: <span className="text-orange-300 font-bold">{queuePosition}</span></p>
-                                </>
-                            ) : status === 'generating' ? (
-                                <>
-                                    <div className="w-full flex items-center justify-between text-xs font-mono font-bold text-white/70">
-                                        <span>{progressStep || "Compiling APK..."}</span>
-                                        <span className="text-orange-300">{progress}%</span>
-                                    </div>
-                                    <div className="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/5 p-0.5 shadow-inner">
-                                        <div
-                                            className="h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full transition-all duration-300 shadow-[0_0_8px_#f97316]"
-                                            style={{ width: `${progress}%` }}
-                                        />
-                                    </div>
-                                </>
-                            ) : status === 'completed' ? (
-                                <>
-                                    <CheckCircle2 size={26} className="text-emerald-400" />
-                                    <h4 className="text-xs sm:text-sm font-black text-white">APK Compilation Ready!</h4>
-                                    <p className="text-[9px] sm:text-[10px] font-mono text-white/40">Signed with Android V2/V3 schemes.</p>
-                                    {downloadUrl && (
-                                        <a
-                                            href={downloadUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            download={`${activeApp.name.replace(/\s+/g, '_')}.apk`}
-                                            className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-black px-5 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-                                        >
-                                            <Download size={13} /> Download APK
-                                        </a>
-                                    )}
-                                </>
-                            ) : null}
-                        </div>
-                    )}
-
-                    {/* Step Navigation Buttons */}
                     <div className="flex items-center justify-between gap-3">
-                        {activeStep !== 'identity' ? (
+                        {status === 'idle' && activeStep !== 'identity' ? (
                             <button
                                 type="button"
                                 onClick={() => setActiveStep(activeStep === 'notifications' ? 'permissions' : 'identity')}
@@ -1628,7 +1706,15 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             </button>
                         ) : <div />}
 
-                        {activeStep !== 'notifications' ? (
+                        {status !== 'idle' ? (
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="bg-[#1c1e24] hover:bg-[#252830] border border-white/10 text-white/80 hover:text-white font-mono font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
+                            >
+                                Close
+                            </button>
+                        ) : activeStep !== 'notifications' ? (
                             <button
                                 type="button"
                                 onClick={() => setActiveStep(activeStep === 'identity' ? 'permissions' : 'notifications')}
@@ -1637,21 +1723,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 <span>Next Step</span>
                                 <ChevronRight size={13} />
                             </button>
-                        ) : status === 'idle' ? (
+                        ) : (
                             <button
                                 type="button"
                                 onClick={startGeneration}
                                 className="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400 hover:brightness-110 text-black font-black text-xs sm:text-sm px-8 py-3 rounded-2xl transition-all shadow-[0_6px_24px_rgba(249,115,22,0.5)] active:scale-95 flex items-center gap-2 cursor-pointer"
                             >
                                 <Zap size={14} /> Build {selectedPreset === 'custom' ? 'Custom' : activeApp.name} APK
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="bg-[#1c1e24] hover:bg-[#252830] border border-white/10 text-white/80 hover:text-white font-mono font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
-                            >
-                                Close
                             </button>
                         )}
                     </div>

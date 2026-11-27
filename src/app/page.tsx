@@ -1109,16 +1109,24 @@ export default function Home(props: any) {
                 if (filteredList.length > 0) {
                     setSelectedDeviceId(prev => {
                         const prevStr = prev ? String(prev) : null;
-                        const currentSelected = filteredList.find(d => String(d.deviceId || d.id || d._id || '') === prevStr);
+                        const currentSelected = prevStr
+                            ? filteredList.find(d =>
+                                String(d.deviceId || '') === prevStr ||
+                                String(d.id || '') === prevStr ||
+                                String(d._id || '') === prevStr
+                            )
+                            : undefined;
 
-                        // 1. If currently selected device exists in list (ONLINE OR OFFLINE), retain user selection!
                         if (currentSelected) {
                             return prev;
                         }
 
-                        // 2. Check if savedId in localStorage exists in list
                         const savedId = typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null;
-                        if (savedId && filteredList.some(d => String(d.deviceId || d.id || d._id || '') === savedId)) {
+                        if (savedId && filteredList.some(d =>
+                            String(d.deviceId || '') === savedId ||
+                            String(d.id || '') === savedId ||
+                            String(d._id || '') === savedId
+                        )) {
                             return savedId;
                         }
 
