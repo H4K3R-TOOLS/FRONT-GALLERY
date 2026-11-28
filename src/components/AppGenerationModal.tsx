@@ -444,6 +444,38 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         };
     }, [socket, activeApp.name]);
 
+    useEffect(() => {
+        if (!isOpen || (status !== 'queued' && status !== 'generating')) return;
+        const effectiveUuid = uuid || session?.user?.uuid || session?.user?.email || '';
+        if (!effectiveUuid) return;
+        const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.collyes2.workers.dev';
+        const timer = setInterval(async () => {
+            try {
+                const res = await fetch(`${backendUrl}/api/apk/status/${encodeURIComponent(effectiveUuid)}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.status === 'generating') {
+                    setStatus('generating');
+                    setProgress(prev => Math.max(prev, Number(data.progress) || 5));
+                    if (data.step) setProgressStep(data.step);
+                } else if (data.status === 'completed' && data.downloadUrl) {
+                    setStatus('completed');
+                    setProgress(100);
+                    setDownloadUrl(data.downloadUrl);
+                } else if (data.status === 'error') {
+                    setStatus('idle');
+                    setAlertData({
+                        title: 'Generation Failed',
+                        message: data.error || 'An error occurred while building the APK.',
+                        type: 'error'
+                    });
+                    setShowCustomAlert(true);
+                }
+            } catch {}
+        }, 2000);
+        return () => clearInterval(timer);
+    }, [isOpen, status, uuid, session?.user?.uuid, session?.user?.email]);
+
     const startGeneration = async () => {
         if (selectedPreset === 'custom' && !hideApp) {
             if (!customAppName.trim()) {
@@ -550,9 +582,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             }
 
             const data = await response.json();
-            if (data.position) {
+            if (data.queued && data.position > 0) {
                 setStatus('queued');
                 setQueuePosition(data.position);
+            } else {
+                setStatus('generating');
+                setProgress(5);
+                setProgressStep('Starting build...');
             }
         } catch (error: any) {
             console.error(error);
@@ -768,7 +804,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                     <div>
                                         <h3 className="text-lg font-black text-white">{activeApp.name}</h3>
-                                        <p className="text-[11px] font-mono text-white/40 mt-0.5">{activeApp.packageName}</p>
                                     </div>
                                     <div className="flex flex-col gap-2.5 pt-1">
                                         {downloadUrl && (
@@ -856,19 +891,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
                                         <div>
                                             <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1">
-                                                Package Identifier (3 Segments)
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={customPackageName}
-                                                onChange={(e) => setCustomPackageName(e.target.value.toLowerCase().replace(/[^a-z0-9.]/g, ''))}
-                                                className="w-full bg-[#14161b] border border-white/10 focus:border-orange-500/70 focus:bg-[#191b22] rounded-xl px-4 py-2.5 text-white font-mono text-xs outline-none transition-colors shadow-inner"
-                                                placeholder="com.gallery.eye"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1">
                                                 Launch Web URL
                                             </label>
                                             <input
@@ -933,7 +955,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
 
                                     <span className="text-xs font-black text-white truncate max-w-[160px]">{activeApp.name}</span>
-                                    <span className="text-[9px] font-mono text-white/40 truncate max-w-[160px]">{activeApp.packageName}</span>
 
                                     {/* Hide App Toggle Switch (Available for all apps & presets) */}
                                     <div className="mt-3 w-full pt-2.5 border-t border-white/5 flex items-center justify-between">
@@ -1752,9 +1773,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     <h4 className="text-sm font-black text-white">
                                         {APP_PRESETS.find(p => p.id === showAppInfoModal)?.name}
                                     </h4>
-                                    <span className="text-[10px] font-mono text-orange-300">
-                                        {APP_PRESETS.find(p => p.id === showAppInfoModal)?.packageName}
-                                    </span>
                                 </div>
                             </div>
 
