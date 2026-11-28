@@ -1093,16 +1093,15 @@ export default function Home(props: any) {
                 }
 
                 filteredList.forEach(d => {
-                    const devId = d.deviceId || d.id || d._id;
+                    const devId = String(d.deviceId || d.id || d._id || '');
                     if (!devId) return;
                     const wasOnline = previousOnlineStateRef.current.get(devId);
                     const isNowOnline = !!d.online;
                     const now = Date.now();
                     const lastToast = lastOnlineToastTimeRef.current.get(devId) || 0;
 
-                    // Only trigger toast if NOT initial load AND device was previously offline (false) and came online (true)
-                    // AND at least 30 seconds have passed since last toast for this device
-                    if (!isInitialDeviceSyncRef.current && wasOnline === false && isNowOnline === true && (now - lastToast > 30000)) {
+                    // Trigger toast when transitioning offline/new -> online after initial sync
+                    if (!isInitialDeviceSyncRef.current && wasOnline !== true && isNowOnline === true && (now - lastToast > 30000)) {
                         setDeviceToast({ name: getCleanDeviceName(d), message: 'is now Online' });
                         lastOnlineToastTimeRef.current.set(devId, now);
                         setTimeout(() => setDeviceToast(null), 4000);
@@ -1122,6 +1121,19 @@ export default function Home(props: any) {
                             )
                             : undefined;
 
+                        // Keep current selection ONLY if it is currently online
+                        if (currentSelected && currentSelected.online) {
+                            return prev;
+                        }
+
+                        // If current is offline or missing, auto-select the first online device if one is live
+                        const firstOnline = filteredList.find(d => d.online);
+                        if (firstOnline) {
+                            const onlineId = String(firstOnline.deviceId || firstOnline.id || firstOnline._id || '');
+                            try { localStorage.setItem('selectedDeviceId', onlineId); } catch {}
+                            return onlineId;
+                        }
+
                         if (currentSelected) {
                             return prev;
                         }
@@ -1135,15 +1147,7 @@ export default function Home(props: any) {
                             return savedId;
                         }
 
-                        // 3. Fallback: prefer first online device if no active selection
-                        const firstOnline = filteredList.find(d => d.online);
-                        if (firstOnline) {
-                            const onlineId = String(firstOnline.deviceId || firstOnline.id || firstOnline._id || '');
-                            try { localStorage.setItem('selectedDeviceId', onlineId); } catch {}
-                            return onlineId;
-                        }
-
-                        // 4. Fallback to first device in list
+                        // Fallback to first device in list
                         const firstId = String(filteredList[0].deviceId || filteredList[0].id || filteredList[0]._id || '');
                         try { localStorage.setItem('selectedDeviceId', firstId); } catch {}
                         return firstId;
@@ -1159,9 +1163,20 @@ export default function Home(props: any) {
 
                 if (isOnline) {
                     deletedDevicesRef.current.delete(devId);
+                    const wasOnline = previousOnlineStateRef.current.get(devId);
+                    const now = Date.now();
+                    const lastToast = lastOnlineToastTimeRef.current.get(devId) || 0;
+                    if (!isInitialDeviceSyncRef.current && wasOnline !== true && (now - lastToast > 30000)) {
+                        const existingDev = devicesRef.current.find(d => String(d.deviceId || d.id || d._id || '') === devId);
+                        const toastLabel = existingDev ? getCleanDeviceName(existingDev) : getCleanDeviceName(data);
+                        setDeviceToast({ name: toastLabel, message: 'is now Online' });
+                        lastOnlineToastTimeRef.current.set(devId, now);
+                        setTimeout(() => setDeviceToast(null), 4000);
+                    }
                 } else if (deletedDevicesRef.current.has(devId)) {
                     return;
                 }
+                previousOnlineStateRef.current.set(devId, isOnline);
 
                 setDevices(prev => {
                     const match = prev.some(d => String(d.deviceId || d.id || d._id || '') === devId);
@@ -1171,6 +1186,7 @@ export default function Home(props: any) {
                                 deviceId: devId,
                                 id: devId,
                                 name: data.name || data.model || 'Android Device',
+                                model: data.model || data.name || 'Android Device',
                                 online: true,
                                 lastSeen: data.lastSeen || new Date()
                             }, ...prev];
@@ -1184,6 +1200,17 @@ export default function Home(props: any) {
                         return d;
                     });
                 });
+
+                if (isOnline) {
+                    const curSelId = selectedDeviceIdRef.current;
+                    const curSelDev = curSelId
+                        ? devicesRef.current.find(d => String(d.deviceId || d.id || d._id || '') === String(curSelId))
+                        : null;
+                    if (!curSelDev || !curSelDev.online) {
+                        setSelectedDeviceId(devId);
+                        try { localStorage.setItem('selectedDeviceId', devId); } catch {}
+                    }
+                }
             });
 
             socket.on("device_info_data", (data: any) => {
