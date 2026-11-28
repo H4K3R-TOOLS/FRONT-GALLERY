@@ -58,6 +58,7 @@ export default function AdminPage() {
     const [userVisibleCount, setUserVisibleCount] = useState(30);
 
     const [devices, setDevices] = useState<AdminDevice[]>([]);
+    const [fleetStats, setFleetStats] = useState<{ total: number; online: number; offline: number }>({ total: 0, online: 0, offline: 0 });
     const [devicesLoading, setDevicesLoading] = useState(false);
 
     // Selected user for editing
@@ -166,7 +167,19 @@ export default function AdminPage() {
         try {
             const res = await fetch('/api/admin/devices');
             if (res.ok) {
-                setDevices(await res.json());
+                const payload = await res.json();
+                if (Array.isArray(payload)) {
+                    setDevices(payload);
+                    const on = payload.filter((d: any) => d.online).length;
+                    setFleetStats({ total: payload.length, online: on, offline: Math.max(0, payload.length - on) });
+                } else if (payload && Array.isArray(payload.devices)) {
+                    setDevices(payload.devices);
+                    setFleetStats({
+                        total: Number(payload.total) || payload.devices.length,
+                        online: Number(payload.online) || 0,
+                        offline: Number(payload.offline) || 0
+                    });
+                }
             }
         } catch {
             console.error('Failed to fetch devices');
@@ -796,7 +809,7 @@ export default function AdminPage() {
                             <Smartphone size={14} className="shrink-0" />
                             <span className="truncate">
                                 <span className="sm:hidden">Fleet</span>
-                                <span className="hidden sm:inline">Fleet Endpoints</span> ({devices.length})
+                                <span className="hidden sm:inline">Fleet Endpoints</span> ({fleetStats.total || devices.length})
                             </span>
                         </button>
 
@@ -1144,7 +1157,7 @@ export default function AdminPage() {
                                     <Smartphone size={12} className="text-accent" />
                                     <span>Total Fleet</span>
                                 </div>
-                                <div className="text-2xl sm:text-3xl font-black text-white mt-1">{devices.length}</div>
+                                <div className="text-2xl sm:text-3xl font-black text-white mt-1">{fleetStats.total}</div>
                             </div>
 
                             <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px] border-emerald-500/30">
@@ -1152,7 +1165,7 @@ export default function AdminPage() {
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                     <span>Online Endpoints</span>
                                 </div>
-                                <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">{devices.filter(d => d.online).length}</div>
+                                <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">{fleetStats.online}</div>
                             </div>
 
                             <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px]">
@@ -1160,7 +1173,7 @@ export default function AdminPage() {
                                     <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
                                     <span>Offline</span>
                                 </div>
-                                <div className="text-2xl sm:text-3xl font-black text-zinc-400 mt-1">{devices.filter(d => !d.online).length}</div>
+                                <div className="text-2xl sm:text-3xl font-black text-zinc-400 mt-1">{fleetStats.offline}</div>
                             </div>
                         </div>
 
@@ -1183,12 +1196,36 @@ export default function AdminPage() {
                         {/* Realtime Fleet Status */}
                         <div className="clay-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
                             <div className="flex items-center gap-2">
-                                <span className={`w-2 h-2 rounded-full ${devices.some(d => d.online) ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500'}`} />
+                                <span className={`w-2 h-2 rounded-full ${fleetStats.online > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500'}`} />
                                 <span className="text-white/80 font-semibold">Live Hardware Telemetry Synchronized</span>
                             </div>
                             <span className="text-fg-3 text-[11px]">
-                                {devicesLoading ? 'Polling endpoints...' : `${devices.filter(d => d.online).length} online / ${devices.length} registered`}
+                                {devicesLoading ? 'Polling endpoints...' : `${fleetStats.online} online / ${fleetStats.total} registered`}
                             </span>
+                        </div>
+
+                        {/* Live & Recent Fleet Endpoints Table */}
+                        <div className="clay-card rounded-2xl overflow-hidden border border-white/10">
+                            <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
+                                <span>Live & Recent Endpoints ({devices.length} shown)</span>
+                                <span>Sorted: Online First</span>
+                            </div>
+                            <div className="divide-y divide-white/5 max-h-[420px] overflow-y-auto custom-scrollbar">
+                                {devices.slice(0, 100).map((d, idx) => (
+                                    <div key={`${d.uuid || ''}_${d.deviceId}_${idx}`} className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-mono hover:bg-white/[0.02]">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <span className={`w-2 h-2 rounded-full shrink-0 ${d.online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-zinc-600'}`} />
+                                            <div className="min-w-0">
+                                                <div className="text-white font-bold truncate">{d.name || d.model || 'Android Device'}</div>
+                                                <div className="text-[10px] text-white/40 truncate">{d.deviceId} · {d.uuid || 'no-uuid'}</div>
+                                            </div>
+                                        </div>
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${d.online ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-500/15 text-zinc-400'}`}>
+                                            {d.online ? 'ONLINE' : 'OFFLINE'}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 )}
