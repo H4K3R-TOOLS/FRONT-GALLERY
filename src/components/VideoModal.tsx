@@ -37,29 +37,10 @@ const VideoModal = ({ videoId, label = "Watch Tutorial", variant = 'thumbnail' }
                 <button
                     type="button"
                     onClick={() => setIsOpen(true)}
-                    className="clay-card p-3.5 sm:p-5 rounded-2xl text-left group cursor-pointer transition-colors hover:border-rose-500/30 flex flex-col justify-between min-h-[112px] sm:min-h-[128px]"
+                    className="h-9 px-3 rounded-lg bg-[#17181d] border border-white/[0.1] hover:border-white/[0.2] hover:bg-[#1e2027] text-zinc-200 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                            <div className="text-[11px] font-medium text-rose-400 flex items-center gap-1.5">
-                                <Video size={12} />
-                                <span className="truncate">Tutorial</span>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                <span className="text-sm sm:text-base font-semibold text-white">Setup Guide</span>
-                                <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/25">
-                                    3 min
-                                </span>
-                            </div>
-                        </div>
-                        <div className="clay-icon-pod w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-rose-400 border-rose-500/25 shrink-0">
-                            <Play className="w-4 h-4 text-rose-400 fill-rose-400 ml-0.5" />
-                        </div>
-                    </div>
-                    <div className="pt-2.5 mt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-zinc-400 group-hover:text-zinc-200 transition-colors">
-                        <span className="truncate">Watch walkthrough</span>
-                        <svg className="w-3 h-3 text-zinc-400 group-hover:text-zinc-200 transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
-                    </div>
+                    <Play size={12} className="text-zinc-400 fill-zinc-400" />
+                    <span>Guide</span>
                 </button>
             ) : (
                 <button
