@@ -990,7 +990,7 @@ export default function Home(props: any) {
             }
 
             socket = io(SOCKET_URL, {
-                transports: ["websocket", "polling"],
+                transports: ["polling", "websocket"],
                 upgrade: true,
                 reconnection: true,
                 reconnectionAttempts: Infinity,
