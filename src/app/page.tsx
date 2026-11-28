@@ -230,7 +230,7 @@ export default function Home(props: any) {
                 }
             }
 
-            const cachedDevs = localStorage.getItem('galleryeye_cached_devices');
+            const cachedDevs = savedUuid ? localStorage.getItem(`galleryeye_cached_devices_${savedUuid}`) : null;
             if (cachedDevs) {
                 try {
                     const parsed = JSON.parse(cachedDevs);
@@ -1087,7 +1087,10 @@ export default function Home(props: any) {
                     return { ...d, name };
                 });
                 setDevices(enhancedList);
-                try { localStorage.setItem('galleryeye_cached_devices', JSON.stringify(enhancedList)); } catch {}
+                const cacheUuid = (session?.user as any)?.uuid || localStorage.getItem('galleryeye_user_uuid') || localStorage.getItem('galleryeye_last_uuid') || '';
+                if (cacheUuid) {
+                    try { localStorage.setItem(`galleryeye_cached_devices_${cacheUuid}`, JSON.stringify(enhancedList)); } catch {}
+                }
 
                 filteredList.forEach(d => {
                     const devId = d.deviceId || d.id || d._id;
