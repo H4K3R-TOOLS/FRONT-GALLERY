@@ -21,6 +21,8 @@ interface VoiceViewProps {
     capturedVoice: any[];
     setDeleteConfirmation: (data: { isOpen: boolean; ids: string[] }) => void;
     selectedDeviceId: string | null;
+    audioError?: string | null;
+    onDismissAudioError?: () => void;
 }
 
 export default function VoiceView({
@@ -37,12 +39,28 @@ export default function VoiceView({
     stopVoiceRecording,
     capturedVoice,
     setDeleteConfirmation,
-    selectedDeviceId
+    selectedDeviceId,
+    audioError,
+    onDismissAudioError
 }: VoiceViewProps) {
     const [voiceMode, setVoiceMode] = useState<'live' | 'record'>('live');
 
     return (
         <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-in fade-in zoom-in-95 duration-400 pb-16">
+            {audioError && (
+                <div className="clay-card-error px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border border-rose-500/30 bg-rose-500/10">
+                    <p className="text-xs sm:text-sm font-semibold text-rose-200 font-mono">{audioError}</p>
+                    {onDismissAudioError && (
+                        <button
+                            type="button"
+                            onClick={onDismissAudioError}
+                            className="text-xs font-bold text-rose-300 hover:text-white px-2 py-1 rounded-lg bg-white/5 cursor-pointer shrink-0"
+                        >
+                            Dismiss
+                        </button>
+                    )}
+                </div>
+            )}
             
             {/* ── Clean Top Segment Switcher ── */}
             <div className="clay-card p-3 sm:p-4 flex items-center justify-between gap-3">

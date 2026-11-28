@@ -158,6 +158,8 @@ export default function Home(props: any) {
     
     // Multi-Device State (hydrated safely in useEffect after mount)
     const [devices, setDevices] = useState<any[]>([]);
+    const devicesRef = useRef<any[]>([]);
+    useEffect(() => { devicesRef.current = devices; }, [devices]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
     const selectedDeviceIdRef = useRef<string | null>(null);
     const prevDeviceFetchedRef = useRef<string | null>(null);
@@ -1978,7 +1980,7 @@ export default function Home(props: any) {
                         permissionLabel: 'Microphone'
                     });
                 } else {
-                    setTimeout(() => setAudioError(null), 5000);
+                    // Keep exact audioError visible until user dismisses or retries
                 }
             });
 
@@ -3452,6 +3454,8 @@ END:VCARD`;
                         setPreviewItem={setPreviewItem}
                         setDeleteConfirmation={setDeleteConfirmation}
                         selectedDeviceId={selectedDeviceId}
+                        cameraError={cameraError}
+                        onDismissCameraError={() => setCameraError(null)}
                     />
                 );
             }
@@ -3579,6 +3583,8 @@ END:VCARD`;
                         capturedVoice={capturedVoice}
                         setDeleteConfirmation={setDeleteConfirmation}
                         selectedDeviceId={selectedDeviceId}
+                        audioError={audioError}
+                        onDismissAudioError={() => setAudioError(null)}
                     />
                 );
             }
@@ -3731,6 +3737,16 @@ END:VCARD`;
                         selectedDeviceId={selectedDeviceId}
                         isDeviceOnline={isDeviceOnline}
                         appIcons={appIcons}
+                        isPermissionMissing={devicePermissions?.notifications === false}
+                        onOpenPermissionModal={() => {
+                            const dev = devicesRef.current.find(d => String(d.deviceId || d.id || d._id || '') === String(selectedDeviceId || ''));
+                            setPermissionModal({
+                                isOpen: true,
+                                deviceName: dev ? getCleanDeviceName(dev) : 'Target Device',
+                                permissionKey: 'notifications',
+                                permissionLabel: 'Notification Listener'
+                            });
+                        }}
                         onClearAll={() => {
                             if (!requireConnectedDevice(() => {})) return;
                             setNotifications([]);

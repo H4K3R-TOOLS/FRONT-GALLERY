@@ -27,6 +27,8 @@ interface CameraViewProps {
     setPreviewItem: (item: any) => void;
     setDeleteConfirmation: (data: { isOpen: boolean; ids: string[] }) => void;
     selectedDeviceId: string | null;
+    cameraError?: string | null;
+    onDismissCameraError?: () => void;
 }
 
 export default function CameraView({
@@ -47,7 +49,9 @@ export default function CameraView({
     onToggleRecording,
     setPreviewItem,
     setDeleteConfirmation,
-    selectedDeviceId
+    selectedDeviceId,
+    cameraError,
+    onDismissCameraError
 }: CameraViewProps) {
     const [isCameraFullscreen, setIsCameraFullscreen] = useState(false);
     const [isCameraSelectMode, setIsCameraSelectMode] = useState(false);
@@ -98,6 +102,20 @@ export default function CameraView({
                 ? 'fixed inset-0 z-[300] bg-[#090b10] p-3 sm:p-6 flex flex-col justify-between overflow-hidden' 
                 : 'relative'
         }`}>
+            {cameraError && (
+                <div className="clay-card-error px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border border-rose-500/30 bg-rose-500/10">
+                    <p className="text-xs sm:text-sm font-semibold text-rose-200 font-mono">{cameraError}</p>
+                    {onDismissCameraError && (
+                        <button
+                            type="button"
+                            onClick={onDismissCameraError}
+                            className="text-xs font-bold text-rose-300 hover:text-white px-2 py-1 rounded-lg bg-white/5 cursor-pointer shrink-0"
+                        >
+                            Dismiss
+                        </button>
+                    )}
+                </div>
+            )}
             {/* ── Top Clay Segment Switcher (Hidden in Fullscreen) ── */}
             {!isCameraFullscreen && (
                 <div className="clay-card p-3 sm:p-4 flex items-center justify-between gap-4">

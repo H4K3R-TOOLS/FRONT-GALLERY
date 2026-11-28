@@ -193,7 +193,12 @@ export default function FileManagerView({
         const handleDirContents = (data: any) => {
             setIsLoading(false);
             if (data.error) {
-                console.warn('[FileManager] Directory fetch error:', data.error);
+                const msg = String(data.error);
+                const lower = msg.toLowerCase();
+                if (lower.includes('permission') || lower.includes('denied') || lower.includes('eacces') || lower.includes('security')) {
+                    setIsAllFilesManager(false);
+                }
+                alert(`File Manager error: ${msg}`);
                 return;
             }
 

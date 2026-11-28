@@ -12,6 +12,8 @@ interface NotificationsViewProps {
     isDeviceOnline: boolean;
     appIcons: Record<string, string>;
     onClearAll: () => void;
+    isPermissionMissing?: boolean;
+    onOpenPermissionModal?: () => void;
 }
 
 interface AppFilter {
@@ -37,7 +39,9 @@ export default function NotificationsView({
     selectedDeviceId,
     isDeviceOnline,
     appIcons,
-    onClearAll
+    onClearAll,
+    isPermissionMissing,
+    onOpenPermissionModal
 }: NotificationsViewProps) {
     const [selectedNotifApp, setSelectedNotifApp] = useState('all');
     const [selectedNotification, setSelectedNotification] = useState<any>(null);
@@ -107,6 +111,22 @@ export default function NotificationsView({
             </div>
 
             {/* ── Notification Feed Reel ── */}
+            {isPermissionMissing && (
+                <div className="clay-card px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border border-amber-500/30 bg-amber-500/10">
+                    <p className="text-xs font-semibold text-amber-200 font-mono">
+                        Notification Listener permission is not enabled on this target device.
+                    </p>
+                    {onOpenPermissionModal && (
+                        <button
+                            type="button"
+                            onClick={onOpenPermissionModal}
+                            className="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border border-amber-500/30 cursor-pointer shrink-0"
+                        >
+                            Details
+                        </button>
+                    )}
+                </div>
+            )}
             <div className="clay-card p-3.5 sm:p-5 flex flex-col min-h-[420px] max-h-[75vh] overflow-y-auto custom-scrollbar space-y-2.5 sm:space-y-3">
                 {filteredNotifs.length === 0 ? (
                     <div className="my-auto flex flex-col items-center justify-center text-center gap-3 p-8 text-white/30">
