@@ -34,14 +34,30 @@ const VideoModal = ({ videoId, label = "Watch Tutorial", variant = 'thumbnail' }
                     </div>
                 </button>
             ) : variant === 'card' ? (
-                <button
-                    type="button"
+                <div
                     onClick={() => setIsOpen(true)}
-                    className="h-9 px-3 rounded-lg bg-[#17181d] border border-white/[0.1] hover:border-white/[0.2] hover:bg-[#1e2027] text-zinc-200 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    className="clay-card p-4 sm:p-5 rounded-2xl relative overflow-hidden group cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99] flex flex-col justify-between min-h-[130px]"
                 >
-                    <Play size={12} className="text-zinc-400 fill-zinc-400" />
-                    <span>Guide</span>
-                </button>
+                    <div className="flex items-start justify-between">
+                        <div className="space-y-1">
+                            <div className="text-[10px] font-mono font-black text-rose-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                <span>Step-by-Step Guide</span>
+                            </div>
+                            <div className="flex items-center gap-2 pt-0.5">
+                                <span className="text-sm sm:text-base font-extrabold text-white tracking-wide font-mono">Watch Tutorial</span>
+                                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono uppercase tracking-wider">3 MIN GUIDE</span>
+                            </div>
+                        </div>
+                        <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-rose-400 border-rose-500/30 group-hover:scale-110 transition-transform shrink-0">
+                            <Play className="w-4 h-4 text-rose-400 fill-rose-400 ml-0.5" />
+                        </div>
+                    </div>
+                    <div className="pt-2.5 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-white/40 group-hover:text-rose-300 transition-colors">
+                        <span>Learn endpoint setup & control</span>
+                        <svg className="w-3.5 h-3.5 text-white/40 group-hover:text-rose-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+                    </div>
+                </div>
             ) : (
                 <button
                     onClick={() => setIsOpen(true)}

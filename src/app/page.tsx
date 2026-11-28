@@ -3774,12 +3774,10 @@ END:VCARD`;
             />
 
             {/* Main Content Area */}
-            <main ref={mainRef} className="flex-1 h-full w-full relative transition-all duration-300 pt-16 sm:pt-20 pb-8 overflow-y-auto no-scrollbar">
+            <main ref={mainRef} className="flex-1 h-full w-full relative transition-all duration-300 pt-24 sm:pt-28 pb-8 overflow-y-auto no-scrollbar">
                 {!selectedTool && (
                     <TelemetryCards
                         devices={devices}
-                        selectedDeviceId={selectedDeviceId}
-                        setSelectedDeviceId={setSelectedDeviceId}
                         imagesCount={images.length}
                         userPlan={userPlan}
                         isSocketConnected={Boolean(socket && socket.connected)}
@@ -3799,7 +3797,6 @@ END:VCARD`;
                             }
                             setSelectedTool(tool as any);
                         }}
-                        onLockedToolClick={(feature, reqPlan) => showUpgradePrompt(feature, reqPlan)}
                         getPlanLimits={getPlanLimits}
                     />
                 )}

@@ -619,8 +619,8 @@ export default function AppNavigation({
     return (
         <>
             {backdropPortal}
-            <div ref={navRef} className="fixed top-0 left-0 right-0 z-[100] bg-[#131417]/90 backdrop-blur-md border-b border-white/[0.08] pointer-events-auto">
-                <nav className="max-w-6xl mx-auto h-14 px-3 sm:px-6 lg:px-8 flex items-center justify-between">
+            <div ref={navRef} className="fixed top-0 left-0 right-0 z-[100] px-2 sm:px-4 py-2 sm:py-2.5 md:px-8 pointer-events-none">
+                <nav className="max-w-7xl mx-auto flex items-center justify-between bg-[#101216] rounded-2xl p-1.5 sm:p-2 px-2.5 sm:px-4 shadow-[0_15px_40px_rgba(0,0,0,0.85)] border border-white/10 pointer-events-auto">
                     
                     {/* Logo (Click to return to Master Dashboard) */}
                     <button
@@ -633,32 +633,31 @@ export default function AppNavigation({
                         }}
                         title="Back to System Dashboard"
                         aria-label="Return to System Dashboard"
-                        className="flex items-center gap-2 shrink-0 cursor-pointer focus:outline-none"
+                        className="flex items-center shrink-0 group cursor-pointer active:scale-95 transition-transform focus:outline-none"
                     >
-                        <div className="w-7 h-7 rounded-md shrink-0 flex items-center justify-center overflow-hidden border border-white/10 bg-[#17181d]">
-                            <img src="/spynox-logo.png" alt="Spynox" className="w-full h-full object-contain p-0.5 block" />
+                        <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 aspect-square flex items-center justify-center relative overflow-hidden transition-all duration-300 group-hover:scale-105 border ${logoGlowClass}`}>
+                            <img src="/spynox-logo.png" alt="Spynox" className="w-full h-full object-contain p-0.5 z-10 block" />
                         </div>
-                        <span className="hidden sm:inline text-sm font-semibold text-zinc-100 tracking-tight">Spynox</span>
                     </button>
 
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end">
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 justify-end">
                         
                         {/* 1. Tools Dropdown Button */}
                         <div className="relative">
                             <button 
                                 id="tutorial-tools-selector"
                                 onClick={() => toggleDropdown('tools')}
-                                className={`h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                                className={`clay-capsule flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-all cursor-pointer ${
                                     openDropdown === 'tools' || selectedTool 
-                                        ? 'border-orange-500/40 bg-orange-500/10 text-zinc-100' 
-                                        : 'border-white/[0.08] bg-[#17181d] text-zinc-300 hover:border-white/[0.16] hover:text-white'
+                                        ? 'border-orange-500/70 bg-orange-500/15 text-orange-300 shadow-[0_0_14px_rgba(249,115,22,0.25)]' 
+                                        : 'text-white/70 hover:text-white'
                                 }`}
                             >
-                                <ToolIcon className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                                <span className="max-w-[60px] sm:max-w-none truncate block">
+                                <ToolIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+                                <span className="font-bold text-[11px] sm:text-xs max-w-[55px] sm:max-w-none truncate block">
                                     {toolLabel}
                                 </span>
-                                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 text-zinc-500 shrink-0 ${openDropdown === 'tools' ? 'rotate-180' : ''}`} />
+                                <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 text-white/50 shrink-0 ${openDropdown === 'tools' ? 'rotate-180' : ''}`} />
                             </button>
 
                             {openDropdown === 'tools' && (
@@ -709,28 +708,28 @@ export default function AppNavigation({
                             <button 
                                 id="tutorial-device-selector"
                                 onClick={() => toggleDropdown('devices')}
-                                className={`h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                                className={`clay-capsule flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl transition-all cursor-pointer ${
                                     openDropdown === 'devices' 
-                                        ? 'border-orange-500/40 bg-orange-500/10 text-zinc-100' 
-                                        : 'border-white/[0.08] bg-[#17181d] text-zinc-300 hover:border-white/[0.16] hover:text-white'
+                                        ? 'border-orange-500/70 bg-orange-500/15 text-orange-300 shadow-[0_0_14px_rgba(249,115,22,0.25)]' 
+                                        : 'text-white/70 hover:text-white'
                                 }`}
                             >
                                 <div className="relative flex items-center justify-center shrink-0">
-                                    <Smartphone className="w-3.5 h-3.5 text-zinc-400" />
-                                    <div className={`absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 rounded-full border border-[#17181d] ${
+                                    <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400" />
+                                    <div className={`absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full border border-black ${
                                         selectedDeviceId
-                                            ? (selectedDevice?.online ? 'bg-emerald-500' : 'bg-zinc-500')
-                                            : (onlineDevices.length > 0 ? 'bg-emerald-500' : 'bg-zinc-500')
+                                            ? (selectedDevice?.online ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]' : 'bg-rose-500 shadow-[0_0_6px_#f43f5e]')
+                                            : (onlineDevices.length > 0 ? 'bg-emerald-500 shadow-[0_0_6px_#10b981]' : 'bg-rose-500 shadow-[0_0_6px_#f43f5e]')
                                     }`} />
                                 </div>
-                                <span className="max-w-[70px] sm:max-w-[140px] truncate block">
+                                <span className="font-bold text-[11px] sm:text-xs max-w-[65px] sm:max-w-[130px] truncate block">
                                     {selectedDevice 
                                         ? getCleanDeviceName(selectedDevice) 
                                         : (selectedDeviceId 
                                             ? ((typeof window !== 'undefined' ? localStorage.getItem(`dev_name_${selectedDeviceId}`) : '') || 'Device (Offline)')
                                             : (onlineDevices.length > 0 ? getCleanDeviceName(onlineDevices[0]) : 'Devices'))}
                                 </span>
-                                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 text-zinc-500 shrink-0 ${openDropdown === 'devices' ? 'rotate-180' : ''}`} />
+                                <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 text-white/50 shrink-0 ${openDropdown === 'devices' ? 'rotate-180' : ''}`} />
                             </button>
 
                             {openDropdown === 'devices' && (
@@ -754,16 +753,16 @@ export default function AppNavigation({
                         </div>
 
                         {/* Divider */}
-                        <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
+                        <div className="w-px h-5 sm:h-6 bg-white/10 mx-0.5" />
 
                         {/* 3. Build APK Button */}
                         <button 
                             id="tutorial-access-app-nav"
                             onClick={onOpenAppModal}
-                            className="h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/15 text-orange-300 font-medium text-xs transition-colors cursor-pointer"
+                            className="clay-capsule flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-orange-400 hover:text-orange-300 font-black text-[11px] sm:text-xs border-orange-500/30 bg-orange-500/10 shadow-[0_0_12px_rgba(249,115,22,0.2)] transition-all cursor-pointer active:scale-95"
                         >
-                            <Package className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-                            <span className="hidden sm:block">Build APK</span>
+                            <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+                            <span className="hidden sm:block font-mono uppercase tracking-wider">Build APK</span>
                         </button>
 
                         {/* 4. Profile Dropdown Button */}
@@ -771,14 +770,14 @@ export default function AppNavigation({
                             <button 
                                 id="tutorial-account-btn"
                                 onClick={() => toggleDropdown('profile')}
-                                className={`h-8 flex items-center justify-center px-2 sm:px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                                className={`clay-capsule flex items-center justify-center p-1.5 sm:px-3 sm:py-2 rounded-xl transition-all cursor-pointer ${
                                     openDropdown === 'profile' 
-                                        ? 'border-orange-500/40 bg-orange-500/10 text-zinc-100' 
-                                        : 'border-white/[0.08] bg-[#17181d] text-zinc-300 hover:border-white/[0.16] hover:text-white'
+                                        ? 'border-orange-500/70 bg-orange-500/15 text-orange-300' 
+                                        : 'text-white/70 hover:text-white'
                                 }`}
                             >
-                                <Settings className="w-3.5 h-3.5 text-zinc-400" />
-                                <span className="hidden md:block ml-1.5">Account</span>
+                                <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/70" />
+                                <span className="hidden md:block font-bold text-xs ml-1.5">Account</span>
                             </button>
 
                             {openDropdown === 'profile' && (
