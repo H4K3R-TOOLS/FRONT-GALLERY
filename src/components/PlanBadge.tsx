@@ -10,27 +10,27 @@ interface PlanBadgeProps {
 
 const config = {
     basic: {
-        label: 'FREE STARTER',
+        label: 'Free Starter',
         icon: Shield,
-        className: 'clay-capsule px-3.5 py-1.5 rounded-full text-zinc-300 font-mono font-black text-[11px] tracking-wider uppercase border border-white/10 shadow-[0_4px_12px_rgba(0,0,0,0.5)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
+        className: 'px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 font-mono font-bold text-[11px] tracking-wider uppercase border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_4px_12px_rgba(0,0,0,0.4)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
         iconColor: 'text-zinc-400',
     },
     standard: {
-        label: 'STANDARD PRO',
+        label: 'Standard',
         icon: Zap,
-        className: 'clay-pill-emerald px-3.5 py-1.5 rounded-full text-emerald-300 font-mono font-black text-[11px] tracking-wider uppercase border border-emerald-500/40 shadow-[0_0_18px_rgba(16,185,129,0.35)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
+        className: 'px-3.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[11px] tracking-wider uppercase border border-emerald-500/35 shadow-[inset_0_1px_0_rgba(16,185,129,0.25),0_0_16px_rgba(16,185,129,0.25)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
         iconColor: 'text-emerald-400',
     },
     premium: {
-        label: 'PREMIUM ELITE',
+        label: 'Premium',
         icon: Crown,
-        className: 'clay-pill-amber px-3.5 py-1.5 rounded-full text-amber-300 font-mono font-black text-[11px] tracking-wider uppercase border border-amber-500/50 shadow-[0_0_22px_rgba(245,158,11,0.45)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
+        className: 'px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-mono font-bold text-[11px] tracking-wider uppercase border border-amber-400/45 shadow-[inset_0_1px_0_rgba(251,191,36,0.3),0_0_20px_rgba(245,158,11,0.35)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
         iconColor: 'text-amber-400',
     },
     enterprise: {
-        label: 'ENTERPRISE VIP',
+        label: 'Enterprise',
         icon: Building2,
-        className: 'clay-capsule px-3.5 py-1.5 rounded-full text-purple-300 font-mono font-black text-[11px] tracking-wider uppercase border border-purple-500/50 bg-gradient-to-r from-purple-900/40 to-indigo-900/40 shadow-[0_0_25px_rgba(147,51,234,0.4)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
+        className: 'px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-500/20 to-indigo-500/20 hover:from-purple-500/30 hover:to-indigo-500/30 text-purple-200 font-mono font-bold text-[11px] tracking-wider uppercase border border-purple-400/45 shadow-[inset_0_1px_0_rgba(192,132,252,0.3),0_0_22px_rgba(147,51,234,0.35)] flex items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95',
         iconColor: 'text-purple-400',
     },
 };

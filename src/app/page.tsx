@@ -1823,10 +1823,17 @@ export default function Home(props: any) {
                         const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
                         const outRate = ctx.sampleRate;
                         const gainNode = ctx.createGain();
+                        const compressor = ctx.createDynamicsCompressor();
+                        compressor.threshold.value = -24;
+                        compressor.knee.value = 30;
+                        compressor.ratio.value = 6;
+                        compressor.attack.value = 0.003;
+                        compressor.release.value = 0.15;
                         const analyser = ctx.createAnalyser();
                         analyser.fftSize = 256;
-                        gainNode.gain.value = 0.8;
-                        gainNode.connect(analyser);
+                        gainNode.gain.value = 0.85;
+                        gainNode.connect(compressor);
+                        compressor.connect(analyser);
                         analyser.connect(ctx.destination);
 
                         const processor = ctx.createScriptProcessor(2048, 0, 1);
@@ -1844,7 +1851,7 @@ export default function Home(props: any) {
                         audioLastSampleRef.current = 0;
                         audioUnderrunCountRef.current = 0;
 
-                        const warmupSamples = Math.floor(outRate * 0.3);
+                        const warmupSamples = Math.floor(outRate * 0.15);
 
                         processor.onaudioprocess = (e: AudioProcessingEvent) => {
                             const output = e.outputBuffer.getChannelData(0);
