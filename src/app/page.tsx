@@ -3778,6 +3778,8 @@ END:VCARD`;
                 {!selectedTool && (
                     <TelemetryCards
                         devices={devices}
+                        selectedDeviceId={selectedDeviceId}
+                        setSelectedDeviceId={setSelectedDeviceId}
                         imagesCount={images.length}
                         userPlan={userPlan}
                         isSocketConnected={Boolean(socket && socket.connected)}
@@ -3797,6 +3799,7 @@ END:VCARD`;
                             }
                             setSelectedTool(tool as any);
                         }}
+                        onLockedToolClick={(feature, reqPlan) => showUpgradePrompt(feature, reqPlan)}
                         getPlanLimits={getPlanLimits}
                     />
                 )}
