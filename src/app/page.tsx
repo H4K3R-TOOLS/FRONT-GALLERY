@@ -306,7 +306,7 @@ export default function Home(props: any) {
             localStorage.removeItem('selectedDeviceId');
             setDevicePermissions(null);
         }
-    }, [selectedDeviceId, devices, userUuid]);
+    }, [selectedDeviceId, devices, userUuid, socket]);
 
     useEffect(() => {
         if (!selectedDeviceId) {
@@ -1626,11 +1626,29 @@ export default function Home(props: any) {
             socket.on("permission_status", (data: any) => {
                 setIsCheckingPermissions(false);
                 if (data?.permissions) {
-                    setDevicePermissions(data.permissions);
-                    const devId = data?.deviceId || selectedDeviceIdRef.current || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : '');
-                    if (devId) {
-                        setDevicePermissionsMap(prev => ({ ...prev, [devId]: data.permissions }));
-                        try { localStorage.setItem(`permissions_${devId}`, JSON.stringify(data.permissions)); } catch {}
+                    const activeSel = selectedDeviceIdRef.current || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : '') || '';
+                    const devId = data?.deviceId || activeSel;
+                    const matchedDev = devicesRef.current.find(d => {
+                        const keys = [d.deviceId, d.id, d._id].filter(Boolean).map(String);
+                        return (devId && keys.includes(String(devId))) || (activeSel && keys.includes(String(activeSel)));
+                    });
+                    const allKeys = Array.from(new Set(
+                        [devId, activeSel, matchedDev?.deviceId, matchedDev?.id, matchedDev?._id]
+                            .filter(Boolean)
+                            .map(String)
+                    ));
+                    if (!devId || !activeSel || allKeys.includes(String(activeSel))) {
+                        setDevicePermissions(data.permissions);
+                    }
+                    if (allKeys.length > 0) {
+                        setDevicePermissionsMap(prev => {
+                            const next = { ...prev };
+                            allKeys.forEach(k => {
+                                next[k] = data.permissions;
+                                try { localStorage.setItem(`permissions_${k}`, JSON.stringify(data.permissions)); } catch {}
+                            });
+                            return next;
+                        });
                     }
                     // Auto-close permission modal if the required permission is now granted
                     setPermissionModal(prev => {
@@ -3202,6 +3220,12 @@ END:VCARD`;
 
             // Only block if permissions telemetry exists AND the specific permission is verified to be false (not granted)
             if (perms && perms[requiredPermission] === false) {
+                if (socket && userUuid && resolvedId) {
+                    socket.emit("check_permissions", {
+                        uuid: userUuid,
+                        targetDeviceId: resolvedId
+                    });
+                }
                 setPermissionModal({
                     isOpen: true,
                     deviceName: devName,
