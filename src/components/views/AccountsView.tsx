@@ -17,17 +17,44 @@ function isValidEmail(raw: string): boolean {
     return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(trimmed);
 }
 
-function isValidPhoneNumber(raw: string): boolean {
+function isPakistaniCarrier(carrier?: string): boolean {
+    if (!carrier || typeof carrier !== 'string') return false;
+    return /\((?:pk)\)|\b(jazz|zong|telenor|ufone|warid|scom|ptcl)\b/i.test(carrier);
+}
+
+function normalizePhoneDisplay(raw: string): string {
+    const trimmed = raw.trim();
+    const digits = trimmed.replace(/[^0-9]/g, '');
+    if (digits.length === 11 && digits.startsWith('03')) {
+        return `+92${digits.slice(1)}`;
+    }
+    if (digits.length === 12 && digits.startsWith('923')) {
+        return `+${digits}`;
+    }
+    return trimmed;
+}
+
+function isValidPhoneNumber(raw: string, carrier?: string): boolean {
     if (!raw || typeof raw !== 'string') return false;
     const lower = raw.toLowerCase();
-    if (lower.includes('whatsapp') || lower.includes('meet') || lower.includes('google') || lower.includes('business') || lower.includes('telegram')) {
+    if (lower.includes('whatsapp') || lower.includes('meet') || lower.includes('google') || lower.includes('business') || lower.includes('telegram') || lower.includes('viber')) {
         return false;
     }
     if (/[a-zA-Z]/.test(raw)) {
         return false;
     }
-    const digits = raw.replace(/[^0-9]/g, '');
-    return digits.length >= 8 && digits.length <= 15;
+    const trimmed = raw.trim();
+    const digits = trimmed.replace(/[^0-9]/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+        return false;
+    }
+    // Filter out bare 10-digit Telegram/app user IDs (e.g. 6334892856, 8032879445) on PK SIMs
+    if (isPakistaniCarrier(carrier) && !trimmed.startsWith('+')) {
+        if (!/^((?:92)?3\d{9}|03\d{9})$/.test(digits)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 export default function AccountsView({ device, onRefresh, isLoading }: AccountsViewProps) {
@@ -102,20 +129,23 @@ export default function AccountsView({ device, onRefresh, isLoading }: AccountsV
         return list;
     }, [rawGmails]);
 
+    const carrier = typeof device?.carrier === 'string' ? device.carrier.trim() : '';
+
     const phoneNumbers = useMemo(() => {
-        const seen = new Set<string>();
+        const seenTails = new Set<string>();
         const list: string[] = [];
         for (const p of rawPhones) {
-            if (isValidPhoneNumber(p)) {
-                const norm = p.trim();
-                if (!seen.has(norm)) {
-                    seen.add(norm);
+            if (isValidPhoneNumber(p, carrier)) {
+                const norm = normalizePhoneDisplay(p);
+                const tail10 = norm.replace(/[^0-9]/g, '').slice(-10);
+                if (!seenTails.has(tail10)) {
+                    seenTails.add(tail10);
                     list.push(norm);
                 }
             }
         }
         return list;
-    }, [rawPhones]);
+    }, [rawPhones, carrier]);
 
     const visibleItems = useMemo(() => {
         const list: { id: string; type: 'email' | 'phone'; value: string }[] = [];
@@ -198,6 +228,12 @@ export default function AccountsView({ device, onRefresh, isLoading }: AccountsV
                     >
                         Numbers ({phoneNumbers.length})
                     </button>
+
+                    {carrier && (
+                        <span className="clay-capsule px-3 py-2 rounded-xl text-[11px] font-mono font-bold text-orange-300/80 border-orange-500/20">
+                            SIM: {carrier}
+                        </span>
+                    )}
                 </div>
             </div>
 
