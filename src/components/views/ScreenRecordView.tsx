@@ -6,7 +6,7 @@ import {
     AlertTriangle, AlertCircle, X,
     Zap, Shield, Repeat2, Monitor,
     Wifi, Battery, Smartphone, Sparkles,
-    Film, RefreshCw
+    Film, RefreshCw, Maximize2, Minimize2
 } from 'lucide-react';
 
 interface ScreenRecordViewProps {
@@ -76,6 +76,24 @@ export default function ScreenRecordView({
     const [playingRec,   setPlayingRec]   = useState<SavedRecording | null>(null);
     const [showSimpleWarn, setShowSimpleWarn] = useState(false);
     const [isSaving,       setIsSaving]       = useState(false);
+    const [showGuideModal, setShowGuideModal] = useState(false);
+    const [isGuideExpanded, setIsGuideExpanded] = useState(false);
+
+    useEffect(() => {
+        try {
+            if (!localStorage.getItem('spynox_screen_guide_seen')) {
+                setShowGuideModal(true);
+            }
+        } catch {}
+    }, []);
+
+    const closeGuideModal = useCallback(() => {
+        try {
+            localStorage.setItem('spynox_screen_guide_seen', '1');
+        } catch {}
+        setShowGuideModal(false);
+        setIsGuideExpanded(false);
+    }, []);
 
     const isRecordingRef = useRef(false);
     isRecordingRef.current = isRecording;
@@ -392,6 +410,69 @@ export default function ScreenRecordView({
                 </div>
             )}
 
+            {/* ── First-time / On-demand Screen Mirror Video Guide Modal ── */}
+            {showGuideModal && (
+                <div
+                    className="fixed inset-0 z-[850] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+                    onClick={closeGuideModal}
+                >
+                    <div
+                        className={`w-full ${isGuideExpanded ? 'max-w-5xl' : 'max-w-xl'} bg-[#13151b] border border-orange-500/30 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.85)] transition-all duration-200`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
+                                    <Monitor size={18} />
+                                </div>
+                                <div className="min-w-0">
+                                    <h3 className="text-sm font-black text-white truncate">Screen Mirror Guide</h3>
+                                    <p className="text-[10px] font-mono text-white/45 truncate">Quick walkthrough — reopen anytime from the Guide button</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsGuideExpanded(!isGuideExpanded)}
+                                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+                                    title={isGuideExpanded ? 'Shrink player' : 'Enlarge player'}
+                                >
+                                    {isGuideExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={closeGuideModal}
+                                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
+                                    title="Close"
+                                >
+                                    <X size={14} />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="rounded-2xl overflow-hidden bg-black border border-white/10">
+                            <video
+                                src="/videos/screen-mirror-guide.mp4"
+                                controls
+                                playsInline
+                                preload="metadata"
+                                className={`w-full ${isGuideExpanded ? 'max-h-[75vh]' : 'max-h-[55vh]'} object-contain bg-black`}
+                            />
+                        </div>
+
+                        <div className="flex justify-end">
+                            <button
+                                type="button"
+                                onClick={closeGuideModal}
+                                className="px-5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider cursor-pointer transition-transform active:scale-95"
+                            >
+                                Got It
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* ── Top Bar / Status ── */}
             <div className="clay-card p-3 sm:p-4 flex items-center justify-between gap-3 border border-orange-500/20">
                 <div className="flex items-center gap-3 min-w-0">
@@ -411,6 +492,15 @@ export default function ScreenRecordView({
                 </div>
 
                 <div className="shrink-0 flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setShowGuideModal(true)}
+                        className="px-2.5 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-300 hover:bg-orange-500/25 transition-all cursor-pointer flex items-center gap-1.5 text-[11px] font-mono font-bold"
+                        title="Watch Screen Mirror Guide"
+                    >
+                        <Play size={12} />
+                        <span>Guide</span>
+                    </button>
                     <button
                         type="button"
                         onClick={fetchCloudRecordings}
