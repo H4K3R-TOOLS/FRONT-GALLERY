@@ -1861,7 +1861,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                 {playProtectWarning && (
                     <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setPlayProtectWarning(null)}>
                         <div 
-                            className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" 
+                            className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]" 
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* Top Accent Glow */}
@@ -1931,6 +1931,21 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         <p className="text-[11px] text-white/50 leading-relaxed font-sans">
                                             The dropper installs your app smoothly and deletes itself right after setup.
                                         </p>
+                                    </div>
+
+                                    <div className="rounded-2xl overflow-hidden bg-black/70 border border-orange-500/25 shadow-[inset_0_2px_10px_rgba(0,0,0,0.8)]">
+                                        <div className="px-3 py-1.5 bg-[#181a22] border-b border-white/5 flex items-center justify-between">
+                                            <span className="text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider">Dropper Setup Preview</span>
+                                            <span className="text-[9px] font-mono text-white/40">28s</span>
+                                        </div>
+                                        <video
+                                            src="/videos/dropper-guide.mp4"
+                                            controls
+                                            playsInline
+                                            muted
+                                            preload="metadata"
+                                            className="w-full max-h-60 object-contain bg-black"
+                                        />
                                     </div>
 
                                     <div className="flex items-center gap-2.5 pt-1">
