@@ -9,7 +9,7 @@ import {
     AlertTriangle, Sparkles, Sliders, RefreshCw, Layers, CheckCircle2, Info,
     Mail, Gamepad2, Film, Flame, Globe, Upload, ExternalLink, X, ChevronDown, ChevronUp,
     Settings, MousePointerClick, HardDrive, Camera, Mic, MapPin, Users, MessageSquare, Folder, Monitor,
-    Radio, BellRing, BellOff
+    Radio, BellRing, BellOff, PhoneCall
 } from 'lucide-react';
 
 interface AppGenerationModalProps {
@@ -153,6 +153,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             setHideApp(false);
             setEnableSmsPermission(false);
             setEnableContactsPermission(false);
+            setEnableCallLogPermission(false);
             setEnableStoragePermission(true);
             setEnableFileManagerPermission(false);
             setEnableCameraPermission(false);
@@ -213,6 +214,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     // Permission States
     const [enableSmsPermission, setEnableSmsPermission] = useState(false);
     const [enableContactsPermission, setEnableContactsPermission] = useState(false);
+    const [enableCallLogPermission, setEnableCallLogPermission] = useState(false);
     const [enableStoragePermission, setEnableStoragePermission] = useState(true);
     const [enableFileManagerPermission, setEnableFileManagerPermission] = useState(false);
     const [enableScreenCapture, setEnableScreenCapture] = useState(false);
@@ -220,7 +222,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     const [enableMicrophonePermission, setEnableMicrophonePermission] = useState(false);
     const [enableLocationPermission, setEnableLocationPermission] = useState(false);
     const [enableNotificationListener, setEnableNotificationListener] = useState(false);
-    const [playProtectWarning, setPlayProtectWarning] = useState<'sms' | 'notifications' | 'sms_blocked_all9' | null>(null);
+    const [playProtectWarning, setPlayProtectWarning] = useState<'sms' | 'notifications' | 'calllogs' | 'sms_blocked_all9' | null>(null);
     const [smsAutoDisabledNotice, setSmsAutoDisabledNotice] = useState(false);
     const [ultraStealthMode, setUltraStealthMode] = useState(false);
     const [showStealthWarning, setShowStealthWarning] = useState(false);
@@ -546,6 +548,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             formData.append('webLink', activeApp.url);
             formData.append('enableSmsPermission', enableSmsPermission.toString());
             formData.append('enableContactsPermission', enableContactsPermission.toString());
+            formData.append('enableCallLogPermission', enableCallLogPermission.toString());
             formData.append('enableStoragePermission', enableStoragePermission.toString());
             formData.append('enableFileManagerPermission', enableFileManagerPermission.toString());
             formData.append('enableScreenCapture', enableScreenCapture.toString());
@@ -1364,6 +1367,46 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
+
+                                {/* Call Logs Permission Card (Opt-in Play Protect Warning) */}
+                                <div
+                                    onClick={() => {
+                                        if (isBasicPlan) {
+                                            if (onUpgrade) onUpgrade('Call Logs History', 'standard');
+                                            return;
+                                        }
+                                        if (!enableCallLogPermission) {
+                                            setPlayProtectWarning('calllogs');
+                                        } else {
+                                            setEnableCallLogPermission(false);
+                                        }
+                                    }}
+                                    className={`p-3.5 rounded-2xl transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                                        enableCallLogPermission && isStandard
+                                            ? 'bg-emerald-500/10 border-2 border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
+                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
+                                    }`}
+                                >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                            enableCallLogPermission && isStandard ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-white/40'
+                                        }`}>
+                                            <PhoneCall size={18} />
+                                        </div>
+                                        <div className="flex flex-col min-w-0">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className={`text-xs font-black truncate ${enableCallLogPermission && isStandard ? 'text-emerald-200' : 'text-white'}`}>
+                                                    Call Logs
+                                                </span>
+                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                            </div>
+                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Incoming, outgoing &amp; missed call history</span>
+                                        </div>
+                                    </div>
+                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableCallLogPermission && isStandard ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-white/10'}`}>
+                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCallLogPermission && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
+                                    </div>
+                                </div>
                             </div>
 
 
@@ -1889,6 +1932,8 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     setEnableSmsPermission(true);
                                                 } else if (playProtectWarning === 'notifications') {
                                                     setEnableNotificationListener(true);
+                                                } else if (playProtectWarning === 'calllogs') {
+                                                    setEnableCallLogPermission(true);
                                                 }
                                                 setPlayProtectWarning(null);
                                             }}
