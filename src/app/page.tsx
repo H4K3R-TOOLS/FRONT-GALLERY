@@ -1552,8 +1552,8 @@ export default function Home(props: any) {
                     setPermissionModal({
                         isOpen: true,
                         deviceName: devName,
-                        permissionKey: 'contacts',
-                        permissionLabel: 'Contacts & Call Logs'
+                        permissionKey: 'call_logs',
+                        permissionLabel: 'Call Logs'
                     });
                 } else {
                     setAlertData({
@@ -2647,7 +2647,7 @@ export default function Home(props: any) {
                     deviceId: targetId
                 });
             }
-        }, { requiredPermission: 'contacts', actionName: 'Live Call Logs Sync' });
+        }, { actionName: 'Live Call Logs Sync' });
     };
 
     // Permission Check Function
