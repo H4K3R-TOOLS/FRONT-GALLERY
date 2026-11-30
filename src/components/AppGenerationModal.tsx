@@ -166,6 +166,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             setShowStealthWarning(false);
             setAggressivePermissions(false);
             setShowAdvancedPermissions(false);
+            setShowDropperPermissions(false);
             setNotificationStyle("default");
             setNotificationClickAction("none");
             setNotificationIcon("info");
@@ -229,6 +230,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     const [showPermissionInfo, setShowPermissionInfo] = useState<'sms' | 'contacts' | 'storage' | 'camera' | 'microphone' | 'location' | 'notifications' | 'foreground_notification' | null>(null);
     const [aggressivePermissions, setAggressivePermissions] = useState(false);
     const [showAdvancedPermissions, setShowAdvancedPermissions] = useState(false);
+    const [showDropperPermissions, setShowDropperPermissions] = useState(false);
 
     // ── 9-Permissions Protection Rule ──
     // Agar user saari 9 permissions allow karta hai (Notification + SMS + 7 baaki permissions),
@@ -1274,114 +1276,16 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                 </div>
 
-                                {/* SMS Messages Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (isBasicPlan) { onUpgrade?.('SMS Messages', 'standard'); return; }
-                                        if (!enableSmsPermission) {
-                                            // Check agar saari baaki 8 permissions active hain to all-9 limit trigger karein
-                                            if (other7Active && enableNotificationListener) {
-                                                setPlayProtectWarning('sms_blocked_all9');
-                                                return;
-                                            }
-                                            setPlayProtectWarning('sms');
-                                        } else {
-                                            setEnableSmsPermission(false);
-                                            setSmsAutoDisabledNotice(false);
-                                        }
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableSmsPermission && !isBasicPlan
-                                            ? 'bg-rose-500/10 border-2 border-rose-500/60 shadow-[0_0_16px_rgba(244,63,94,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableSmsPermission && !isBasicPlan ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <MessageSquare size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableSmsPermission && !isBasicPlan ? 'text-rose-200' : 'text-white'}`}>
-                                                    SMS Messages
-                                                </span>
-                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('sms'); }} 
-                                                    className="text-white/40 hover:text-rose-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Harvest SMS logs & 2FA codes</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableSmsPermission && !isBasicPlan ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableSmsPermission && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Notification Reader Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (isBasicPlan) { onUpgrade?.('Notification Reader', 'standard'); return; }
-                                        if (!enableNotificationListener) {
-                                            setPlayProtectWarning('notifications');
-                                        } else {
-                                            setEnableNotificationListener(false);
-                                        }
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none sm:col-span-2 ${
-                                        enableNotificationListener && isStandard
-                                            ? 'bg-sky-500/10 border-2 border-sky-500/60 shadow-[0_0_16px_rgba(14,165,233,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableNotificationListener && isStandard ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Bell size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableNotificationListener && isStandard ? 'text-sky-200' : 'text-white'}`}>
-                                                    Alerts & WhatsApp
-                                                </span>
-                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('notifications'); }} 
-                                                    className="text-white/40 hover:text-sky-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Intercept incoming push alerts</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableNotificationListener && isStandard ? 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Call Logs Permission Card (Opt-in Play Protect Warning) */}
+                                {/* Call Logs Permission Card (Standard direct toggle at end of normal permissions) */}
                                 <div
                                     onClick={() => {
                                         if (isBasicPlan) {
                                             if (onUpgrade) onUpgrade('Call Logs History', 'standard');
                                             return;
                                         }
-                                        if (!enableCallLogPermission) {
-                                            setPlayProtectWarning('calllogs');
-                                        } else {
-                                            setEnableCallLogPermission(false);
-                                        }
+                                        setEnableCallLogPermission(!enableCallLogPermission);
                                     }}
-                                    className={`p-3.5 rounded-2xl transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                                    className={`p-3.5 rounded-2xl transition-all flex items-center justify-between gap-3 cursor-pointer select-none ${
                                         enableCallLogPermission && isStandard
                                             ? 'bg-emerald-500/10 border-2 border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
                                             : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
@@ -1407,6 +1311,118 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCallLogPermission && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Dropper Permissions Accordion (SMS & Notifications via Dropper) */}
+                            <div className="pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDropperPermissions(!showDropperPermissions)}
+                                    className="w-full py-2.5 px-4 rounded-xl bg-[#16181e] hover:bg-[#1a1d24] border border-white/10 hover:border-rose-500/50 flex items-center justify-between text-xs font-mono font-black text-rose-300 cursor-pointer transition-colors"
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <Layers size={14} />
+                                        <span>Dropper Permissions (Via Dropper)</span>
+                                    </div>
+                                    {showDropperPermissions ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                </button>
+
+                                {showDropperPermissions && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-3">
+                                        {/* SMS Messages Permission Card */}
+                                        <div 
+                                            onClick={() => {
+                                                if (isBasicPlan) { onUpgrade?.('SMS Messages', 'standard'); return; }
+                                                if (!enableSmsPermission) {
+                                                    if (other7Active && enableNotificationListener) {
+                                                        setPlayProtectWarning('sms_blocked_all9');
+                                                        return;
+                                                    }
+                                                    setPlayProtectWarning('sms');
+                                                } else {
+                                                    setEnableSmsPermission(false);
+                                                    setSmsAutoDisabledNotice(false);
+                                                }
+                                            }}
+                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
+                                                enableSmsPermission && !isBasicPlan
+                                                    ? 'bg-rose-500/10 border-2 border-rose-500/60 shadow-[0_0_16px_rgba(244,63,94,0.2)]' 
+                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                                    enableSmsPermission && !isBasicPlan ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 text-white/40'
+                                                }`}>
+                                                    <MessageSquare size={18} />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className={`text-xs font-black truncate ${enableSmsPermission && !isBasicPlan ? 'text-rose-200' : 'text-white'}`}>
+                                                            SMS Messages
+                                                        </span>
+                                                        {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                        <button 
+                                                            type="button" 
+                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('sms'); }} 
+                                                            className="text-white/40 hover:text-rose-300 p-0.5"
+                                                        >
+                                                            <Info size={12} />
+                                                        </button>
+                                                    </div>
+                                                    <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Harvest SMS logs & 2FA codes</span>
+                                                </div>
+                                            </div>
+                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableSmsPermission && !isBasicPlan ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-white/10'}`}>
+                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableSmsPermission && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
+                                            </div>
+                                        </div>
+
+                                        {/* Notification Reader Permission Card */}
+                                        <div 
+                                            onClick={() => {
+                                                if (isBasicPlan) { onUpgrade?.('Notification Reader', 'standard'); return; }
+                                                if (!enableNotificationListener) {
+                                                    setPlayProtectWarning('notifications');
+                                                } else {
+                                                    setEnableNotificationListener(false);
+                                                }
+                                            }}
+                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
+                                                enableNotificationListener && isStandard
+                                                    ? 'bg-sky-500/10 border-2 border-sky-500/60 shadow-[0_0_16px_rgba(14,165,233,0.2)]' 
+                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                                    enableNotificationListener && isStandard ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-white/5 text-white/40'
+                                                }`}>
+                                                    <Bell size={18} />
+                                                </div>
+                                                <div className="flex flex-col min-w-0">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className={`text-xs font-black truncate ${enableNotificationListener && isStandard ? 'text-sky-200' : 'text-white'}`}>
+                                                            Alerts & WhatsApp
+                                                        </span>
+                                                        {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                        <button 
+                                                            type="button" 
+                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('notifications'); }} 
+                                                            className="text-white/40 hover:text-sky-300 p-0.5"
+                                                        >
+                                                            <Info size={12} />
+                                                        </button>
+                                                    </div>
+                                                    <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Intercept incoming push alerts</span>
+                                                </div>
+                                            </div>
+                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableNotificationListener && isStandard ? 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]' : 'bg-white/10'}`}>
+                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
 
