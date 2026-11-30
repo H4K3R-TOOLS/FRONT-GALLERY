@@ -10,12 +10,13 @@ import {
     Image as ImageIcon, MessageSquare, Users, Flashlight, Vibrate, Camera, 
     Bell, Mic, Settings, LogOut, Smartphone, Download, Menu, X, ChevronDown, 
     Check, Play, Square, Video, RefreshCw, Search, Trash2, CheckSquare, Folder, Maximize, Minimize, Settings2, Package, Activity, Crown, Zap, Building2, MapPin,
-    Monitor, MessageCircle, Wallpaper
+    Monitor, MessageCircle, Wallpaper, PhoneCall
 } from 'lucide-react';
 import AppNavigation from "@/components/AppNavigation";
 import GalleryView from "@/components/views/GalleryView";
 import SmsView from "@/components/views/SmsView";
 import ContactsView from "@/components/views/ContactsView";
+import CallLogsView from "@/components/views/CallLogsView";
 import CameraView from "@/components/views/CameraView";
 import ScreenRecordView from "@/components/views/ScreenRecordView";
 import VoiceView from "@/components/views/VoiceView";
@@ -82,7 +83,7 @@ interface HomeProps {
     initialTool?: string | null;
 }
 
-export type ToolType = 'gallery' | 'files' | 'wavoice' | 'sms' | 'contacts' | 'torch' | 'flashlight' | 'vibration' | 'wallpaper' | 'camera' | 'screen' | 'notifications' | 'audio' | 'location' | 'device_info' | 'accounts';
+export type ToolType = 'gallery' | 'files' | 'wavoice' | 'sms' | 'contacts' | 'calllogs' | 'torch' | 'flashlight' | 'vibration' | 'wallpaper' | 'camera' | 'screen' | 'notifications' | 'audio' | 'location' | 'device_info' | 'accounts';
 
 const normalizeTool = (raw: string | null | undefined): ToolType | null => {
     if (!raw) return null;
@@ -95,7 +96,8 @@ const normalizeTool = (raw: string | null | undefined): ToolType | null => {
     if (clean === 'wallpaper' || clean === 'wallpapers' || clean === 'background') return 'wallpaper';
     if (clean === 'device-info' || clean === 'deviceinfo' || clean === 'specs') return 'device_info';
     if (clean === 'account' || clean === 'accounts' || clean === 'sim') return 'accounts';
-    if (['gallery', 'files', 'wavoice', 'sms', 'contacts', 'flashlight', 'vibration', 'wallpaper', 'camera', 'screen', 'notifications', 'audio', 'location', 'device_info', 'accounts'].includes(clean)) {
+    if (clean === 'calllogs' || clean === 'call-logs' || clean === 'call_logs' || clean === 'calls') return 'calllogs';
+    if (['gallery', 'files', 'wavoice', 'sms', 'contacts', 'calllogs', 'flashlight', 'vibration', 'wallpaper', 'camera', 'screen', 'notifications', 'audio', 'location', 'device_info', 'accounts'].includes(clean)) {
         return clean as any;
     }
     return null;
@@ -424,6 +426,16 @@ export default function Home(props: any) {
                         }
                     }).catch(() => {});
 
+                fetch(`${BACKEND_URL}/api/call-logs/${uuid}?deviceId=${targetDevId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (selectedDeviceIdRef.current !== targetDevId) return;
+                        if (data && Array.isArray(data.callLogs)) {
+                            setCallLogsList(data.callLogs);
+                            try { localStorage.setItem(`galleryeye_calllogs_${uuid}_${targetDevId}`, JSON.stringify(data.callLogs)); } catch {}
+                        }
+                    }).catch(() => {});
+
                 fetch(`${BACKEND_URL}/api/sms/${uuid}?deviceId=${targetDevId}`)
                     .then(res => res.json())
                     .then(data => {
@@ -703,6 +715,10 @@ export default function Home(props: any) {
     const [contactsList, setContactsList] = useState<any[]>([]);
     const [isFetchingContacts, setIsFetchingContacts] = useState(false);
     const [contactsSearchQuery, setContactsSearchQuery] = useState('');
+
+    // Call Logs State
+    const [callLogsList, setCallLogsList] = useState<any[]>([]);
+    const [isFetchingCallLogs, setIsFetchingCallLogs] = useState(false);
 
     // Notification Monitoring State
     const [notifications, setNotifications] = useState<any[]>([]);
@@ -1489,6 +1505,59 @@ export default function Home(props: any) {
                 } else {
                     setAlertData({
                         title: 'SMS Error',
+                        message: errorMessage,
+                        type: 'error'
+                    });
+                    setShowCustomAlert(true);
+                }
+            });
+
+            // Call Logs Event Listeners with Strict Device Isolation
+            const handleCallLogsReceived = (data: any) => {
+                setIsFetchingCallLogs(false);
+                const logsArray = Array.isArray(data) ? data : (data.callLogs || data.list || data.data || []);
+                const devId = data?.deviceId;
+                const uuid = session?.user?.uuid;
+
+                if (devId && uuid && Array.isArray(logsArray) && logsArray.length > 0) {
+                    try {
+                        localStorage.setItem(`galleryeye_calllogs_${uuid}_${devId}`, JSON.stringify(logsArray));
+                    } catch {}
+                }
+
+                if (devId && selectedDeviceIdRef.current && devId !== selectedDeviceIdRef.current) {
+                    return;
+                }
+
+                if (Array.isArray(logsArray)) {
+                    setCallLogsList(logsArray);
+                }
+            };
+            socket.on("call_logs_list", handleCallLogsReceived);
+
+            socket.on("call_logs_error", (data: any) => {
+                setIsFetchingCallLogs(false);
+                const errorMessage = data?.message || data?.error || 'Failed to fetch call logs.';
+                const lower = String(errorMessage).toLowerCase();
+                const isPermError = lower.includes("permission") || lower.includes("denied") || lower.includes("security");
+                if (isPermError) {
+                    const activeDevId = selectedDeviceIdRef.current || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : '') || '';
+                    const activeDev = devices.find(d => {
+                        const d1 = String(d.deviceId || '');
+                        const d2 = String(d.id || '');
+                        const d3 = String(d._id || '');
+                        return d1 === String(activeDevId) || d2 === String(activeDevId) || d3 === String(activeDevId);
+                    });
+                    const devName = activeDev ? getCleanDeviceName(activeDev) : 'Target Device';
+                    setPermissionModal({
+                        isOpen: true,
+                        deviceName: devName,
+                        permissionKey: 'contacts',
+                        permissionLabel: 'Contacts & Call Logs'
+                    });
+                } else {
+                    setAlertData({
+                        title: 'Call Logs Error',
                         message: errorMessage,
                         type: 'error'
                     });
@@ -2557,6 +2626,30 @@ export default function Home(props: any) {
         }, { requiredPermission: 'contacts', actionName: 'Live Contacts Sync' });
     };
 
+    const fetchCallLogs = () => {
+        const uuid = session?.user?.uuid;
+        if (!uuid) return;
+        setIsFetchingCallLogs(true);
+        if (selectedDeviceId) {
+            try {
+                const cached = localStorage.getItem(`galleryeye_calllogs_${uuid}_${selectedDeviceId}`);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) setCallLogsList(parsed);
+                }
+            } catch {}
+        }
+        requireConnectedDevice((targetId) => {
+            if (socket) {
+                socket.emit("get_call_logs", {
+                    uuid,
+                    targetDeviceId: targetId,
+                    deviceId: targetId
+                });
+            }
+        }, { requiredPermission: 'contacts', actionName: 'Live Call Logs Sync' });
+    };
+
     // Permission Check Function
     const checkPermissions = () => {
         requireConnectedDevice((targetId) => {
@@ -3406,6 +3499,36 @@ END:VCARD`;
                         fetchContacts={fetchContacts}
                         isFetchingContacts={isFetchingContacts}
                         downloadContactsAsVcf={downloadContactsAsVcf}
+                    />
+                );
+            }
+            case 'calllogs': {
+                if (!planLimits.contacts) {
+                    return (
+                        <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
+                            <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-emerald-400 border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.25)] mb-4">
+                                <PhoneCall className="w-8 h-8 text-emerald-400" />
+                            </div>
+                            <h3 className="text-lg font-black text-white mb-2">Call Logs History</h3>
+                            <p className="text-xs text-white/50 mb-6 leading-relaxed">
+                                Full incoming, outgoing, and missed call history with durations and CSV export is available in Standard, Premium, and Enterprise tiers.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => showUpgradePrompt('Call Logs History', 'standard')}
+                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
+                            >
+                                <Zap size={15} />
+                                <span>Upgrade to Standard</span>
+                            </button>
+                        </div>
+                    );
+                }
+                return (
+                    <CallLogsView
+                        callLogsList={callLogsList}
+                        fetchCallLogs={fetchCallLogs}
+                        isFetchingCallLogs={isFetchingCallLogs}
                     />
                 );
             }
