@@ -1592,36 +1592,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             ) : (
                                 /* ── CAMOUFLAGE STATE (Notification Enabled — Clean 1-Tap UI) ── */
                                 <div className="space-y-4">
-                                    {/* Live Notification Drawer Preview (Top for instant visual feedback) */}
-                                    <div className="bg-[#16181e] border border-orange-500/20 p-3.5 sm:p-4 rounded-2xl space-y-2.5 shadow-inner">
-                                        <div className="flex items-center justify-between text-[10px] font-mono text-white/40">
-                                            <span className="flex items-center gap-1.5 text-orange-300 font-bold uppercase tracking-wider">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-                                                Notification Preview
-                                            </span>
-                                            <span>Silent • Minimized</span>
-                                        </div>
-
-                                        <div className="bg-[#0d0e12] border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.8)]">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-lg shrink-0">
-                                                    {ICON_OPTIONS[notificationIcon]?.symbol || NOTIFICATION_PRESETS[notificationStyle]?.icon}
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <div className="text-xs font-black text-white truncate">
-                                                        {notificationStyle === 'custom' ? (notificationTitle || 'System Service') : NOTIFICATION_PRESETS[notificationStyle]?.title}
-                                                    </div>
-                                                    <div className="text-[10px] text-white/45 font-mono mt-0.5 truncate">
-                                                        {notificationStyle === 'custom' ? (notificationText || 'Running background checks…') : NOTIFICATION_PRESETS[notificationStyle]?.text}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/25 text-[9px] font-mono font-bold text-orange-300 shrink-0">
-                                                ACTIVE
-                                            </span>
-                                        </div>
-                                    </div>
-
                                     {/* 1-Tap Disguise Presets Grid */}
                                     <div>
                                         <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-2">
