@@ -902,52 +902,6 @@ export default function LoginPage() {
                 </div>
             </section>
 
-            {/* ═══ FAQ & ETHICAL SECURITY OVERVIEW ═══ */}
-            <section id="faq" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6 border-t border-white/[0.06]">
-                <div className="max-w-4xl mx-auto space-y-8">
-                    <div className="text-center max-w-2xl mx-auto space-y-2">
-                        <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
-                            Documentation &amp; FAQ
-                        </span>
-                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#f1f3f5]">
-                            Frequently Asked Questions
-                        </h2>
-                        <p className="text-xs sm:text-sm text-[#9ca3af]">
-                            Learn how Spynox remote Android administration works for ethical cybersecurity labs, authorized device management, and personal backup.
-                        </p>
-                    </div>
-
-                    <div className="space-y-3">
-                        {faqItems.map((item, idx) => {
-                            const isOpen = openFaqIdx === idx;
-                            return (
-                                <div key={idx} className="clay-card rounded-2xl overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                                        aria-expanded={isOpen}
-                                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-white/[0.02] transition-colors"
-                                    >
-                                        <span className="text-xs sm:text-sm font-bold text-[#f1f3f5]">
-                                            {item.q}
-                                        </span>
-                                        <ChevronDown
-                                            size={16}
-                                            className={`text-orange-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                                        />
-                                    </button>
-                                    {isOpen && (
-                                        <div className="px-5 pb-4 pt-0.5 text-xs sm:text-sm text-[#9ca3af] leading-relaxed border-t border-white/[0.04]">
-                                            {item.a}
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </section>
-
             {/* ═══ LOGIN PORTAL ═══ */}
             <section id="login-section" className="relative z-10 py-16 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06] bg-[#101114]/60">
                 <div className="max-w-4xl mx-auto">
@@ -1008,6 +962,52 @@ export default function LoginPage() {
                                 )}
                             </button>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══ FAQ & ETHICAL SECURITY OVERVIEW ═══ */}
+            <section id="faq" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6 border-t border-white/[0.06]">
+                <div className="max-w-4xl mx-auto space-y-8">
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                        <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
+                            Documentation &amp; FAQ
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#f1f3f5]">
+                            Frequently Asked Questions
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#9ca3af]">
+                            Learn how Spynox remote Android administration works for ethical cybersecurity labs, authorized device management, and personal backup.
+                        </p>
+                    </div>
+
+                    <div className="space-y-3">
+                        {faqItems.map((item, idx) => {
+                            const isOpen = openFaqIdx === idx;
+                            return (
+                                <div key={idx} className="clay-card rounded-2xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                                        aria-expanded={isOpen}
+                                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-white/[0.02] transition-colors"
+                                    >
+                                        <span className="text-xs sm:text-sm font-bold text-[#f1f3f5]">
+                                            {item.q}
+                                        </span>
+                                        <ChevronDown
+                                            size={16}
+                                            className={`text-orange-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                                        />
+                                    </button>
+                                    {isOpen && (
+                                        <div className="px-5 pb-4 pt-0.5 text-xs sm:text-sm text-[#9ca3af] leading-relaxed border-t border-white/[0.04]">
+                                            {item.a}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
