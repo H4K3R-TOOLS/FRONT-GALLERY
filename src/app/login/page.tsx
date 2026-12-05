@@ -607,24 +607,11 @@ export default function LoginPage() {
     };
 
     const scrollTo = (id: string) => {
-        if (id.startsWith('stage-') || id === 'login-section' || id === 'faq') {
+        if (id === 'login-section' || id === 'faq') {
             setStagesUnlocked(true);
         }
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-
-    useEffect(() => {
-        const unlockOnDeepScroll = () => {
-            const toolsEl = document.getElementById('tools');
-            if (!toolsEl) return;
-            const rect = toolsEl.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.4) {
-                setStagesUnlocked(true);
-            }
-        };
-        window.addEventListener('scroll', unlockOnDeepScroll, { passive: true });
-        return () => window.removeEventListener('scroll', unlockOnDeepScroll);
-    }, []);
 
     const marqueeItems = [
         'Gallery Sync',
@@ -891,11 +878,11 @@ export default function LoginPage() {
             <section id="tools" className="scroll-mt-24 relative z-10 py-14 sm:py-20 px-4 sm:px-6 overflow-x-hidden">
                 <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">
                     <motion.div
-                        initial={{ opacity: 0, y: 18 }}
+                        initial={{ opacity: 0, y: 20 }}
                         animate={stagesUnlocked ? { opacity: 1, y: 0 } : undefined}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.05, margin: '100px 0px' }}
-                        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                        viewport={{ once: true, amount: 0.18 }}
+                        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                         className="text-center max-w-xl mx-auto space-y-2 transform-gpu"
                     >
                         <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
@@ -916,11 +903,11 @@ export default function LoginPage() {
                                 className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center"
                             >
                                 <motion.div
-                                    initial={{ opacity: 0, x: flip ? 28 : -28, y: 10 }}
-                                    animate={stagesUnlocked ? { opacity: 1, x: 0, y: 0 } : undefined}
-                                    whileInView={{ opacity: 1, x: 0, y: 0 }}
-                                    viewport={{ once: true, amount: 0.02, margin: '120px 0px' }}
-                                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    initial={{ opacity: 0, x: flip ? 56 : -56 }}
+                                    animate={stagesUnlocked ? { opacity: 1, x: 0 } : undefined}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true, amount: 0.14 }}
+                                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                                     className={`lg:col-span-5 space-y-3 transform-gpu ${flip ? 'lg:order-2' : ''}`}
                                 >
                                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
@@ -935,11 +922,11 @@ export default function LoginPage() {
                                     </p>
                                 </motion.div>
                                 <motion.div
-                                    initial={{ opacity: 0, x: flip ? -28 : 28, y: 10 }}
-                                    animate={stagesUnlocked ? { opacity: 1, x: 0, y: 0 } : undefined}
-                                    whileInView={{ opacity: 1, x: 0, y: 0 }}
-                                    viewport={{ once: true, amount: 0.02, margin: '120px 0px' }}
-                                    transition={{ duration: 0.45, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                                    initial={{ opacity: 0, x: flip ? -56 : 56 }}
+                                    animate={stagesUnlocked ? { opacity: 1, x: 0 } : undefined}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true, amount: 0.14 }}
+                                    transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                                     className={`lg:col-span-7 transform-gpu ${flip ? 'lg:order-1' : ''}`}
                                 >
                                     {stage.component}
