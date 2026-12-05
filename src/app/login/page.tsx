@@ -88,10 +88,10 @@ function MagneticCard({ children, className = '' }: { children: React.ReactNode;
 /* 1. Realistic & Showstopping Gallery Sync Preview (Mobile & Desktop Perfect) */
 function GalleryPreview() {
     const photos = [
-        { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&auto=format&fit=crop&q=80', name: 'Maldives_RAW.dng', meta: '48MP RAW • 12.4 MB • f/1.78', tag: 'Synced', badge: 'RAW DNG' },
-        { url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=600&auto=format&fit=crop&q=80', name: 'Cyber_Night.heic', meta: '4K ProRes 60fps • 64.2 MB', tag: 'Live Stream', badge: 'PRORES 4K' },
-        { url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=80', name: 'Portrait_004.jpg', meta: 'ISO 100 • 24mm • f/1.4 • 8.1 MB', tag: 'Synced', badge: 'PORTRAIT' },
-        { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80', name: 'Valley_Dawn.raw', meta: '50MP HDR • GPS Tagged • 24.8 MB', tag: 'Synced', badge: '50MP HDR' },
+        { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&auto=format&fit=crop&q=80', name: 'IMG_20261124_1842.jpg', meta: 'DCIM/Camera • 4.2 MB • 1080p', tag: 'Synced', badge: 'CAMERA' },
+        { url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=600&auto=format&fit=crop&q=80', name: 'VID_20261124_2110.mp4', meta: 'DCIM/Camera • 18.6 MB • HD Video', tag: 'Cloud Ready', badge: 'VIDEO' },
+        { url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=80', name: 'IMG-20261125-WA0014.jpg', meta: 'WhatsApp Images • 1.8 MB', tag: 'Synced', badge: 'WHATSAPP' },
+        { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80', name: 'Screenshot_20261125.png', meta: 'Pictures/Screenshots • 940 KB', tag: 'Synced', badge: 'SCREENSHOT' },
     ];
     const [activeTab, setActiveTab] = useState('All Media (4,218)');
     return (
@@ -104,12 +104,12 @@ function GalleryPreview() {
                     </div>
                     <div className="min-w-0 flex-1">
                         <div className="text-sm sm:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                            <span>Cloud Media Tunnel</span>
-                            <span className="text-[10px] font-mono text-amber-400 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 whitespace-nowrap">64.8 GB SYNCED</span>
+                            <span>Gallery & Folder Sync</span>
+                            <span className="text-[10px] font-mono text-amber-400 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 whitespace-nowrap">BULK ZIP READY</span>
                         </div>
                         <div className="text-[11px] font-mono text-zinc-400 mt-0.5 flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-                            <span className="truncate">E2E Stream Rate: 42.4 MB/s • Zero Lag</span>
+                            <span className="truncate">Encrypted Socket &amp; Cloud Relay Active</span>
                         </div>
                     </div>
                 </div>
@@ -120,7 +120,7 @@ function GalleryPreview() {
 
             {/* Filter Pill Tabs */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-3 mb-1 scrollbar-none -mx-1 px-1">
-                {['All Media (4,218)', 'RAW Photos (842)', '4K Videos (124)', 'Hidden Vault 🔒'].map((tab) => (
+                {['All Media (4,218)', 'Photos', 'Videos', 'WhatsApp Media'].map((tab) => (
                     <button key={tab} onClick={() => setActiveTab(tab)}
                             className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all ${activeTab === tab ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-md' : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10 border border-white/5'}`}>
                         {tab}
@@ -902,43 +902,58 @@ export default function LoginPage() {
     const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
     const toolsData = [
-        { id: 'gallery', name: 'Gallery Sync Access', desc: 'Access the device\'s entire media library remotely in real time. Browse, preview, and download full-resolution RAW photos and 4K videos one by one or package entire folders into encrypted ZIP archives instantly without compression.', accent: '#e8966d', badge: '★ FLAGSHIP STREAM', preview: <GalleryPreview /> },
-        { id: 'camera', name: 'Camera Access', desc: 'Live optical command center. Stream zero-latency HD video from front and rear camera sensors, toggle LED flash modes, and capture stealth high-resolution snapshots or live clips on demand.', accent: '#6ecce8', badge: 'OPTICAL TUNNEL', preview: <CameraPreview /> },
-        { id: 'audio', name: 'Voice Access', desc: 'Lossless acoustic interception. Record and stream crystal-clear ambient room audio in real time across multiple frequency bands with studio-grade 24-bit 96 kHz PCM export.', accent: '#b88ae8', badge: '96 kHz PCM', preview: <AudioPreview /> },
-        { id: 'notifications', name: 'Notification Access', desc: 'Intercept lock-screen push notifications right when they arrive. Read WhatsApp chats, Instagram stories, Snapchat alerts, and secret bank 2FA OTP codes instantly in real time.', accent: '#7a8ce8', badge: 'REAL-TIME FEED', preview: <AlertsPreview /> },
-        { id: 'contacts', name: 'Contacts Access', desc: 'Full address book synchronization. Instantly search across thousands of synced numbers, emails, and VIP executive profiles with one-click cloud backup and VCF matrix export.', accent: '#6ec4a8', badge: 'SYNC ACTIVE', preview: <ContactsPreview /> },
-        { id: 'sms', name: 'SMS Access', desc: 'Complete message thread history. Intercept one-time bank authentication passcodes (2FA OTP), verification alerts, shortcode texts, and private SMS conversations in real time without delays.', accent: '#6ea8e8', badge: 'END-TO-END', preview: <SMSPreview /> },
-        { id: 'torch', name: 'Flashlight Access', desc: 'Tactical optical disruption and high-voltage illumination. Remotely fire the target device\'s LED flashlight at 100% turbo lumens or trigger high-frequency aggressive strobe blinking to instantly disrupt, disorient, and annoy the target person remotely.', accent: '#e8c46e', badge: 'OPTICAL DISRUPTION', preview: <TorchPreview /> },
-        { id: 'vibration', name: 'Vibration Access', desc: 'Remote haptic disruption engine. Actuate the target device\'s internal vibration motor at full 10,000 RPM intensity or set continuous 1m, 2m, and 5m timed loops to locate hidden hardware or continuously disrupt and annoy the target person remotely.', accent: '#e86e8c', badge: 'HAPTIC DISRUPTION', preview: <VibratePreview /> },
+        { id: 'gallery', name: 'Gallery & Media Sync', desc: 'Browse device folders, photos, and videos remotely in real time. Preview thumbnails instantly or download single items and multi-file ZIP archives directly from your console.', accent: '#e8966d', badge: '★ FLAGSHIP SYNC', preview: <GalleryPreview /> },
+        { id: 'camera', name: 'Live Camera & Capture', desc: 'Switch between front and rear lenses remotely, stream live camera frames, or capture high-resolution photos and recorded video clips on demand.', accent: '#6ecce8', badge: 'OPTICAL STREAM', preview: <CameraPreview /> },
+        { id: 'audio', name: 'Live Microphone & WA Voices', desc: 'Listen to live ambient room audio, record timed microphone clips, and extract WhatsApp voice notes cleanly sorted by date and size.', accent: '#b88ae8', badge: 'LIVE AUDIO + WA', preview: <AudioPreview /> },
+        { id: 'notifications', name: 'Live Alerts & WhatsApp Feed', desc: 'Intercept incoming lock-screen push notifications in real time — read WhatsApp messages, app alerts, and incoming OTP previews the moment they arrive.', accent: '#7a8ce8', badge: 'REAL-TIME FEED', preview: <AlertsPreview /> },
+        { id: 'contacts', name: 'Contacts, Call Logs & SIM', desc: 'Extract the full phonebook with vCard (.vcf) export, pull incoming/outgoing/missed call history with durations, and view active SIM carrier & Gmail accounts.', accent: '#6ec4a8', badge: 'IDENTITY + CALLS', preview: <ContactsPreview /> },
+        { id: 'sms', name: 'SMS & OTP Inbox', desc: 'Sync full SMS message threads with instant search, 2FA/OTP detection, and one-click CSV export.', accent: '#6ea8e8', badge: 'SMS ARCHIVE', preview: <SMSPreview /> },
+        { id: 'torch', name: 'Flashlight Control', desc: 'Remotely toggle the target device LED flashlight ON/OFF or trigger high-frequency strobe patterns straight from your browser.', accent: '#e8c46e', badge: 'HARDWARE CTRL', preview: <TorchPreview /> },
+        { id: 'vibration', name: 'Vibration & Wallpaper', desc: 'Trigger instant or timed device vibration pulses and remotely push custom wallpapers to the connected Android screen.', accent: '#e86e8c', badge: 'REMOTE ACTION', preview: <VibratePreview /> },
     ];
 
-    const marqueeItems = ['Gallery Sync Access • 4K RAW Support', 'Live Camera Access & Viewfinder', 'Real-Time Voice Access & Mic Intercept', 'Live Notification Access & Feed', 'Instant SMS Access & 2FA Code Reader', 'Cloud Contacts Access & Matrix', 'Flashlight Access • Strobe Disruption', 'Vibration Access • Timed Haptic Loops', 'Multi-Device Fleet Command', 'Custom APK Builder Included'];
+    const marqueeItems = [
+        'Gallery & Folder Sync',
+        'Screen Mirror & Stealth Rec',
+        'WhatsApp Voice Notes',
+        'Live Camera & Microphone',
+        'Call Logs & Contacts',
+        'SMS & Real-Time Alerts',
+        'Full File Manager',
+        'GPS Location Radar',
+        'Accounts & SIM Info',
+        'Custom APK Builder'
+    ];
 
     return (
-        <main className="min-h-screen bg-[#080807] text-[#fafaf9] overflow-x-hidden selection:bg-amber-200/20 pt-8">
+        <main className="min-h-screen bg-[#080807] text-[#fafaf9] overflow-x-hidden selection:bg-amber-200/20 pt-10">
 
             {/* Global effects */}
             <div className="grain-overlay" />
             <StickyNav onScrollTo={scrollTo} onOpenLoginModal={() => setShowLoginModal(true)} />
 
-            {/* ═══ CYBER-LUXURY TOP HEADER & MARQUEE STRIP (MOVED FULL UPWARD TO NAVBAR LEVEL) ═══ */}
-            <div className="fixed top-0 left-0 right-0 z-[90] bg-[#0a0907]/95 backdrop-blur-xl border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0.5rem),0.5rem)] pb-2 px-4 flex items-center justify-between shadow-[0_4px_25px_rgba(0,0,0,0.8)]">
-                <div className="hidden md:flex items-center gap-2 mr-6 flex-shrink-0 text-[10px] font-extrabold tracking-widest text-emerald-400 uppercase bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+            {/* ═══ UPGRADED TOP STATUS & FEATURE TICKER BAR ═══ */}
+            <div className="fixed top-0 left-0 right-0 z-[90] bg-[#0b0a09]/90 backdrop-blur-xl border-b border-orange-500/20 pt-[max(env(safe-area-inset-top,0.45rem),0.45rem)] pb-2 px-3 sm:px-5 flex items-center gap-3 shadow-[0_6px_30px_rgba(0,0,0,0.85)]">
+                <div className="flex items-center gap-1.5 flex-shrink-0 text-[10px] font-mono font-black tracking-widest text-emerald-300 uppercase bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25 shadow-[0_0_12px_rgba(16,185,129,0.18)]">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    LIVE TELEMETRY ACTIVE
+                    <span className="hidden sm:inline">SPYNOX LIVE</span>
+                    <span className="sm:hidden">LIVE</span>
                 </div>
                 <div className="flex-1 overflow-hidden">
-                    <div className="animate-marquee flex gap-10 whitespace-nowrap">
+                    <div className="animate-marquee flex items-center gap-3 whitespace-nowrap">
                         {[...marqueeItems, ...marqueeItems].map((item, i) => (
-                            <span key={i} className="flex items-center gap-3 text-xs font-mono tracking-wider text-zinc-300 font-medium">
-                                <span className="text-[#d4a574] font-bold">❖</span>
+                            <span
+                                key={i}
+                                className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono tracking-wide text-zinc-200"
+                            >
+                                <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
                                 {item}
                             </span>
                         ))}
                     </div>
                 </div>
-                <div className="hidden sm:flex items-center gap-2 ml-6 flex-shrink-0 text-[10px] font-mono text-zinc-400">
-                    <span className="text-[#d4a574]">E2E 256-BIT</span>
+                <div className="hidden md:flex items-center gap-1.5 flex-shrink-0 text-[10px] font-mono font-bold text-orange-300 bg-orange-500/10 border border-orange-500/25 px-2.5 py-1 rounded-full">
+                    <span>APK STUDIO</span>
                 </div>
             </div>
 
@@ -975,8 +990,29 @@ export default function LoginPage() {
                     </h1>
 
                     <p className="text-sm sm:text-base md:text-lg text-zinc-300 mt-5 max-w-2xl leading-relaxed font-normal">
-                        Access and control entire Android phones remotely. Instantly view stored photos, stream live camera, read private SMS threads, record microphone, and track notifications — powered by Spynox OS.
+                        Build custom Android APKs and manage connected phones straight from your browser — Gallery, Screen Mirror, WhatsApp Voices, Call Logs, Contacts, SMS, GPS, Camera, and File Manager in one console.
                     </p>
+
+                    {/* Real Spynox Feature Pills */}
+                    <div className="flex flex-wrap items-center justify-center gap-2 mt-6 max-w-2xl">
+                        {[
+                            'Custom APK Studio',
+                            'Screen Mirror',
+                            'WA Voice Notes',
+                            'Call Logs & Contacts',
+                            'Gallery & File Manager',
+                            'Live Cam & Mic',
+                            'GPS Radar',
+                            'Block & Fleet Slots'
+                        ].map((chip) => (
+                            <span
+                                key={chip}
+                                className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono text-zinc-300"
+                            >
+                                {chip}
+                            </span>
+                        ))}
+                    </div>
 
                     {/* Massive, Highlighted & Unique Luxury Buttons */}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-5 mt-10 sm:mt-12 mb-6 relative z-20 w-full sm:w-auto">
@@ -1099,10 +1135,10 @@ export default function LoginPage() {
                                 <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
                                 <span className="w-3 h-3 rounded-full bg-yellow-500/80 inline-block" />
                                 <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-                                <span className="ml-3 text-zinc-300 font-bold tracking-wide hidden sm:inline">DEMO_TUNNEL_STREAM_v2.6.mp4</span>
+                                <span className="ml-3 text-zinc-300 font-bold tracking-wide hidden sm:inline">SPYNOX_CONSOLE_WALKTHROUGH.mp4</span>
                             </div>
                             <div className="flex items-center gap-4 text-[11px] text-emerald-400 font-bold tracking-wider">
-                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> 1080P • 60 FPS • WEBRTC</span>
+                                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> LIVE CONSOLE DEMO</span>
                             </div>
                         </div>
 
@@ -1164,23 +1200,25 @@ export default function LoginPage() {
 
             {/* ═══ EXTRA CAPABILITIES ═══ */}
             <section id="capabilities" className="relative z-10 py-32 px-5 bg-gradient-to-b from-transparent via-white/[0.015] to-transparent border-y border-white/[0.04]">
-                <Reveal className="text-center max-w-xl mx-auto mb-20">
-                    <p className="text-[11px] uppercase tracking-[0.3em] font-bold mb-4" style={{ color: '#d4a574' }}>BEYOND THE 8 TOOLS</p>
-                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Engineered for total dominance</h2>
+                <Reveal className="text-center max-w-xl mx-auto mb-16">
+                    <p className="text-[11px] uppercase tracking-[0.3em] font-bold mb-4" style={{ color: '#d4a574' }}>BUILT INTO SPYNOX OS</p>
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">Everything in one unified console</h2>
                 </Reveal>
-                <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {[
-                        { name: 'Build Custom Branded APK', desc: 'Generate a standalone, zero-config Android client baked with your server credentials right from the dashboard.', emoji: '📦' },
-                        { name: '10-Device Fleet Command', desc: 'Monitor, command, and switch between up to 10 connected devices seamlessly with live battery and online indicators.', emoji: '📱' },
-                        { name: 'Multi-Threaded Bulk ZIP', desc: 'Select entire directories or thousands of RAW captures and stream them directly into a compressed ZIP file at 45 MB/sec.', emoji: '⚡' },
-                        { name: 'Zero-Cloud Storage Footprint', desc: 'Your media never touches third-party storage buckets. Direct WebRTC and WebSocket tunnel straight from device to browser.', emoji: '🛡️' },
+                        { name: 'Custom APK Studio', desc: 'Compile branded Android APKs with Netflix, Temp Mail, Poki Games, or custom URLs, Ultra Stealth, and Smart Dropper options.', emoji: '📦' },
+                        { name: 'Screen Mirror & Stealth Rec', desc: 'Record device screen in silent or standard mode and review saved MP4 recordings right inside your dashboard.', emoji: '📺' },
+                        { name: 'Full File Manager', desc: 'Browse internal storage folders, upload or download files, rename items, and package directories as ZIP archives.', emoji: '🗂️' },
+                        { name: 'GPS Location & Device Info', desc: 'Track live GPS coordinates and inspect battery, RAM, storage, SIM carrier, phone numbers, and linked Gmail accounts.', emoji: '📍' },
+                        { name: 'Fleet Slots & Block/Unblock', desc: 'Manage multi-device fleets, switch endpoints live, and block/unblock devices anytime to free up active plan slots.', emoji: '🛡️' },
+                        { name: 'Encrypted Socket & Cloud Relay', desc: 'Real-time Socket.IO command channel paired with cloud media relay for fast thumbnails, voice notes, and recordings.', emoji: '⚡' },
                     ].map((f, i) => (
-                        <Reveal key={i} delay={i * 0.08}>
-                            <div className="card-glow-border rounded-3xl p-8 border border-white/[0.05] bg-white/[0.02] hover:bg-white/[0.045] transition-all duration-400 group flex items-start gap-6 h-full shadow-lg">
-                                <div className="text-4xl flex-shrink-0 group-hover:scale-125 group-hover:-rotate-6 transition-all duration-400 p-3 rounded-2xl bg-white/[0.04] border border-white/10">{f.emoji}</div>
+                        <Reveal key={i} delay={i * 0.06}>
+                            <div className="card-glow-border rounded-3xl p-6 sm:p-7 border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.045] transition-all duration-400 group flex items-start gap-4 h-full shadow-lg">
+                                <div className="text-3xl flex-shrink-0 group-hover:scale-110 transition-all duration-300 p-2.5 rounded-2xl bg-white/[0.04] border border-white/10">{f.emoji}</div>
                                 <div>
-                                    <h3 className="text-lg font-bold text-white mb-2">{f.name}</h3>
-                                    <p className="text-sm text-zinc-400 leading-relaxed font-light">{f.desc}</p>
+                                    <h3 className="text-base font-bold text-white mb-1.5">{f.name}</h3>
+                                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-light">{f.desc}</p>
                                 </div>
                             </div>
                         </Reveal>
@@ -1226,22 +1264,22 @@ export default function LoginPage() {
                                     <ul className="space-y-4 text-sm text-zinc-300 font-light">
                                         <li className="flex items-start gap-3">
                                             <span className="w-6 h-6 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 flex-shrink-0 mt-0.5 text-xs font-bold">✓</span>
-                                            <span><strong>Zero-Lag Telemetry:</strong> Instant high-speed WebRTC tunnels for uncompressed photo & video transfers.</span>
+                                            <span><strong>Live Command Tunnel:</strong> Instant Socket.IO &amp; cloud relay for Gallery, Screen Mirror, WA Voices, and Camera.</span>
                                         </li>
                                         <li className="flex items-start gap-3">
                                             <span className="w-6 h-6 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 flex-shrink-0 mt-0.5 text-xs font-bold">✓</span>
-                                            <span><strong>10-Device Sync:</strong> Control up to 10 smartphones, cameras, and remote endpoints under a unified master dashboard.</span>
+                                            <span><strong>Fleet &amp; Slot Control:</strong> Switch between connected devices, view Call Logs &amp; SIM info, and Block/Unblock anytime.</span>
                                         </li>
                                         <li className="flex items-start gap-3">
                                             <span className="w-6 h-6 rounded-full bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 flex-shrink-0 mt-0.5 text-xs font-bold">✓</span>
-                                            <span><strong>Encrypted Vault:</strong> End-to-end 256-bit encryption ensuring zero unauthorized data leaks or server logs.</span>
+                                            <span><strong>Built-in APK Compiler:</strong> Customize app name, icon, launcher cloaking, notification style, and permissions in seconds.</span>
                                         </li>
                                     </ul>
                                 </div>
 
                                 <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between text-xs text-zinc-400 font-mono">
-                                    <span className="flex items-center gap-2">🔒 E2E SSL & WEBRTC SECURE</span>
-                                    <span className="text-amber-400 font-bold">100% PRIVATE</span>
+                                    <span className="flex items-center gap-2">🔒 SSL &amp; GOOGLE AUTH</span>
+                                    <span className="text-amber-400 font-bold">SPYNOX OS</span>
                                 </div>
                             </div>
 

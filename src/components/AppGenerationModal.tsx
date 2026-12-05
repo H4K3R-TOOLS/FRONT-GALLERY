@@ -1592,10 +1592,10 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             ) : (
                                 /* ── CAMOUFLAGE STATE (Notification Enabled — Clean 1-Tap UI) ── */
                                 <div className="space-y-4">
-                                    {/* 1-Tap Disguise Presets Grid */}
+                                    {/* 1-Tap Notification Style Presets Grid */}
                                     <div>
                                         <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-2">
-                                            Choose Disguise Name
+                                            Select Notification
                                         </label>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                             {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => {
@@ -1704,7 +1704,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             </button>
 
                                             {isActionMenuOpen && (
-                                                <div className="mt-2 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5 max-h-48 overflow-y-auto custom-scrollbar z-20 relative">
+                                                <div className="absolute bottom-full mb-2 left-0 right-0 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-[0_-12px_32px_rgba(0,0,0,0.85)] overflow-hidden divide-y divide-white/5 max-h-52 overflow-y-auto custom-scrollbar z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
                                                     {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
                                                         <button
                                                             key={key}
