@@ -9,5 +9,7 @@ export default withAuth({
 });
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|favicon.ico|login|.*\\.png$|.*\\.jpg$|.*\\.svg$).*)"]
+    matcher: [
+        "/((?!api|_next/static|_next/image|favicon.ico|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|opengraph-image|twitter-image|login|.*\\.png$|.*\\.jpg$|.*\\.jpeg$|.*\\.webp$|.*\\.svg$|.*\\.ico$|.*\\.mp4$|.*\\.txt$|.*\\.xml$).*)"
+    ]
 };

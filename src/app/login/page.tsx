@@ -29,7 +29,8 @@ import {
     PhoneMissed,
     Check,
     Copy,
-    EyeOff
+    EyeOff,
+    ChevronDown
 } from 'lucide-react';
 
 /* ═══════ STICKY FLOATING NAV ON SCROLL ═══════ */
@@ -497,6 +498,7 @@ export default function LoginPage() {
     const [error, setError] = useState('');
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showGoogleAlert, setShowGoogleAlert] = useState(false);
+    const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
     const router = useRouter();
 
     const handleGoogleSignIn = () => {
@@ -661,6 +663,33 @@ export default function LoginPage() {
         }
     ];
 
+    const faqItems = [
+        {
+            q: 'What is Spynox and what does it do?',
+            a: 'Spynox is a browser-based remote Android administration console that lets authorized users manage paired devices, sync gallery photos and internal files, record screens, monitor notifications and SMS, inspect call logs, and compile custom APK clients.'
+        },
+        {
+            q: 'Is Spynox meant for educational purposes and ethical hacking?',
+            a: 'Yes. Spynox is built strictly for cybersecurity education, ethical hacking research, authorized device testing, parental oversight, and personal device recovery. Unauthorized access or malicious misuse is strictly prohibited.'
+        },
+        {
+            q: 'What tools are included inside the Spynox web console?',
+            a: 'Spynox includes Gallery & File Manager with bulk ZIP export, Silent & Standard Screen Recorder (2m, 5m, 10m), Live Camera & Mic capture, WhatsApp Voice Notes, Real-Time Alerts & SMS OTP reader, Call Logs, Contacts vCard export, GPS Location, Hardware Controls (Torch, Vibrate, Wallpaper), and Custom APK Studio.'
+        },
+        {
+            q: 'How does Custom APK Studio work in Spynox?',
+            a: 'Custom APK Studio compiles configured Android APKs directly from the browser using web view presets such as Netflix, Temp Mail, Poki Games, or custom URLs along with optional dropper and disguise settings.'
+        },
+        {
+            q: 'How do Device Block and Plan Slot controls work?',
+            a: 'From the device management controls, you can block any paired device at any time to free up plan slots for another phone, view all blocked devices separately, and unblock previously blocked devices while enforcing plan limits.'
+        },
+        {
+            q: 'Do I need to install desktop software to run Spynox?',
+            a: 'No. Spynox runs completely inside any modern mobile or desktop web browser with Google Sign-In, requiring zero local desktop setup.'
+        }
+    ];
+
     return (
         <main className="min-h-screen bg-[#131417] text-[#f1f3f5] overflow-x-hidden selection:bg-orange-500/20 pt-10">
             <StickyNav onScrollTo={scrollTo} onOpenLoginModal={() => setShowLoginModal(true)} />
@@ -687,16 +716,16 @@ export default function LoginPage() {
                 <div className="flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
                     <div className="relative flex items-center justify-center mb-6 lg:mb-8">
                         <motion.div
-                            animate={{ scale: [1, 1.18, 1], opacity: [0.4, 0.15, 0.4] }}
-                            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                            className="absolute -inset-4 lg:-inset-5 rounded-[2.2rem] lg:rounded-[2.7rem] bg-orange-500/20 blur-xl pointer-events-none"
+                            animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.16, 0.35] }}
+                            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-orange-500/20 blur-2xl pointer-events-none"
                         />
-                        <div className="absolute -inset-2.5 lg:-inset-3 rounded-[1.9rem] lg:rounded-[2.4rem] border border-orange-500/25 animate-spin-slow pointer-events-none" />
                         <motion.div
-                            animate={{ scale: [1, 1.08, 1], opacity: [0.55, 0.2, 0.55] }}
-                            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                            className="absolute -inset-1.5 lg:-inset-2 rounded-[1.7rem] lg:rounded-[2.2rem] border border-orange-400/35 pointer-events-none"
+                            animate={{ scale: [0.9, 1.38], opacity: [0.45, 0] }}
+                            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }}
+                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border border-orange-500/35 pointer-events-none"
                         />
+                        <div className="absolute w-28 h-28 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-full border border-dashed border-orange-400/25 animate-spin-slow pointer-events-none" />
                         <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center">
                             <Image src="/spynox-logo.png" alt="Spynox" width={112} height={112} className="w-full h-full object-contain" priority />
                         </div>
@@ -873,6 +902,52 @@ export default function LoginPage() {
                 </div>
             </section>
 
+            {/* ═══ FAQ & ETHICAL SECURITY OVERVIEW ═══ */}
+            <section id="faq" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6 border-t border-white/[0.06]">
+                <div className="max-w-4xl mx-auto space-y-8">
+                    <div className="text-center max-w-2xl mx-auto space-y-2">
+                        <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
+                            Documentation &amp; FAQ
+                        </span>
+                        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#f1f3f5]">
+                            Frequently Asked Questions
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#9ca3af]">
+                            Learn how Spynox remote Android administration works for ethical cybersecurity labs, authorized device management, and personal backup.
+                        </p>
+                    </div>
+
+                    <div className="space-y-3">
+                        {faqItems.map((item, idx) => {
+                            const isOpen = openFaqIdx === idx;
+                            return (
+                                <div key={idx} className="clay-card rounded-2xl overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                                        aria-expanded={isOpen}
+                                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-white/[0.02] transition-colors"
+                                    >
+                                        <span className="text-xs sm:text-sm font-bold text-[#f1f3f5]">
+                                            {item.q}
+                                        </span>
+                                        <ChevronDown
+                                            size={16}
+                                            className={`text-orange-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                                        />
+                                    </button>
+                                    {isOpen && (
+                                        <div className="px-5 pb-4 pt-0.5 text-xs sm:text-sm text-[#9ca3af] leading-relaxed border-t border-white/[0.04]">
+                                            {item.a}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
             {/* ═══ LOGIN PORTAL ═══ */}
             <section id="login-section" className="relative z-10 py-16 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06] bg-[#101114]/60">
                 <div className="max-w-4xl mx-auto">
@@ -937,30 +1012,79 @@ export default function LoginPage() {
                 </div>
             </section>
 
-            {/* ═══ FOOTER ═══ */}
-            <footer className="relative z-10 py-10 px-5 border-t border-white/[0.06] bg-[#0e0f12]">
-                <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-2.5">
-                        <div className="clay-icon-pod w-8 h-8 rounded-xl p-1 flex items-center justify-center">
-                            <Image src="/spynox-logo.png" alt="Spynox" width={28} height={28} className="w-full h-full object-contain"/>
+            {/* ═══ FOOTER (MODULES + CHANNELS + EDUCATIONAL / ETHICAL HACKING NOTICE) ═══ */}
+            <footer className="relative z-10 py-12 px-4 sm:px-6 border-t border-white/[0.06] bg-[#0e0f12]">
+                <div className="max-w-5xl mx-auto space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        <div className="md:col-span-5 space-y-3">
+                            <div className="flex items-center gap-2.5">
+                                <div className="clay-icon-pod w-9 h-9 rounded-xl p-1.5 flex items-center justify-center shrink-0">
+                                    <Image src="/spynox-logo.png" alt="Spynox" width={32} height={32} className="w-full h-full object-contain"/>
+                                </div>
+                                <div>
+                                    <span className="text-sm font-extrabold text-[#f1f3f5] block">Spynox Console</span>
+                                    <span className="text-[11px] font-mono text-orange-400">Remote Android Control &amp; Security Lab</span>
+                                </div>
+                            </div>
+                            <p className="text-xs text-[#9ca3af] leading-relaxed">
+                                Browser-based remote Android device management, encrypted gallery &amp; file sync, custom APK studio, and real-time telemetry suite designed for authorized users, developers, and security learners.
+                            </p>
                         </div>
-                        <span className="text-sm font-extrabold text-[#f1f3f5]">Spynox</span>
-                        <span className="text-xs text-[#9ca3af] font-mono">© 2026</span>
+
+                        <div className="md:col-span-4 space-y-2.5">
+                            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-orange-400">Console Modules</p>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-[#9ca3af]">
+                                <button type="button" onClick={() => scrollTo('demo-video')} className="text-left hover:text-white transition-colors cursor-pointer">How to Use</button>
+                                <button type="button" onClick={() => scrollTo('stage-gallery')} className="text-left hover:text-white transition-colors cursor-pointer">Gallery &amp; Files</button>
+                                <button type="button" onClick={() => scrollTo('stage-screen')} className="text-left hover:text-white transition-colors cursor-pointer">Screen Recorder</button>
+                                <button type="button" onClick={() => scrollTo('stage-camera')} className="text-left hover:text-white transition-colors cursor-pointer">Camera &amp; Audio</button>
+                                <button type="button" onClick={() => scrollTo('stage-alerts')} className="text-left hover:text-white transition-colors cursor-pointer">Alerts &amp; SMS</button>
+                                <button type="button" onClick={() => scrollTo('stage-calls')} className="text-left hover:text-white transition-colors cursor-pointer">Call Logs &amp; SIM</button>
+                                <button type="button" onClick={() => scrollTo('stage-apk')} className="text-left hover:text-white transition-colors cursor-pointer">APK Studio</button>
+                                <button type="button" onClick={() => scrollTo('faq')} className="text-left hover:text-white transition-colors cursor-pointer">FAQ &amp; Policy</button>
+                            </div>
+                        </div>
+
+                        <div className="md:col-span-3 space-y-2.5">
+                            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-orange-400">Official Channels</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <a href="https://x.com/SpynoxOs" target="_blank" rel="noopener noreferrer" aria-label="X" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                </a>
+                                <a href="https://www.threads.com/@spynoxos" target="_blank" rel="noopener noreferrer" aria-label="Threads" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24C5.46 24 0 18.54 0 11.814 0 5.087 5.46 0 12.186 0c6.643 0 11.968 5.166 12.182 11.751h-2.529C21.626 6.559 17.411 2.52 12.186 2.52c-5.127 0-9.294 4.167-9.294 9.294s4.167 9.294 9.294 9.294c4.49 0 7.82-2.99 8.784-7.391H12.186v-2.52h11.261C23.826 20.082 18.665 24 12.186 24z"/></svg>
+                                </a>
+                                <a href="https://www.reddit.com/user/SpynoxOs/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button" target="_blank" rel="noopener noreferrer" aria-label="Reddit" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-orange-400">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701z"/></svg>
+                                </a>
+                                <a href="https://www.instagram.com/spynoxos/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4z"/></svg>
+                                </a>
+                                <a href="https://www.facebook.com/profile.php?id=100090443610189" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                        <a href="https://x.com/SpynoxOs" target="_blank" rel="noopener noreferrer" aria-label="X" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                        </a>
-                        <a href="https://www.threads.com/@spynoxos" target="_blank" rel="noopener noreferrer" aria-label="Threads" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24C5.46 24 0 18.54 0 11.814 0 5.087 5.46 0 12.186 0c6.643 0 11.968 5.166 12.182 11.751h-2.529C21.626 6.559 17.411 2.52 12.186 2.52c-5.127 0-9.294 4.167-9.294 9.294s4.167 9.294 9.294 9.294c4.49 0 7.82-2.99 8.784-7.391H12.186v-2.52h11.261C23.826 20.082 18.665 24 12.186 24z"/></svg>
-                        </a>
-                        <a href="https://www.instagram.com/spynoxos/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4z"/></svg>
-                        </a>
-                        <a href="https://www.facebook.com/profile.php?id=100090443610189" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="clay-capsule w-8 h-8 rounded-xl flex items-center justify-center text-[#9ca3af] hover:text-white">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                        </a>
+                    {/* Educational & Ethical Security Purpose Banner */}
+                    <div className="clay-card p-4 sm:p-5 rounded-2xl border border-orange-500/20 flex items-start gap-3.5">
+                        <div className="clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center text-orange-400 shrink-0 mt-0.5">
+                            <Shield size={16} />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="text-xs sm:text-sm font-bold text-[#f1f3f5]">
+                                Educational Purpose &amp; Ethical Hacking Compliance Notice
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-[#9ca3af] leading-relaxed">
+                                Spynox is created strictly for educational cybersecurity study, ethical hacking research, authorized penetration testing, parental oversight, and personal Android backup or device recovery. Do not misuse this software or access any device without the owner&apos;s explicit consent. Unauthorized surveillance or illegal use is strictly prohibited and violates cyber laws; users bear sole responsibility for lawful usage.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-white/[0.05] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-[#9ca3af]">
+                        <span>© 2026 Spynox. All rights reserved.</span>
+                        <span>Educational &amp; Authorized Security Use Only • spynox.xyz</span>
                     </div>
                 </div>
             </footer>

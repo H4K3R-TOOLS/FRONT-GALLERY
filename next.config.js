@@ -38,6 +38,24 @@ const nextConfig = {
             transform: 'lucide-react/dist/esm/icons/{{kebabCase member}}',
         },
     },
+    async headers() {
+        return [
+            {
+                source: '/login',
+                headers: [
+                    { key: 'X-Robots-Tag', value: 'index, follow, max-image-preview:large, max-snippet:-1' },
+                    { key: 'X-Content-Type-Options', value: 'nosniff' },
+                    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+                ],
+            },
+            {
+                source: '/(adminh4k3r009|gallery26282)/:path*',
+                headers: [
+                    { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+                ],
+            },
+        ];
+    },
 };
 
 module.exports = nextConfig;
