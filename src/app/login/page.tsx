@@ -683,27 +683,40 @@ export default function LoginPage() {
             </div>
 
             {/* ═══ HERO SECTION ═══ */}
-            <section className="relative z-10 min-h-[78dvh] flex flex-col items-center justify-center pt-10 sm:pt-14 pb-16 px-4 sm:px-6">
-                <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
-                    <div className="clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 rounded-3xl p-3 flex items-center justify-center mb-6">
-                        <Image src="/spynox-logo.png" alt="Spynox" width={88} height={88} className="w-full h-full object-contain" priority />
+            <section className="relative z-10 min-h-[78dvh] lg:min-h-[88dvh] flex flex-col items-center justify-center pt-10 sm:pt-14 lg:pt-16 pb-16 lg:pb-20 px-4 sm:px-6">
+                <div className="flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
+                    <div className="relative flex items-center justify-center mb-6 lg:mb-8">
+                        <motion.div
+                            animate={{ scale: [1, 1.18, 1], opacity: [0.4, 0.15, 0.4] }}
+                            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute -inset-4 lg:-inset-5 rounded-[2.2rem] lg:rounded-[2.7rem] bg-orange-500/20 blur-xl pointer-events-none"
+                        />
+                        <div className="absolute -inset-2.5 lg:-inset-3 rounded-[1.9rem] lg:rounded-[2.4rem] border border-orange-500/25 animate-spin-slow pointer-events-none" />
+                        <motion.div
+                            animate={{ scale: [1, 1.08, 1], opacity: [0.55, 0.2, 0.55] }}
+                            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute -inset-1.5 lg:-inset-2 rounded-[1.7rem] lg:rounded-[2.2rem] border border-orange-400/35 pointer-events-none"
+                        />
+                        <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center">
+                            <Image src="/spynox-logo.png" alt="Spynox" width={112} height={112} className="w-full h-full object-contain" priority />
+                        </div>
                     </div>
 
-                    <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] text-[#f1f3f5]">
+                    <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] lg:leading-[1.05] text-[#f1f3f5]">
                         Full Android Control.
                         <br />
                         <span className="text-orange-500">Right From Your Browser.</span>
                     </h1>
 
-                    <p className="text-sm sm:text-[16px] text-[#9ca3af] mt-4 max-w-xl leading-relaxed">
+                    <p className="text-sm sm:text-[16px] lg:text-xl text-[#9ca3af] mt-4 lg:mt-6 max-w-xl lg:max-w-2xl leading-relaxed">
                         Build custom APKs and manage Gallery, Screen Mirror, WA Voices, Call Logs, Contacts, SMS, Camera, GPS, and Files from one console.
                     </p>
 
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-8 mb-7 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 lg:gap-5 mt-8 lg:mt-10 mb-7 lg:mb-9 w-full sm:w-auto">
                         <button
                             type="button"
                             onClick={() => setShowLoginModal(true)}
-                            className="clay-cta-button w-full sm:w-auto px-8 py-3.5 rounded-2xl font-extrabold text-sm sm:text-[16px] text-white flex items-center justify-center gap-2 cursor-pointer"
+                            className="clay-cta-button w-full sm:w-auto px-8 lg:px-10 py-3.5 lg:py-4 rounded-2xl font-extrabold text-sm sm:text-[16px] lg:text-lg text-white flex items-center justify-center gap-2.5 cursor-pointer"
                         >
                             <span>Get Started</span>
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -711,9 +724,9 @@ export default function LoginPage() {
                         <button
                             type="button"
                             onClick={() => scrollTo('demo-video')}
-                            className="clay-capsule w-full sm:w-auto px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-[16px] text-[#f1f3f5] flex items-center justify-center gap-2 cursor-pointer"
+                            className="clay-capsule w-full sm:w-auto px-7 lg:px-9 py-3.5 lg:py-4 rounded-2xl font-bold text-sm sm:text-[16px] lg:text-lg text-[#f1f3f5] flex items-center justify-center gap-2.5 cursor-pointer"
                         >
-                            <Play size={15} className="text-orange-400" />
+                            <Play size={16} className="text-orange-400" />
                             <span>How to Use</span>
                         </button>
                     </div>
@@ -748,14 +761,14 @@ export default function LoginPage() {
                 </div>
 
                 {/* Quick-Jump Module Strip (Right below Scroll cue, horizontal scroll on mobile) */}
-                <div className="w-full max-w-4xl mx-auto mt-6 overflow-x-auto no-scrollbar">
-                    <div className="flex sm:flex-wrap items-center sm:justify-center gap-2 min-w-max sm:min-w-0 px-1 py-1">
+                <div className="w-full max-w-4xl lg:max-w-5xl mx-auto mt-6 lg:mt-10 overflow-x-auto no-scrollbar">
+                    <div className="flex sm:flex-wrap items-center sm:justify-center gap-2 lg:gap-3 min-w-max sm:min-w-0 px-1 py-1">
                         {quickModules.map((m) => (
                             <button
                                 key={m.target}
                                 type="button"
                                 onClick={() => scrollTo(m.target)}
-                                className="clay-capsule px-3.5 py-2 rounded-full text-xs font-mono font-bold text-[#f1f3f5] hover:text-orange-300 cursor-pointer whitespace-nowrap"
+                                className="clay-capsule px-3.5 lg:px-5 py-2 lg:py-2.5 rounded-full text-xs lg:text-[13px] font-mono font-bold text-[#f1f3f5] hover:text-orange-300 cursor-pointer whitespace-nowrap"
                             >
                                 {m.label}
                             </button>
@@ -801,16 +814,22 @@ export default function LoginPage() {
             </section>
 
             {/* ═══ DEDICATED PER-FEATURE STAGES (CLAYMORPHIC, MOBILE-FIRST + DESKTOP) ═══ */}
-            <section id="tools" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6">
+            <section id="tools" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6 overflow-x-hidden">
                 <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">
-                    <div className="text-center max-w-xl mx-auto space-y-2">
+                    <motion.div
+                        initial={{ opacity: 0, y: 24 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                        className="text-center max-w-xl mx-auto space-y-2"
+                    >
                         <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
                             Built-In Modules
                         </span>
                         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#f1f3f5]">
                             Every Feature Inside Spynox
                         </h2>
-                    </div>
+                    </motion.div>
 
                     {featureStages.map((stage, idx) => {
                         const Icon = stage.icon;
@@ -821,7 +840,13 @@ export default function LoginPage() {
                                 id={stage.id}
                                 className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center"
                             >
-                                <div className={`lg:col-span-5 space-y-3 ${flip ? 'lg:order-2' : ''}`}>
+                                <motion.div
+                                    initial={{ opacity: 0, x: flip ? 48 : -48, y: 16 }}
+                                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                                    className={`lg:col-span-5 space-y-3 ${flip ? 'lg:order-2' : ''}`}
+                                >
                                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
                                         <Icon size={13} />
                                         <span>{stage.tag}</span>
@@ -832,10 +857,16 @@ export default function LoginPage() {
                                     <p className="text-xs sm:text-sm text-[#9ca3af] leading-relaxed">
                                         {stage.desc}
                                     </p>
-                                </div>
-                                <div className={`lg:col-span-7 ${flip ? 'lg:order-1' : ''}`}>
+                                </motion.div>
+                                <motion.div
+                                    initial={{ opacity: 0, x: flip ? -48 : 48, y: 16 }}
+                                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                                    className={`lg:col-span-7 ${flip ? 'lg:order-1' : ''}`}
+                                >
                                     {stage.component}
-                                </div>
+                                </motion.div>
                             </div>
                         );
                     })}

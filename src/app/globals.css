@@ -255,6 +255,11 @@ body {
 .animate-marquee {
   animation: marquee-scroll 40s linear infinite;
 }
+@media (max-width: 639px) {
+  .animate-marquee {
+    animation-duration: 18s;
+  }
+}
 .animate-marquee:hover {
   animation-play-state: paused;
 }
