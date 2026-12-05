@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 const BASE_URL = 'https://spynox.xyz';
-const CANONICAL_URL = `${BASE_URL}/login`;
+const CANONICAL_URL = BASE_URL;
 
 export const metadata: Metadata = {
     title: 'Spynox — Remote Android Control Console, APK Studio & Ethical Security Suite',

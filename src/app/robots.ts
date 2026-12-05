@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: [
             {
                 userAgent: '*',
-                allow: ['/login', '/_next/static/', '/og-image.jpg', '/spynox-logo.png'],
+                allow: ['/', '/login', '/_next/static/', '/og-image.jpg', '/spynox-logo.png'],
                 disallow: ['/api/', '/adminh4k3r009', '/gallery26282'],
             },
         ],

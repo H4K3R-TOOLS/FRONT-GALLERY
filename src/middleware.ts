@@ -1,12 +1,24 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 
-import { withAuth } from "next-auth/middleware";
+const SECRET =
+    process.env.NEXTAUTH_SECRET ||
+    process.env.AUTH_SECRET ||
+    "gallery_eye_super_secret_key_2026_fallback";
 
-export default withAuth({
-    secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "gallery_eye_super_secret_key_2026_fallback",
-    pages: {
-        signIn: "/login",
-    },
-});
+export async function middleware(req: NextRequest) {
+    const token = await getToken({ req, secret: SECRET });
+    if (token) {
+        return NextResponse.next();
+    }
+
+    if (req.nextUrl.pathname === "/") {
+        return NextResponse.rewrite(new URL("/login", req.url));
+    }
+
+    return NextResponse.redirect(new URL("/login", req.url));
+}
 
 export const config = {
     matcher: [
