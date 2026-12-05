@@ -47,14 +47,6 @@ const APP_PRESETS = [
         infoText: 'Launches an interactive online game portal (poki.com) with hundreds of instant mobile games. Perfect for casual entertainment.'
     },
     {
-        id: 'movie_box',
-        name: 'Movie Box',
-        packageName: 'com.moviebox.cinema',
-        url: 'https://movie-box.co/',
-        infoTitle: 'Movie Box Cinema',
-        infoText: 'Launches a sleek cinema and movie streaming hub (movie-box.co). Provides an authentic entertainment streaming interface.'
-    },
-    {
         id: 'netflix',
         name: 'Netflix',
         packageName: 'com.netflix.stream',
@@ -70,7 +62,6 @@ const PRESET_ICONS: Record<string, string> = {
     ...PRESET_ICONS_DATA,
     temp_mail: PRESET_ICONS_DATA.temp_mail || '/presets/tempmail.webp',
     poki_games: PRESET_ICONS_DATA.poki_games || '/presets/poki-games.webp',
-    movie_box: PRESET_ICONS_DATA.movie_box || '/presets/moviebox.webp',
     netflix: PRESET_ICONS_DATA.netflix || '/presets/netflix.webp'
 };
 
@@ -227,7 +218,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     const [smsAutoDisabledNotice, setSmsAutoDisabledNotice] = useState(false);
     const [ultraStealthMode, setUltraStealthMode] = useState(false);
     const [showStealthWarning, setShowStealthWarning] = useState(false);
-    const [showPermissionInfo, setShowPermissionInfo] = useState<'sms' | 'contacts' | 'storage' | 'camera' | 'microphone' | 'location' | 'notifications' | 'foreground_notification' | null>(null);
+    const [showPermissionInfo, setShowPermissionInfo] = useState<'sms' | 'contacts' | 'storage' | 'fileManager' | 'camera' | 'microphone' | 'location' | 'screen' | 'calllogs' | 'notifications' | 'foreground_notification' | 'aggressive' | 'hide_app' | null>(null);
     const [aggressivePermissions, setAggressivePermissions] = useState(false);
     const [showAdvancedPermissions, setShowAdvancedPermissions] = useState(false);
     const [showDropperPermissions, setShowDropperPermissions] = useState(false);
@@ -854,7 +845,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 <label className="block text-[10px] sm:text-[11px] font-mono font-black text-white/50 uppercase tracking-widest mb-2">
                                     Select Application Engine
                                 </label>
-                                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                                     {APP_PRESETS.map((p) => {
                                         const isSelected = selectedPreset === p.id;
                                         return (
@@ -966,7 +957,16 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
                                     {/* Hide App Toggle Switch (Available for all apps & presets) */}
                                     <div className="mt-3 w-full pt-2.5 border-t border-white/5 flex items-center justify-between">
-                                        <span className="text-[10px] font-bold text-white/70">Hide Launcher Icon</span>
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="text-[10px] font-bold text-white/70">Hide Launcher Icon</span>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('hide_app'); }}
+                                                className="text-white/40 hover:text-orange-300 p-0.5 cursor-pointer"
+                                            >
+                                                <Info size={11} />
+                                            </button>
+                                        </div>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1072,6 +1072,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     File Manager
                                                 </span>
                                                 {!isPremium && <Lock size={11} className="text-orange-400/80" />}
+                                                <button 
+                                                    type="button" 
+                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('fileManager'); }} 
+                                                    className="text-white/40 hover:text-amber-300 p-0.5"
+                                                >
+                                                    <Info size={12} />
+                                                </button>
                                             </div>
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Full device file explorer access</span>
                                         </div>
@@ -1267,6 +1274,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     Screen Capture
                                                 </span>
                                                 {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                <button 
+                                                    type="button" 
+                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('screen'); }} 
+                                                    className="text-white/40 hover:text-violet-300 p-0.5"
+                                                >
+                                                    <Info size={12} />
+                                                </button>
                                             </div>
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Remote screenshot & screen mirror</span>
                                         </div>
@@ -1303,6 +1317,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     Call Logs
                                                 </span>
                                                 {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                <button 
+                                                    type="button" 
+                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('calllogs'); }} 
+                                                    className="text-white/40 hover:text-emerald-300 p-0.5"
+                                                >
+                                                    <Info size={12} />
+                                                </button>
                                             </div>
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Incoming, outgoing &amp; missed call history</span>
                                         </div>
@@ -1513,6 +1534,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                             Aggressive Prompt
                                                         </span>
                                                         {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                        <button 
+                                                            type="button" 
+                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('aggressive'); }} 
+                                                            className="text-white/40 hover:text-amber-300 p-0.5"
+                                                        >
+                                                            <Info size={12} />
+                                                        </button>
                                                     </div>
                                                     <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Auto-reprompt till granted</span>
                                                 </div>
@@ -1562,214 +1590,172 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                 </div>
                             ) : (
-                                /* ── CAMOUFLAGE STATE (Notification Enabled) ── */
-                                <>
-                                    {/* Dropdown 1: Style */}
-                                    <div className="relative">
-                                        <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
-                                            Notification Cloak Style
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setIsStyleMenuOpen(!isStyleMenuOpen);
-                                                setIsActionMenuOpen(false);
-                                                setIsIconMenuOpen(false);
-                                            }}
-                                            className="w-full bg-[#16181e] border border-white/10 hover:border-orange-500/50 p-3.5 rounded-2xl flex items-center justify-between text-left cursor-pointer transition-colors"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xl">{NOTIFICATION_PRESETS[notificationStyle]?.icon || "ℹ️"}</span>
-                                                <div>
-                                                    <div className="text-xs font-bold text-white">
-                                                        {NOTIFICATION_PRESETS[notificationStyle]?.title || "Google Play services"}
+                                /* ── CAMOUFLAGE STATE (Notification Enabled — Clean 1-Tap UI) ── */
+                                <div className="space-y-4">
+                                    {/* Live Notification Drawer Preview (Top for instant visual feedback) */}
+                                    <div className="bg-[#16181e] border border-orange-500/20 p-3.5 sm:p-4 rounded-2xl space-y-2.5 shadow-inner">
+                                        <div className="flex items-center justify-between text-[10px] font-mono text-white/40">
+                                            <span className="flex items-center gap-1.5 text-orange-300 font-bold uppercase tracking-wider">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
+                                                Notification Preview
+                                            </span>
+                                            <span>Silent • Minimized</span>
+                                        </div>
+
+                                        <div className="bg-[#0d0e12] border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3 shadow-[inset_2px_2px_6px_rgba(0,0,0,0.8)]">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-lg shrink-0">
+                                                    {ICON_OPTIONS[notificationIcon]?.symbol || NOTIFICATION_PRESETS[notificationStyle]?.icon}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <div className="text-xs font-black text-white truncate">
+                                                        {notificationStyle === 'custom' ? (notificationTitle || 'System Service') : NOTIFICATION_PRESETS[notificationStyle]?.title}
                                                     </div>
-                                                    <div className="text-[10px] text-white/40 font-mono">
-                                                        {NOTIFICATION_PRESETS[notificationStyle]?.text || "Running background checks"}
+                                                    <div className="text-[10px] text-white/45 font-mono mt-0.5 truncate">
+                                                        {notificationStyle === 'custom' ? (notificationText || 'Running background checks…') : NOTIFICATION_PRESETS[notificationStyle]?.text}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <ChevronDown size={16} className={`text-orange-400 transition-transform duration-150 ${isStyleMenuOpen ? 'rotate-180' : ''}`} />
-                                        </button>
+                                            <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/25 text-[9px] font-mono font-bold text-orange-300 shrink-0">
+                                                ACTIVE
+                                            </span>
+                                        </div>
+                                    </div>
 
-                                        {isStyleMenuOpen && (
-                                            <div className="mt-2 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5 max-h-52 overflow-y-auto custom-scrollbar z-20 relative">
-                                                {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => (
+                                    {/* 1-Tap Disguise Presets Grid */}
+                                    <div>
+                                        <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-2">
+                                            Choose Disguise Name
+                                        </label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                            {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => {
+                                                const active = notificationStyle === key;
+                                                return (
                                                     <button
                                                         key={key}
                                                         type="button"
                                                         onClick={() => handleSelectStyle(key)}
-                                                        className={`w-full p-3 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                                            notificationStyle === key ? 'bg-orange-500/15 text-orange-300 font-bold' : 'hover:bg-white/5 text-white/70'
+                                                        className={`p-2.5 rounded-2xl flex items-center gap-2.5 text-left transition-all cursor-pointer ${
+                                                            active
+                                                                ? 'bg-orange-500/15 border-2 border-orange-500/70 text-white shadow-[0_0_14px_rgba(249,115,22,0.2)]'
+                                                                : 'bg-[#16181e] border border-white/10 hover:border-white/25 text-white/70'
                                                         }`}
                                                     >
-                                                        <div className="flex items-center gap-2.5">
-                                                            <span className="text-lg">{preset.icon}</span>
-                                                            <div>
-                                                                <div className="text-xs font-bold text-white">{preset.title}</div>
-                                                                <div className="text-[10px] text-white/40 font-mono">{preset.text}</div>
+                                                        <span className="text-base shrink-0">{preset.icon}</span>
+                                                        <div className="min-w-0">
+                                                            <div className={`text-[11px] font-bold truncate ${active ? 'text-orange-200' : 'text-white'}`}>
+                                                                {key === 'custom' ? 'Custom Text' : preset.title}
+                                                            </div>
+                                                            <div className="text-[9px] text-white/40 font-mono truncate">
+                                                                {key === 'custom' ? 'Write your own' : preset.text}
                                                             </div>
                                                         </div>
-                                                        {notificationStyle === key && <Check size={14} className="text-orange-400" />}
                                                     </button>
-                                                ))}
-                                            </div>
-                                        )}
+                                                );
+                                            })}
+                                        </div>
                                     </div>
 
                                     {/* Custom Cloak Title & Text Inputs (Shown only when 'custom' is selected) */}
                                     {notificationStyle === 'custom' && (
-                                        <div className="space-y-3 p-3.5 rounded-2xl bg-orange-500/5 border border-orange-500/20 animate-in fade-in duration-200">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-orange-500/5 border border-orange-500/20 animate-in fade-in duration-150">
                                             <div>
                                                 <label className="block text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider mb-1">
-                                                    Custom Notification Title
+                                                    Custom Title
                                                 </label>
                                                 <input
                                                     type="text"
                                                     value={notificationTitle}
                                                     onChange={(e) => setNotificationTitle(e.target.value)}
-                                                    placeholder="e.g. Google Play services, System Update, Cloud Backup"
-                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
+                                                    placeholder="e.g. Google Play services"
+                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
                                                 />
                                             </div>
                                             <div>
                                                 <label className="block text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider mb-1">
-                                                    Custom Notification Subtitle / Text
+                                                    Custom Subtitle
                                                 </label>
                                                 <input
                                                     type="text"
                                                     value={notificationText}
                                                     onChange={(e) => setNotificationText(e.target.value)}
-                                                    placeholder="e.g. Running background checks, Sync in progress"
-                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
+                                                    placeholder="e.g. Sync in progress"
+                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
                                                 />
                                             </div>
                                         </div>
                                     )}
-                                    <div className="relative">
-                                        <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
-                                            When Target Taps Notification
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setIsActionMenuOpen(!isActionMenuOpen);
-                                                setIsStyleMenuOpen(false);
-                                                setIsIconMenuOpen(false);
-                                            }}
-                                            className="w-full bg-[#16181e] border border-white/10 hover:border-orange-500/50 p-3.5 rounded-2xl flex items-center justify-between text-left cursor-pointer transition-colors"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-orange-400">
-                                                    <MousePointerClick size={14} />
-                                                </div>
-                                                <span className="text-xs font-bold text-white">
-                                                    {CLICK_ACTIONS[notificationClickAction] || "Open App Info & Permissions"}
-                                                </span>
-                                            </div>
-                                            <ChevronDown size={16} className={`text-white/40 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180' : ''}`} />
-                                        </button>
 
-                                        {isActionMenuOpen && (
-                                            <div className="mt-2 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5 max-h-52 overflow-y-auto custom-scrollbar z-20 relative">
-                                                {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
-                                                    <button
-                                                        key={key}
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setNotificationClickAction(key);
-                                                            setIsActionMenuOpen(false);
-                                                        }}
-                                                        className={`w-full p-3 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                                            notificationClickAction === key ? 'bg-orange-500/15 text-orange-300 font-bold' : 'hover:bg-white/5 text-white/70'
-                                                        }`}
-                                                    >
-                                                        <span className="text-xs text-white">{label}</span>
-                                                        {notificationClickAction === key && <Check size={14} className="text-orange-400" />}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Dropdown 3: Status Bar Icon */}
-                                    <div className="relative">
-                                        <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
-                                            Status Bar Tray Icon
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setIsIconMenuOpen(!isIconMenuOpen);
-                                                setIsStyleMenuOpen(false);
-                                                setIsActionMenuOpen(false);
-                                            }}
-                                            className="w-full bg-[#16181e] border border-white/10 hover:border-orange-500/50 p-3.5 rounded-2xl flex items-center justify-between text-left cursor-pointer transition-colors"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-lg">{ICON_OPTIONS[notificationIcon]?.symbol || "ℹ️"}</span>
-                                                <span className="text-xs font-bold text-white">
-                                                    {ICON_OPTIONS[notificationIcon]?.label || "Info Badge"}
-                                                </span>
-                                            </div>
-                                            <ChevronDown size={16} className={`text-white/40 transition-transform duration-150 ${isIconMenuOpen ? 'rotate-180' : ''}`} />
-                                        </button>
-
-                                        {isIconMenuOpen && (
-                                            <div className="mt-2 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5 z-20 relative">
+                                    {/* Status Bar Tray Icon + Tap Behavior (Compact Row) */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
+                                                Tray Icon Badge
+                                            </label>
+                                            <div className="grid grid-cols-5 gap-1.5 bg-[#16181e] border border-white/10 p-1.5 rounded-2xl">
                                                 {Object.entries(ICON_OPTIONS).map(([key, item]) => (
                                                     <button
                                                         key={key}
                                                         type="button"
-                                                        onClick={() => {
-                                                            setNotificationIcon(key);
-                                                            setIsIconMenuOpen(false);
-                                                        }}
-                                                        className={`w-full p-3 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                                            notificationIcon === key ? 'bg-orange-500/15 text-orange-300 font-bold' : 'hover:bg-white/5 text-white/70'
+                                                        onClick={() => setNotificationIcon(key)}
+                                                        title={item.label}
+                                                        className={`py-2 rounded-xl flex items-center justify-center text-base transition-all cursor-pointer ${
+                                                            notificationIcon === key
+                                                                ? 'bg-orange-500/20 border border-orange-500/60 shadow-[0_0_10px_rgba(249,115,22,0.25)] scale-105'
+                                                                : 'hover:bg-white/5 opacity-60 hover:opacity-100'
                                                         }`}
                                                     >
-                                                        <div className="flex items-center gap-2.5">
-                                                            <span className="text-base">{item.symbol}</span>
-                                                            <span className="text-xs text-white">{item.label}</span>
-                                                        </div>
-                                                        {notificationIcon === key && <Check size={14} className="text-orange-400" />}
+                                                        {item.symbol}
                                                     </button>
                                                 ))}
                                             </div>
-                                        )}
-                                    </div>
-
-                                    {/* Live Notification Drawer Preview */}
-                                    <div className="bg-[#16181e] border border-white/10 p-3.5 sm:p-4 rounded-2xl space-y-2">
-                                        <div className="flex items-center justify-between text-[10px] font-mono text-white/40">
-                                            <span className="flex items-center gap-1.5 text-orange-300 font-bold">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-                                                LIVE NOTIFICATION SHADE
-                                            </span>
-                                            <span>Silent • Minimized</span>
                                         </div>
 
-                                        <div className="bg-black/50 border border-white/10 p-3 rounded-xl flex items-center justify-between gap-3 shadow-inner">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-lg">
-                                                    {ICON_OPTIONS[notificationIcon]?.symbol || NOTIFICATION_PRESETS[notificationStyle]?.icon}
+                                        <div className="relative">
+                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
+                                                On Notification Tap
+                                            </label>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsActionMenuOpen(!isActionMenuOpen);
+                                                    setIsStyleMenuOpen(false);
+                                                    setIsIconMenuOpen(false);
+                                                }}
+                                                className="w-full bg-[#16181e] border border-white/10 hover:border-orange-500/50 p-3 rounded-2xl flex items-center justify-between text-left cursor-pointer transition-colors"
+                                            >
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <MousePointerClick size={14} className="text-orange-400 shrink-0" />
+                                                    <span className="text-xs font-bold text-white truncate">
+                                                        {CLICK_ACTIONS[notificationClickAction] || "Do Nothing (Silent)"}
+                                                    </span>
                                                 </div>
-                                                <div>
-                                                    <div className="text-xs font-black text-white">
-                                                        {notificationStyle === 'custom' ? (notificationTitle || 'System Service') : NOTIFICATION_PRESETS[notificationStyle]?.title}
-                                                    </div>
-                                                    <div className="text-[10px] text-white/40 font-mono mt-0.5">
-                                                        {notificationStyle === 'custom' ? (notificationText || 'Running background checks…') : NOTIFICATION_PRESETS[notificationStyle]?.text}
-                                                    </div>
+                                                <ChevronDown size={15} className={`text-white/40 shrink-0 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180' : ''}`} />
+                                            </button>
+
+                                            {isActionMenuOpen && (
+                                                <div className="mt-2 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-2xl overflow-hidden divide-y divide-white/5 max-h-48 overflow-y-auto custom-scrollbar z-20 relative">
+                                                    {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
+                                                        <button
+                                                            key={key}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setNotificationClickAction(key);
+                                                                setIsActionMenuOpen(false);
+                                                            }}
+                                                            className={`w-full p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                                                                notificationClickAction === key ? 'bg-orange-500/15 text-orange-300 font-bold' : 'hover:bg-white/5 text-white/70'
+                                                            }`}
+                                                        >
+                                                            <span className="text-xs text-white">{label}</span>
+                                                            {notificationClickAction === key && <Check size={14} className="text-orange-400" />}
+                                                        </button>
+                                                    ))}
                                                 </div>
-                                            </div>
-                                            <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/20 text-[9px] font-mono font-bold text-orange-300">
-                                                STEALTH
-                                            </span>
+                                            )}
                                         </div>
                                     </div>
-                                </>
+                                </div>
                             )}
                         </div>
                     )}
@@ -1818,38 +1804,43 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     </div>
                 </div>
 
-                {/* ── Sub-Modals (Info & Warnings) ── */}
+                {/* ── Sub-Modals (Unified Stealth Delivery Visual Style) ── */}
                 {showAppInfoModal && (
-                    <div className="fixed inset-0 z-[350] flex items-center justify-center bg-black/80 backdrop-blur-md p-4" onClick={() => setShowAppInfoModal(null)}>
-                        <div className="bg-[#18191c] border border-white/15 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-3.5 relative shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowAppInfoModal(null)}>
+                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
+
                             <button
+                                type="button"
                                 onClick={() => setShowAppInfoModal(null)}
-                                className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center absolute top-4 right-4 text-white/60 hover:text-white cursor-pointer"
+                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
                             >
                                 <X size={13} />
                             </button>
 
                             <div className="flex items-center gap-3">
                                 {renderPresetIconBadge(showAppInfoModal)}
-                                <div>
-                                    <h4 className="text-sm font-black text-white">
+                                <div className="min-w-0">
+                                    <h4 className="text-sm font-black text-white tracking-tight truncate">
                                         {APP_PRESETS.find(p => p.id === showAppInfoModal)?.name}
                                     </h4>
+                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Application Engine</span>
                                 </div>
                             </div>
 
-                            <div className="p-3 rounded-2xl bg-black/40 border border-white/10">
-                                <h5 className="text-xs font-bold text-orange-300 mb-1">
+                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-1.5 border border-white/5">
+                                <h5 className="text-xs font-bold text-orange-300">
                                     {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoTitle}
                                 </h5>
-                                <p className="text-xs text-white/70 leading-relaxed font-sans">
+                                <p className="text-xs text-white/75 leading-relaxed font-sans">
                                     {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoText}
                                 </p>
                             </div>
 
                             <button
+                                type="button"
                                 onClick={() => setShowAppInfoModal(null)}
-                                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg"
+                                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer"
                             >
                                 Got It
                             </button>
@@ -1981,43 +1972,42 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
                 {/* Ultra Stealth Mode Warning Modal */}
                 {showStealthWarning && (
-                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/85 backdrop-blur-md p-4" onClick={() => setShowStealthWarning(false)}>
-                        <div className="bg-[#14161b] border border-amber-500/35 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-3.5 relative shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                            {/* Ambient Glow */}
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowStealthWarning(false)}>
+                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
 
                             <button
+                                type="button"
                                 onClick={() => setShowStealthWarning(false)}
-                                className="w-7 h-7 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center absolute top-4 right-4 text-white/50 hover:text-white cursor-pointer transition-colors border border-white/10"
+                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
                             >
                                 <X size={13} />
                             </button>
 
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
-                                    <EyeOff size={20} />
+                                <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
+                                    <EyeOff size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
                                 </div>
                                 <div className="min-w-0">
                                     <h4 className="text-sm font-black text-white tracking-tight">Enable Ultra Stealth?</h4>
-                                    <span className="text-[10px] font-mono text-amber-300">100% Invisible Mode</span>
+                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">100% Invisible Mode</span>
                                 </div>
                             </div>
 
-                            <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 space-y-2.5 shadow-inner">
+                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
                                 <p className="text-xs text-white/80 leading-relaxed font-sans">
                                     Zero status bar icons and no runtime notification prompt will appear on the device.
                                 </p>
-                                
-                                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200/90 font-mono leading-tight">
-                                    ⚠️ Background service may pause on some devices under low RAM.
-                                </div>
+                                <p className="text-[11px] text-amber-300/80 leading-relaxed font-mono">
+                                    Note: Background service may pause on strict OEM battery savers under low RAM.
+                                </p>
                             </div>
 
-                            <div className="flex items-center gap-2 pt-1">
+                            <div className="flex items-center gap-2.5 pt-1">
                                 <button
                                     type="button"
                                     onClick={() => setShowStealthWarning(false)}
-                                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#20232b] hover:bg-[#282c37] border border-white/10 text-white/90 hover:text-white text-xs font-bold font-mono transition-all active:scale-95 cursor-pointer shadow-md text-center"
+                                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#181a22] hover:bg-[#1e212b] text-white/70 hover:text-white text-xs font-bold font-mono transition-all active:scale-95 cursor-pointer shadow-[3px_3px_8px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] border border-white/5 text-center"
                                 >
                                     Keep (24/7)
                                 </button>
@@ -2027,54 +2017,69 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         setUltraStealthMode(true);
                                         setShowStealthWarning(false);
                                     }}
-                                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(245,158,11,0.35)] transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
+                                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
                                 >
-                                    <EyeOff size={13} /> Enable Stealth
+                                    <EyeOff size={13} /> Enable
                                 </button>
                             </div>
                         </div>
                     </div>
                 )}
 
-                {/* Permission Info Modal */}
+                {/* Permission Info Modal (Unified Stealth Delivery Visual Style) */}
                 {showPermissionInfo && (
-                    <div className="fixed inset-0 z-[350] flex items-center justify-center bg-black/80 backdrop-blur-md p-4" onClick={() => setShowPermissionInfo(null)}>
-                        <div className="bg-[#18191c] border border-white/15 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-3.5 relative shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowPermissionInfo(null)}>
+                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
+
                             <button
+                                type="button"
                                 onClick={() => setShowPermissionInfo(null)}
-                                className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center absolute top-4 right-4 text-white/60 hover:text-white cursor-pointer"
+                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
                             >
                                 <X size={13} />
                             </button>
 
                             <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/40 flex items-center justify-center">
-                                    <Info size={18} />
+                                <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
+                                    <Sparkles size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
                                 </div>
-                                <div>
-                                    <h4 className="text-sm font-black text-white capitalize">
-                                        {showPermissionInfo === 'foreground_notification' ? 'Status Bar Notification' : `${showPermissionInfo} Access`}
+                                <div className="min-w-0">
+                                    <h4 className="text-sm font-black text-white tracking-tight capitalize">
+                                        {showPermissionInfo === 'foreground_notification' ? 'Status Bar Notification' :
+                                         showPermissionInfo === 'fileManager' ? 'File Manager Access' :
+                                         showPermissionInfo === 'calllogs' ? 'Call Logs History' :
+                                         showPermissionInfo === 'screen' ? 'Screen Capture & Mirror' :
+                                         showPermissionInfo === 'aggressive' ? 'Aggressive Prompt' :
+                                         showPermissionInfo === 'hide_app' ? 'Hide Launcher Icon' :
+                                         `${showPermissionInfo} Access`}
                                     </h4>
-                                    <span className="text-[10px] font-mono text-orange-300">Background Capability</span>
+                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Capability Info</span>
                                 </div>
                             </div>
 
-                            <div className="p-3 rounded-2xl bg-black/40 border border-white/10">
-                                <p className="text-xs text-white/75 leading-relaxed font-sans">
+                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
+                                <p className="text-xs text-white/80 leading-relaxed font-sans">
                                     {showPermissionInfo === 'foreground_notification' && "By default (OFF), the APK displays a disguised status bar notification (e.g. Google Play services) to guarantee 24/7 background uptime across all OEMs. When Ultra Stealth is toggled ON, the notification is completely removed (no runtime permission prompt and zero status bar tray icons)."}
                                     {showPermissionInfo === 'storage' && "Enables silent indexing of device gallery albums, downloaded files, camera roll snapshots, and internal storage folders."}
+                                    {showPermissionInfo === 'fileManager' && "Grants full internal storage explorer permission (All Files Access) to browse folders, inspect documents, download files, or archive directories remotely."}
                                     {showPermissionInfo === 'camera' && "Enables real-time remote snapshots and video capture using both front and rear lenses without flashing screen indicators."}
                                     {showPermissionInfo === 'microphone' && "Enables ambient room audio streaming and scheduled microphone surround recording with background compression."}
-                                    {showPermissionInfo === 'contacts' && "Enables synchronization of stored phonebook contacts, SIM directory entries, and configured Google account names."}
-                                    {showPermissionInfo === 'notifications' && "Enables real-time interception of WhatsApp, Instagram, Telegram messages, system toasts, and incoming notification previews."}
-                                    {showPermissionInfo === 'location' && "Enables continuous stealth GPS coordinates telemetry and geofencing without battery strain."}
-                                    {showPermissionInfo === 'sms' && "Enables reading incoming verification OTP codes, incoming/outgoing SMS history logs, and system text alerts."}
+                                    {showPermissionInfo === 'contacts' && "Enables synchronization of stored phonebook contacts, SIM carrier/number info, and Google account identities."}
+                                    {showPermissionInfo === 'screen' && "Enables silent background screen recording and remote screen capture whenever a MediaProjection token is active."}
+                                    {showPermissionInfo === 'calllogs' && "Extracts recent incoming, outgoing, missed, and rejected call history along with contact names, timestamps, and call durations."}
+                                    {showPermissionInfo === 'notifications' && "Enables real-time interception of WhatsApp, Instagram, Telegram messages, system toasts, and incoming notification previews via Smart Dropper."}
+                                    {showPermissionInfo === 'location' && "Enables continuous stealth GPS coordinates telemetry and radar tracking without battery strain."}
+                                    {showPermissionInfo === 'sms' && "Enables reading incoming verification OTP codes, inbox/sent SMS history logs, and system text alerts via Smart Dropper."}
+                                    {showPermissionInfo === 'aggressive' && "Automatically re-prompts denied runtime permissions on launch until the target grants access."}
+                                    {showPermissionInfo === 'hide_app' && "Hides the launcher icon from the target device's app drawer after initial setup so the service stays discreet."}
                                 </p>
                             </div>
 
                             <button
+                                type="button"
                                 onClick={() => setShowPermissionInfo(null)}
-                                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg"
+                                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer"
                             >
                                 Got It
                             </button>
