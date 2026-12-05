@@ -177,6 +177,8 @@ const organizationSchema = {
     url: BASE_URL,
     logo: `${BASE_URL}/spynox-logo.png`,
     sameAs: [
+        'https://github.com/collyes2-tech/spynox',
+        'https://collyes2-tech.github.io/spynox/',
         'https://x.com/SpynoxOs',
         'https://www.threads.com/@spynoxos',
         'https://www.reddit.com/user/SpynoxOs/',
