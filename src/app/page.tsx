@@ -597,38 +597,54 @@ export default function Home(props: any) {
         }
     };
 
-    const handleBlockDevice = async (deviceId: string, blocked: boolean) => {
-        const cleanId = String(deviceId || '').trim();
-        if (!cleanId) return;
+    const handleBlockDevice = async (deviceIds: string | string[], blocked: boolean) => {
+        const ids = (Array.isArray(deviceIds) ? deviceIds : [deviceIds])
+            .map(id => String(id || '').trim())
+            .filter(Boolean);
+        if (ids.length === 0) return;
         const uuid = session?.user?.uuid || (session?.user as any)?.id || (typeof window !== 'undefined' ? localStorage.getItem('galleryeye_last_uuid') : '') || '';
         if (!uuid) return;
 
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/devices/block`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uuid, deviceId: cleanId, blocked })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                setAlertData({
-                    title: blocked ? 'Block Failed' : 'Device Limit Reached',
-                    message: data?.error || 'Could not update device status.',
-                    type: 'error'
+        const succeededIds = new Set<string>();
+        let lastError = '';
+
+        for (const cleanId of ids) {
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/devices/block`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uuid, deviceId: cleanId, blocked })
                 });
-                setShowCustomAlert(true);
-                return;
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    lastError = data?.error || 'Could not update device status.';
+                    break;
+                }
+                succeededIds.add(cleanId);
+            } catch (err) {
+                console.error('Failed to block/unblock device:', err);
+                lastError = 'Network error while updating device.';
             }
+        }
+
+        if (succeededIds.size > 0) {
             setDevices(prev => prev.map(d => {
                 const dId = String(d.deviceId || d.id || d._id || '');
-                return dId === cleanId ? { ...d, blocked } : d;
+                return succeededIds.has(dId) ? { ...d, blocked } : d;
             }));
-            if (blocked && selectedDeviceId && String(selectedDeviceId) === cleanId) {
+            if (blocked && selectedDeviceId && succeededIds.has(String(selectedDeviceId))) {
                 setSelectedDeviceId(null);
                 try { localStorage.removeItem('selectedDeviceId'); } catch {}
             }
-        } catch (err) {
-            console.error('Failed to block/unblock device:', err);
+        }
+
+        if (lastError) {
+            setAlertData({
+                title: blocked ? 'Block Failed' : 'Device Limit Reached',
+                message: lastError,
+                type: 'error'
+            });
+            setShowCustomAlert(true);
         }
     };
 

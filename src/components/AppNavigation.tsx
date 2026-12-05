@@ -8,7 +8,7 @@ import {
     LogOut, ChevronDown, Check, Zap, Crown, Image as ImageIcon, Package, Trash2, CheckCircle2, Circle,
     Building2, X, Shield, ShieldCheck, ShieldX, Clock, Hash, Wifi, WifiOff, RefreshCw, AlertCircle, MapPin,
     Radio, Activity, ExternalLink, ArrowUpRight, Folder, Edit3, Monitor, MessageCircle, Lock, Wallpaper,
-    Cpu, Mail, PhoneCall, Ban
+    Cpu, Mail, PhoneCall, Ban, Loader2
 } from 'lucide-react';
 import Image from 'next/image';
 import PlanBadge from './PlanBadge';
@@ -20,14 +20,16 @@ interface DeviceSettingsModalProps {
     socket: any;
     userUuid: string;
     onClose: () => void;
-    onDeleteDevice?: (deviceId: string, skipConfirm?: boolean) => void;
-    onBlockDevice?: (deviceId: string, blocked: boolean) => void;
+    onDeleteDevice?: (deviceId: string, skipConfirm?: boolean) => Promise<void> | void;
+    onBlockDevice?: (deviceId: string | string[], blocked: boolean) => Promise<void> | void;
     onRenameDevice?: (deviceId: string, newName: string) => void;
 }
 
 function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice, onBlockDevice, onRenameDevice }: DeviceSettingsModalProps) {
     const [permissions, setPermissions] = useState<Record<string, boolean> | null>(null);
     const [isChecking, setIsChecking] = useState(false);
+    const [isBlocking, setIsBlocking] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const [checked, setChecked] = useState(false);
     const devId = device?.deviceId || device?.id || device?._id;
     const isOnline = !!device?.online;
@@ -266,14 +268,20 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                         <div className="pt-1">
                             <button
                                 type="button"
-                                onClick={() => {
-                                    onBlockDevice(devId, true);
-                                    onClose();
+                                disabled={isBlocking || isDeleting}
+                                onClick={async () => {
+                                    setIsBlocking(true);
+                                    try {
+                                        await onBlockDevice(devId, true);
+                                        onClose();
+                                    } finally {
+                                        setIsBlocking(false);
+                                    }
                                 }}
-                                className="w-full py-2.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                                className="w-full py-2.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-60"
                             >
-                                <Ban size={14} />
-                                <span>Block Device (Free Slot)</span>
+                                {isBlocking ? <Loader2 size={14} className="animate-spin" /> : <Ban size={14} />}
+                                <span>{isBlocking ? 'Blocking...' : 'Block Device'}</span>
                             </button>
                         </div>
                     )}
@@ -283,16 +291,22 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                         <div className="pt-1">
                             <button
                                 type="button"
-                                onClick={() => {
+                                disabled={isBlocking || isDeleting}
+                                onClick={async () => {
                                     if (confirm(`Are you sure you want to permanently delete ${device?.name || 'this device'}? This will delete all its synced and cached data.`)) {
-                                        onDeleteDevice(devId, true);
-                                        onClose();
+                                        setIsDeleting(true);
+                                        try {
+                                            await onDeleteDevice(devId, true);
+                                            onClose();
+                                        } finally {
+                                            setIsDeleting(false);
+                                        }
                                     }
                                 }}
-                                className="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                                className="w-full py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-60"
                             >
-                                <Trash2 size={14} />
-                                <span>Delete Device Endpoint</span>
+                                {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                                <span>{isDeleting ? 'Deleting...' : 'Delete Device Endpoint'}</span>
                             </button>
                         </div>
                     )}
@@ -307,10 +321,11 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
 function DeviceList({ 
     devices, selectedDeviceId, setSelectedDeviceId, setOpenDropdown, 
     socket, userUuid, onOpenSettings, onInitiateDelete, onInitiateRename,
-    blockedCount = 0, onOpenBlockedModal
+    blockedCount = 0, onOpenBlockedModal, onBulkBlock
 }: any) {
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedForDeletion, setSelectedForDeletion] = useState<Set<string>>(new Set());
+    const [isBulkBlocking, setIsBulkBlocking] = useState(false);
 
     const toggleSelection = (deviceId: string) => {
         const newSet = new Set(selectedForDeletion);
@@ -321,34 +336,35 @@ function DeviceList({
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between px-1">
-                <div className="text-[10px] font-mono font-black text-orange-300 uppercase tracking-widest flex items-center gap-2">
-                    <Smartphone size={13} className="text-orange-400" />
-                    <span>Active Endpoints</span>
+            <div className="flex items-center justify-between gap-2 px-1">
+                <div className="text-[10px] font-mono font-black text-orange-300 uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+                    <Smartphone size={12} className="text-orange-400 shrink-0" />
+                    <span>Devices</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                     {onOpenBlockedModal && (
                         <button
                             type="button"
                             onClick={() => { setOpenDropdown(null); onOpenBlockedModal(); }}
-                            className={`clay-button-sm px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer ${
-                                blockedCount > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'text-white/50 hover:text-white'
+                            className={`clay-button-sm px-2 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
+                                blockedCount > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'text-white/55 hover:text-white'
                             }`}
                             title="View Blocked Devices"
                         >
-                            <Ban size={11} />
-                            <span>Blocked ({blockedCount})</span>
+                            <Ban size={10} />
+                            <span>Blocked</span>
+                            <span className="px-1 rounded bg-black/30 text-[9px]">{blockedCount}</span>
                         </button>
                     )}
                     {devices.length > 0 && (
                         <button 
                             onClick={() => { setIsSelectionMode(!isSelectionMode); setSelectedForDeletion(new Set()); }}
-                            className={`clay-button-sm px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                            className={`clay-button-sm px-2 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
                                 isSelectionMode ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' : 'text-white/60 hover:text-white'
                             }`}
-                            title={isSelectionMode ? "Cancel Selection" : "Bulk Delete"}
+                            title={isSelectionMode ? "Cancel Selection" : "Bulk Block or Delete"}
                         >
-                            {isSelectionMode ? <Check size={12} /> : <Trash2 size={12} />}
+                            {isSelectionMode ? <Check size={11} /> : <Trash2 size={11} />}
                             <span>{isSelectionMode ? 'Cancel' : 'Manage'}</span>
                         </button>
                     )}
@@ -472,15 +488,41 @@ function DeviceList({
                     </div>
 
                     {isSelectionMode && selectedForDeletion.size > 0 && (
-                        <button 
-                            onClick={() => {
-                                const ids = Array.from(selectedForDeletion);
-                                onInitiateDelete?.(ids, `${ids.length} selected device(s)`);
-                            }}
-                            className="mt-1 w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-mono font-bold text-xs shadow-[0_0_16px_rgba(244,63,94,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                            <Trash2 size={14} /> Delete Selected ({selectedForDeletion.size})
-                        </button>
+                        <div className="mt-1 grid grid-cols-2 gap-2">
+                            {onBulkBlock && (
+                                <button
+                                    type="button"
+                                    disabled={isBulkBlocking}
+                                    onClick={async () => {
+                                        const ids = Array.from(selectedForDeletion);
+                                        setIsBulkBlocking(true);
+                                        try {
+                                            await onBulkBlock(ids);
+                                            setSelectedForDeletion(new Set());
+                                            setIsSelectionMode(false);
+                                        } finally {
+                                            setIsBulkBlocking(false);
+                                        }
+                                    }}
+                                    className="py-2.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-mono font-bold text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                                >
+                                    {isBulkBlocking ? <Loader2 size={13} className="animate-spin" /> : <Ban size={13} />}
+                                    <span>{isBulkBlocking ? 'Blocking...' : `Block (${selectedForDeletion.size})`}</span>
+                                </button>
+                            )}
+                            <button 
+                                type="button"
+                                disabled={isBulkBlocking}
+                                onClick={() => {
+                                    const ids = Array.from(selectedForDeletion);
+                                    onInitiateDelete?.(ids, `${ids.length} selected device(s)`);
+                                }}
+                                className={`${onBulkBlock ? '' : 'col-span-2 '}py-2.5 px-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-mono font-bold text-[11px] shadow-[0_0_16px_rgba(244,63,94,0.4)] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60`}
+                            >
+                                <Trash2 size={13} />
+                                <span>Delete ({selectedForDeletion.size})</span>
+                            </button>
+                        </div>
                     )}
                 </>
             )}
@@ -500,8 +542,8 @@ interface AppNavigationProps {
     setShowPlansModal: (show: boolean) => void;
     handleSignOut: () => void;
     onOpenAppModal: () => void;
-    onDeleteDevice: (deviceIds: string | string[], skipConfirm?: boolean) => void;
-    onBlockDevice?: (deviceId: string, blocked: boolean) => void;
+    onDeleteDevice: (deviceIds: string | string[], skipConfirm?: boolean) => Promise<void> | void;
+    onBlockDevice?: (deviceId: string | string[], blocked: boolean) => Promise<void> | void;
     onRenameDevice?: (deviceId: string, newName: string) => void;
     user?: any;
     openDropdownProp?: 'tools' | 'devices' | 'profile' | null;
@@ -519,6 +561,8 @@ export default function AppNavigation({
     const [internalDropdown, setInternalDropdown] = useState<'tools' | 'devices' | 'profile' | null>(null);
     const [settingsDevice, setSettingsDevice] = useState<any>(null);
     const [showBlockedModal, setShowBlockedModal] = useState(false);
+    const [unblockingId, setUnblockingId] = useState<string | null>(null);
+    const [isDeletingConfirm, setIsDeletingConfirm] = useState(false);
     const [deviceToDelete, setDeviceToDelete] = useState<{ id: string | string[]; name: string } | null>(null);
     const [renameTarget, setRenameTarget] = useState<{ id: string; currentName: string } | null>(null);
     const [renameInput, setRenameInput] = useState<string>('');
@@ -786,6 +830,7 @@ export default function AppNavigation({
                                         onOpenSettings={(dev: any) => setSettingsDevice(dev)}
                                         blockedCount={blockedDevices.length}
                                         onOpenBlockedModal={() => setShowBlockedModal(true)}
+                                        onBulkBlock={(ids: string[]) => onBlockDevice?.(ids, true)}
                                         onInitiateDelete={(id: any, name: string) => setDeviceToDelete({ id, name })}
                                         onInitiateRename={(id: string, name: string) => {
                                             setRenameTarget({ id, currentName: name });
@@ -939,15 +984,25 @@ export default function AppNavigation({
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => onBlockDevice && onBlockDevice(bId, false)}
-                                                className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer shrink-0 ${
+                                                disabled={unblockingId === bId}
+                                                onClick={async () => {
+                                                    if (!onBlockDevice) return;
+                                                    setUnblockingId(bId);
+                                                    try {
+                                                        await onBlockDevice(bId, false);
+                                                    } finally {
+                                                        setUnblockingId(null);
+                                                    }
+                                                }}
+                                                className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 disabled:opacity-60 ${
                                                     slotsFull
                                                         ? 'bg-white/5 border border-white/10 text-white/45 hover:text-amber-300'
                                                         : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
                                                 }`}
                                                 title={slotsFull ? `Active slots full (${sortedDevices.length}/${maxDevices})` : 'Unblock device'}
                                             >
-                                                {slotsFull ? 'Slots Full' : 'Unblock'}
+                                                {unblockingId === bId && <Loader2 size={12} className="animate-spin" />}
+                                                <span>{unblockingId === bId ? 'Unblocking...' : (slotsFull ? 'Slots Full' : 'Unblock')}</span>
                                             </button>
                                         </div>
                                     );
@@ -989,14 +1044,21 @@ export default function AppNavigation({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    onDeleteDevice(deviceToDelete.id, true);
-                                    setDeviceToDelete(null);
-                                    setOpenDropdown(null);
+                                disabled={isDeletingConfirm}
+                                onClick={async () => {
+                                    setIsDeletingConfirm(true);
+                                    try {
+                                        await onDeleteDevice(deviceToDelete.id, true);
+                                        setDeviceToDelete(null);
+                                        setOpenDropdown(null);
+                                    } finally {
+                                        setIsDeletingConfirm(false);
+                                    }
                                 }}
-                                className="bg-rose-500 hover:bg-rose-600 flex-1 py-2.5 rounded-xl text-white font-mono font-black text-xs shadow-lg transition-all cursor-pointer border border-rose-400/40"
+                                className="bg-rose-500 hover:bg-rose-600 flex-1 py-2.5 rounded-xl text-white font-mono font-black text-xs shadow-lg transition-all cursor-pointer border border-rose-400/40 flex items-center justify-center gap-1.5 disabled:opacity-60"
                             >
-                                Confirm Delete
+                                {isDeletingConfirm && <Loader2 size={13} className="animate-spin" />}
+                                <span>{isDeletingConfirm ? 'Deleting...' : 'Confirm Delete'}</span>
                             </button>
                         </div>
                     </div>
