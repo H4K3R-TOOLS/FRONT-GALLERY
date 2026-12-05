@@ -11,6 +11,10 @@
   --safe-bottom: env(safe-area-inset-bottom, 20px);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);

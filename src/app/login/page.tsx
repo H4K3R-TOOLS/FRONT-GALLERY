@@ -716,17 +716,22 @@ export default function LoginPage() {
                 <div className="flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
                     <div className="relative flex items-center justify-center mb-6 lg:mb-8">
                         <motion.div
-                            animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.16, 0.35] }}
-                            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-orange-500/20 blur-2xl pointer-events-none"
+                            animate={{ scale: [1, 1.18, 1], opacity: [0.55, 0.25, 0.55] }}
+                            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-48 lg:h-48 rounded-full bg-gradient-to-tr from-orange-500/35 via-amber-400/25 to-rose-500/30 blur-2xl pointer-events-none"
                         />
                         <motion.div
-                            animate={{ scale: [0.9, 1.38], opacity: [0.45, 0] }}
-                            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }}
-                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border border-orange-500/35 pointer-events-none"
+                            animate={{ scale: [0.95, 1.55], opacity: [0.75, 0] }}
+                            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
+                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border-2 border-amber-400/60 pointer-events-none"
                         />
-                        <div className="absolute w-28 h-28 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-full border border-dashed border-orange-400/25 animate-spin-slow pointer-events-none" />
-                        <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center">
+                        <motion.div
+                            animate={{ rotate: -360 }}
+                            transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-48 lg:h-48 rounded-full border-2 border-transparent border-t-orange-400/90 border-r-amber-300/60 border-b-rose-500/40 pointer-events-none"
+                        />
+                        <div className="absolute w-32 h-32 sm:w-40 sm:h-40 lg:w-52 lg:h-52 rounded-full border-2 border-dashed border-orange-400/45 animate-spin-slow pointer-events-none" />
+                        <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center shadow-[0_0_40px_rgba(249,115,22,0.32)]">
                             <Image src="/spynox-logo.png" alt="Spynox" width={112} height={112} className="w-full h-full object-contain" priority />
                         </div>
                     </div>
@@ -846,11 +851,11 @@ export default function LoginPage() {
             <section id="tools" className="relative z-10 py-14 sm:py-20 px-4 sm:px-6 overflow-x-hidden">
                 <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16">
                     <motion.div
-                        initial={{ opacity: 0, y: 24 }}
+                        initial={{ opacity: 0, y: 16 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.3 }}
-                        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                        className="text-center max-w-xl mx-auto space-y-2"
+                        viewport={{ once: true, amount: 0.05, margin: '80px 0px -20px 0px' }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className="text-center max-w-xl mx-auto space-y-2 transform-gpu"
                     >
                         <span className="inline-block px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
                             Built-In Modules
@@ -870,11 +875,11 @@ export default function LoginPage() {
                                 className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center"
                             >
                                 <motion.div
-                                    initial={{ opacity: 0, x: flip ? 48 : -48, y: 16 }}
+                                    initial={{ opacity: 0, x: flip ? 20 : -20, y: 12 }}
                                     whileInView={{ opacity: 1, x: 0, y: 0 }}
-                                    viewport={{ once: true, amount: 0.2 }}
-                                    transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                                    className={`lg:col-span-5 space-y-3 ${flip ? 'lg:order-2' : ''}`}
+                                    viewport={{ once: true, amount: 0.05, margin: '80px 0px -20px 0px' }}
+                                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                    className={`lg:col-span-5 space-y-3 transform-gpu ${flip ? 'lg:order-2' : ''}`}
                                 >
                                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full clay-capsule text-[11px] font-mono font-bold text-orange-400">
                                         <Icon size={13} />
@@ -888,11 +893,11 @@ export default function LoginPage() {
                                     </p>
                                 </motion.div>
                                 <motion.div
-                                    initial={{ opacity: 0, x: flip ? -48 : 48, y: 16 }}
+                                    initial={{ opacity: 0, x: flip ? -20 : 20, y: 12 }}
                                     whileInView={{ opacity: 1, x: 0, y: 0 }}
-                                    viewport={{ once: true, amount: 0.2 }}
-                                    transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                                    className={`lg:col-span-7 ${flip ? 'lg:order-1' : ''}`}
+                                    viewport={{ once: true, amount: 0.05, margin: '80px 0px -20px 0px' }}
+                                    transition={{ duration: 0.45, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                                    className={`lg:col-span-7 transform-gpu ${flip ? 'lg:order-1' : ''}`}
                                 >
                                     {stage.component}
                                 </motion.div>
@@ -1000,11 +1005,21 @@ export default function LoginPage() {
                                             className={`text-orange-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                                         />
                                     </button>
-                                    {isOpen && (
-                                        <div className="px-5 pb-4 pt-0.5 text-xs sm:text-sm text-[#9ca3af] leading-relaxed border-t border-white/[0.04]">
-                                            {item.a}
-                                        </div>
-                                    )}
+                                    <AnimatePresence initial={false}>
+                                        {isOpen && (
+                                            <motion.div
+                                                initial={{ height: 0, opacity: 0 }}
+                                                animate={{ height: 'auto', opacity: 1 }}
+                                                exit={{ height: 0, opacity: 0 }}
+                                                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="px-5 pb-4 pt-2 text-xs sm:text-sm text-[#9ca3af] leading-relaxed border-t border-white/[0.04]">
+                                                    {item.a}
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                             );
                         })}
@@ -1096,18 +1111,18 @@ export default function LoginPage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setShowLoginModal(false);
                         }}
                     >
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                            initial={{ opacity: 0, scale: 0.92, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.94, y: 12 }}
-                            transition={{ duration: 0.2 }}
-                            className="clay-card relative w-full max-w-md p-6 sm:p-7 space-y-5"
+                            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 26, mass: 0.85 }}
+                            className="clay-card relative w-full max-w-md p-6 sm:p-7 space-y-5 transform-gpu"
                         >
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
@@ -1167,16 +1182,16 @@ export default function LoginPage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
                         onClick={(e) => { if (e.target === e.currentTarget) setShowGoogleAlert(false); }}
                     >
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                            initial={{ opacity: 0, scale: 0.92, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.94, y: 12 }}
-                            transition={{ duration: 0.2 }}
-                            className="clay-card relative w-full max-w-md p-6 sm:p-7 text-center space-y-4"
+                            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 26, mass: 0.85 }}
+                            className="clay-card relative w-full max-w-md p-6 sm:p-7 text-center space-y-4 transform-gpu"
                         >
                             <div className="clay-icon-pod w-12 h-12 rounded-2xl flex items-center justify-center mx-auto text-orange-400">
                                 <Shield size={22} />
