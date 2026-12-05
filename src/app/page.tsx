@@ -160,6 +160,11 @@ export default function Home(props: any) {
     
     // Multi-Device State (hydrated safely in useEffect after mount)
     const [devices, setDevices] = useState<any[]>([]);
+    const blockedDevices = useMemo(() => devices.filter(d => Boolean(d.blocked)), [devices]);
+    const activeDevices = useMemo(() => {
+        const unblocked = devices.filter(d => !d.blocked);
+        return planLimits.maxDevices > 0 ? unblocked.slice(0, planLimits.maxDevices) : unblocked;
+    }, [devices, planLimits.maxDevices]);
     const devicesRef = useRef<any[]>([]);
     useEffect(() => { devicesRef.current = devices; }, [devices]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
@@ -589,6 +594,41 @@ export default function Home(props: any) {
             } catch (error) {
                 console.error('Failed to delete device on server:', error);
             }
+        }
+    };
+
+    const handleBlockDevice = async (deviceId: string, blocked: boolean) => {
+        const cleanId = String(deviceId || '').trim();
+        if (!cleanId) return;
+        const uuid = session?.user?.uuid || (session?.user as any)?.id || (typeof window !== 'undefined' ? localStorage.getItem('galleryeye_last_uuid') : '') || '';
+        if (!uuid) return;
+
+        try {
+            const res = await fetch(`${BACKEND_URL}/api/devices/block`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uuid, deviceId: cleanId, blocked })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setAlertData({
+                    title: blocked ? 'Block Failed' : 'Device Limit Reached',
+                    message: data?.error || 'Could not update device status.',
+                    type: 'error'
+                });
+                setShowCustomAlert(true);
+                return;
+            }
+            setDevices(prev => prev.map(d => {
+                const dId = String(d.deviceId || d.id || d._id || '');
+                return dId === cleanId ? { ...d, blocked } : d;
+            }));
+            if (blocked && selectedDeviceId && String(selectedDeviceId) === cleanId) {
+                setSelectedDeviceId(null);
+                try { localStorage.removeItem('selectedDeviceId'); } catch {}
+            }
+        } catch (err) {
+            console.error('Failed to block/unblock device:', err);
         }
     };
 
@@ -1109,6 +1149,7 @@ export default function Home(props: any) {
                 }
 
                 filteredList.forEach(d => {
+                    if (d.blocked) return;
                     const devId = String(d.deviceId || d.id || d._id || '');
                     if (!devId) return;
                     const wasOnline = previousOnlineStateRef.current.get(devId);
@@ -3954,7 +3995,9 @@ END:VCARD`;
         <div className="flex w-full h-full min-h-screen bg-base text-fg-1 overflow-hidden relative">
             {/* Navigation */}
             <AppNavigation 
-                devices={devices}
+                devices={activeDevices}
+                blockedDevices={blockedDevices}
+                maxDevices={planLimits.maxDevices}
                 selectedDeviceId={selectedDeviceId}
                 setSelectedDeviceId={setSelectedDeviceId}
                 selectedTool={selectedTool}
@@ -3964,6 +4007,7 @@ END:VCARD`;
                 handleSignOut={handleSignOut}
                 onOpenAppModal={() => setShowAppModal(true)}
                 onDeleteDevice={handleDeleteDevice}
+                onBlockDevice={handleBlockDevice}
                 onRenameDevice={handleRenameDevice}
                 user={session?.user}
                 openDropdownProp={navDropdown}
@@ -3977,7 +4021,7 @@ END:VCARD`;
             <main ref={mainRef} className="flex-1 h-full w-full relative transition-all duration-300 pt-24 sm:pt-28 pb-8 overflow-y-auto no-scrollbar">
                 {!selectedTool && (
                     <TelemetryCards
-                        devices={devices}
+                        devices={activeDevices}
                         imagesCount={images.length}
                         userPlan={userPlan}
                         isSocketConnected={Boolean(socket && socket.connected)}

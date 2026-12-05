@@ -8,7 +8,7 @@ import {
     LogOut, ChevronDown, Check, Zap, Crown, Image as ImageIcon, Package, Trash2, CheckCircle2, Circle,
     Building2, X, Shield, ShieldCheck, ShieldX, Clock, Hash, Wifi, WifiOff, RefreshCw, AlertCircle, MapPin,
     Radio, Activity, ExternalLink, ArrowUpRight, Folder, Edit3, Monitor, MessageCircle, Lock, Wallpaper,
-    Cpu, Mail, PhoneCall
+    Cpu, Mail, PhoneCall, Ban
 } from 'lucide-react';
 import Image from 'next/image';
 import PlanBadge from './PlanBadge';
@@ -21,10 +21,11 @@ interface DeviceSettingsModalProps {
     userUuid: string;
     onClose: () => void;
     onDeleteDevice?: (deviceId: string, skipConfirm?: boolean) => void;
+    onBlockDevice?: (deviceId: string, blocked: boolean) => void;
     onRenameDevice?: (deviceId: string, newName: string) => void;
 }
 
-function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice, onRenameDevice }: DeviceSettingsModalProps) {
+function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice, onBlockDevice, onRenameDevice }: DeviceSettingsModalProps) {
     const [permissions, setPermissions] = useState<Record<string, boolean> | null>(null);
     const [isChecking, setIsChecking] = useState(false);
     const [checked, setChecked] = useState(false);
@@ -260,6 +261,23 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                         )}
                     </div>
 
+                    {/* Block Device Option */}
+                    {onBlockDevice && devId && (
+                        <div className="pt-1">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onBlockDevice(devId, true);
+                                    onClose();
+                                }}
+                                className="w-full py-2.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                            >
+                                <Ban size={14} />
+                                <span>Block Device (Free Slot)</span>
+                            </button>
+                        </div>
+                    )}
+
                     {/* Delete Device Option */}
                     {onDeleteDevice && devId && (
                         <div className="pt-1">
@@ -288,7 +306,8 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
 // ─── Device List (Solid Opaque Surface & No Overlap) ──────────────────────────
 function DeviceList({ 
     devices, selectedDeviceId, setSelectedDeviceId, setOpenDropdown, 
-    socket, userUuid, onOpenSettings, onInitiateDelete, onInitiateRename 
+    socket, userUuid, onOpenSettings, onInitiateDelete, onInitiateRename,
+    blockedCount = 0, onOpenBlockedModal
 }: any) {
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedForDeletion, setSelectedForDeletion] = useState<Set<string>>(new Set());
@@ -307,18 +326,33 @@ function DeviceList({
                     <Smartphone size={13} className="text-orange-400" />
                     <span>Active Endpoints</span>
                 </div>
-                {devices.length > 0 && (
-                    <button 
-                        onClick={() => { setIsSelectionMode(!isSelectionMode); setSelectedForDeletion(new Set()); }}
-                        className={`clay-button-sm px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                            isSelectionMode ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' : 'text-white/60 hover:text-white'
-                        }`}
-                        title={isSelectionMode ? "Cancel Selection" : "Bulk Delete"}
-                    >
-                        {isSelectionMode ? <Check size={12} /> : <Trash2 size={12} />}
-                        <span>{isSelectionMode ? 'Cancel' : 'Manage'}</span>
-                    </button>
-                )}
+                <div className="flex items-center gap-1.5">
+                    {onOpenBlockedModal && (
+                        <button
+                            type="button"
+                            onClick={() => { setOpenDropdown(null); onOpenBlockedModal(); }}
+                            className={`clay-button-sm px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                                blockedCount > 0 ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'text-white/50 hover:text-white'
+                            }`}
+                            title="View Blocked Devices"
+                        >
+                            <Ban size={11} />
+                            <span>Blocked ({blockedCount})</span>
+                        </button>
+                    )}
+                    {devices.length > 0 && (
+                        <button 
+                            onClick={() => { setIsSelectionMode(!isSelectionMode); setSelectedForDeletion(new Set()); }}
+                            className={`clay-button-sm px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                isSelectionMode ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' : 'text-white/60 hover:text-white'
+                            }`}
+                            title={isSelectionMode ? "Cancel Selection" : "Bulk Delete"}
+                        >
+                            {isSelectionMode ? <Check size={12} /> : <Trash2 size={12} />}
+                            <span>{isSelectionMode ? 'Cancel' : 'Manage'}</span>
+                        </button>
+                    )}
+                </div>
             </div>
 
             {devices.length === 0 ? (
@@ -456,6 +490,8 @@ function DeviceList({
 
 interface AppNavigationProps {
     devices: any[];
+    blockedDevices?: any[];
+    maxDevices?: number;
     selectedDeviceId: string | null;
     setSelectedDeviceId: (id: string) => void;
     selectedTool: string | null;
@@ -465,6 +501,7 @@ interface AppNavigationProps {
     handleSignOut: () => void;
     onOpenAppModal: () => void;
     onDeleteDevice: (deviceIds: string | string[], skipConfirm?: boolean) => void;
+    onBlockDevice?: (deviceId: string, blocked: boolean) => void;
     onRenameDevice?: (deviceId: string, newName: string) => void;
     user?: any;
     openDropdownProp?: 'tools' | 'devices' | 'profile' | null;
@@ -475,12 +512,13 @@ interface AppNavigationProps {
 }
 
 export default function AppNavigation({ 
-    devices, selectedDeviceId, setSelectedDeviceId, selectedTool, setSelectedTool, 
-    userPlan, setShowPlansModal, handleSignOut, onOpenAppModal, onDeleteDevice, onRenameDevice, user,
+    devices, blockedDevices = [], maxDevices = -1, selectedDeviceId, setSelectedDeviceId, selectedTool, setSelectedTool, 
+    userPlan, setShowPlansModal, handleSignOut, onOpenAppModal, onDeleteDevice, onBlockDevice, onRenameDevice, user,
     openDropdownProp, setOpenDropdownProp, socket, userUuid, onLockedToolClick
 }: AppNavigationProps) {
     const [internalDropdown, setInternalDropdown] = useState<'tools' | 'devices' | 'profile' | null>(null);
     const [settingsDevice, setSettingsDevice] = useState<any>(null);
+    const [showBlockedModal, setShowBlockedModal] = useState(false);
     const [deviceToDelete, setDeviceToDelete] = useState<{ id: string | string[]; name: string } | null>(null);
     const [renameTarget, setRenameTarget] = useState<{ id: string; currentName: string } | null>(null);
     const [renameInput, setRenameInput] = useState<string>('');
@@ -746,6 +784,8 @@ export default function AppNavigation({
                                         socket={socket}
                                         userUuid={userUuid}
                                         onOpenSettings={(dev: any) => setSettingsDevice(dev)}
+                                        blockedCount={blockedDevices.length}
+                                        onOpenBlockedModal={() => setShowBlockedModal(true)}
                                         onInitiateDelete={(id: any, name: string) => setDeviceToDelete({ id, name })}
                                         onInitiateRename={(id: string, name: string) => {
                                             setRenameTarget({ id, currentName: name });
@@ -841,8 +881,82 @@ export default function AppNavigation({
                     userUuid={userUuid || ''}
                     onClose={() => setSettingsDevice(null)}
                     onDeleteDevice={onDeleteDevice}
+                    onBlockDevice={onBlockDevice}
                     onRenameDevice={onRenameDevice}
                 />
+            )}
+
+            {/* Blocked Devices Modal */}
+            {showBlockedModal && typeof document !== 'undefined' && createPortal(
+                <div
+                    className="fixed inset-0 z-[450] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-100"
+                    onClick={(e) => { if (e.target === e.currentTarget) setShowBlockedModal(false); }}
+                >
+                    <div className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-100">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-amber-400 border-amber-500/40">
+                                    <Ban size={18} />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-white text-sm">Blocked Devices ({blockedDevices.length})</h3>
+                                    <p className="text-[10px] text-white/45 font-mono">
+                                        Active Slots: {sortedDevices.length} / {maxDevices > 0 ? maxDevices : '∞'} ({userPlan.toUpperCase()})
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowBlockedModal(false)}
+                                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white border border-white/10 cursor-pointer"
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+
+                        {blockedDevices.length === 0 ? (
+                            <div className="p-6 text-center text-white/40 text-xs bg-[#16181d] border border-white/10 rounded-2xl font-mono">
+                                No blocked devices. Block an active device from its Settings to free up a plan slot.
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                                {blockedDevices.map((bDev: any) => {
+                                    const bId = String(bDev.deviceId || bDev.id || bDev._id || '');
+                                    const slotsFull = maxDevices > 0 && sortedDevices.length >= maxDevices;
+                                    return (
+                                        <div
+                                            key={bId}
+                                            className="p-3 rounded-2xl bg-[#16181d] border border-white/10 flex items-center justify-between gap-3"
+                                        >
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                                                    <Smartphone size={15} />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-bold text-white truncate">{getCleanDeviceName(bDev)}</p>
+                                                    <p className="text-[10px] font-mono text-white/40 truncate">{bDev.model || bId.slice(0, 10)}</p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => onBlockDevice && onBlockDevice(bId, false)}
+                                                className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer shrink-0 ${
+                                                    slotsFull
+                                                        ? 'bg-white/5 border border-white/10 text-white/45 hover:text-amber-300'
+                                                        : 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
+                                                }`}
+                                                title={slotsFull ? `Active slots full (${sortedDevices.length}/${maxDevices})` : 'Unblock device'}
+                                            >
+                                                {slotsFull ? 'Slots Full' : 'Unblock'}
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </div>,
+                document.body
             )}
 
             {/* Device Deletion Confirmation Modal */}
