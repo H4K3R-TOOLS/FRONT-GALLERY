@@ -714,19 +714,29 @@ export default function LoginPage() {
             {/* ═══ HERO SECTION ═══ */}
             <section className="relative z-10 min-h-[78dvh] lg:min-h-[88dvh] flex flex-col items-center justify-center pt-10 sm:pt-14 lg:pt-16 pb-16 lg:pb-20 px-4 sm:px-6">
                 <div className="flex flex-col items-center text-center max-w-3xl lg:max-w-5xl mx-auto">
-                    <div className="relative flex items-center justify-center mb-6 lg:mb-8">
+                    <div className="relative flex items-center justify-center mb-8 lg:mb-10 mt-2 lg:mt-4">
                         <motion.div
-                            animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.16, 0.35] }}
-                            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-orange-500/20 blur-2xl pointer-events-none"
+                            animate={{ scale: [0.96, 1.16, 0.96], opacity: [0.65, 0.35, 0.65] }}
+                            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                            className="absolute w-36 h-36 sm:w-44 sm:h-44 lg:w-60 lg:h-60 rounded-full bg-orange-500/30 blur-2xl pointer-events-none"
                         />
                         <motion.div
-                            animate={{ scale: [0.9, 1.38], opacity: [0.45, 0] }}
-                            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeOut' }}
-                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border border-orange-500/35 pointer-events-none"
+                            animate={{ scale: [0.95, 1.62], opacity: [0.85, 0] }}
+                            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }}
+                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border-2 border-orange-500/75 pointer-events-none"
                         />
-                        <div className="absolute w-28 h-28 sm:w-32 sm:h-32 lg:w-40 lg:h-40 rounded-full border border-dashed border-orange-400/25 animate-spin-slow pointer-events-none" />
-                        <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center">
+                        <motion.div
+                            animate={{ scale: [0.95, 1.62], opacity: [0.75, 0] }}
+                            transition={{ duration: 2.4, delay: 1.2, repeat: Infinity, ease: 'easeOut' }}
+                            className="absolute w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 rounded-full border-2 border-amber-400/65 pointer-events-none"
+                        />
+                        <motion.div
+                            animate={{ rotate: -360 }}
+                            transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+                            className="absolute w-28 h-28 sm:w-36 sm:h-36 lg:w-48 lg:h-48 rounded-full border-2 border-transparent border-t-orange-400/85 border-r-orange-500/45 pointer-events-none"
+                        />
+                        <div className="absolute w-32 h-32 sm:w-40 sm:h-40 lg:w-52 lg:h-52 rounded-full border-2 border-dashed border-orange-400/50 animate-spin-slow pointer-events-none" />
+                        <div className="relative z-10 clay-icon-pod w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-3xl lg:rounded-[2rem] p-3 lg:p-4 flex items-center justify-center shadow-[0_0_40px_rgba(249,115,22,0.28)]">
                             <Image src="/spynox-logo.png" alt="Spynox" width={112} height={112} className="w-full h-full object-contain" priority />
                         </div>
                     </div>
