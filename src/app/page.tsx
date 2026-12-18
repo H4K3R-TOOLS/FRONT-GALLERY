@@ -408,6 +408,8 @@ export default function Home(props: any) {
 
             if (prevDeviceFetchedRef.current !== selectedDeviceId) {
                 prevDeviceFetchedRef.current = selectedDeviceId;
+                setGalleryPage(1);
+                setGalleryHasMore(true);
                 if ((window as any).fetchGalleryData) {
                     (window as any).fetchGalleryData(1, false, false, selectedDeviceId);
                 }
@@ -1188,42 +1190,52 @@ export default function Home(props: any) {
                         const prevStr = prev ? String(prev) : null;
                         const currentSelected = prevStr
                             ? filteredList.find(d =>
-                                String(d.deviceId || '') === prevStr ||
-                                String(d.id || '') === prevStr ||
-                                String(d._id || '') === prevStr
+                                !d.blocked && (
+                                    String(d.deviceId || '') === prevStr ||
+                                    String(d.id || '') === prevStr ||
+                                    String(d._id || '') === prevStr
+                                )
                             )
                             : undefined;
 
-                        // Keep current selection ONLY if it is currently online
-                        if (currentSelected && currentSelected.online) {
+                        // Keep the user's current selection whether it is online OR offline
+                        if (currentSelected) {
                             return prev;
                         }
 
-                        // If current is offline or missing, auto-select the first online device if one is live
-                        const firstOnline = filteredList.find(d => d.online);
+                        // Respect persisted selection from localStorage (online or offline) before auto-switching
+                        const savedId = typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null;
+                        const savedMatch = savedId
+                            ? filteredList.find(d =>
+                                !d.blocked && (
+                                    String(d.deviceId || '') === savedId ||
+                                    String(d.id || '') === savedId ||
+                                    String(d._id || '') === savedId
+                                )
+                            )
+                            : undefined;
+                        if (savedMatch) {
+                            const matchedId = String(savedMatch.deviceId || savedMatch.id || savedMatch._id || '');
+                            return matchedId;
+                        }
+
+                        // Only auto-select an online device when no valid unblocked device is currently selected
+                        const unblockedList = filteredList.filter(d => !d.blocked);
+                        const firstOnline = unblockedList.find(d => d.online);
                         if (firstOnline) {
                             const onlineId = String(firstOnline.deviceId || firstOnline.id || firstOnline._id || '');
                             try { localStorage.setItem('selectedDeviceId', onlineId); } catch {}
                             return onlineId;
                         }
 
-                        if (currentSelected) {
-                            return prev;
+                        // Fallback to first unblocked device in list
+                        if (unblockedList.length > 0) {
+                            const firstId = String(unblockedList[0].deviceId || unblockedList[0].id || unblockedList[0]._id || '');
+                            try { localStorage.setItem('selectedDeviceId', firstId); } catch {}
+                            return firstId;
                         }
 
-                        const savedId = typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null;
-                        if (savedId && filteredList.some(d =>
-                            String(d.deviceId || '') === savedId ||
-                            String(d.id || '') === savedId ||
-                            String(d._id || '') === savedId
-                        )) {
-                            return savedId;
-                        }
-
-                        // Fallback to first device in list
-                        const firstId = String(filteredList[0].deviceId || filteredList[0].id || filteredList[0]._id || '');
-                        try { localStorage.setItem('selectedDeviceId', firstId); } catch {}
-                        return firstId;
+                        return null;
                     });
                 }
             });
@@ -1279,7 +1291,9 @@ export default function Home(props: any) {
                     const curSelDev = curSelId
                         ? devicesRef.current.find(d => String(d.deviceId || d.id || d._id || '') === String(curSelId))
                         : null;
-                    if (!curSelDev || !curSelDev.online) {
+                    // Auto-select incoming online device ONLY if no valid unblocked device is currently selected
+                    if (!curSelId || !curSelDev || curSelDev.blocked) {
+                        selectedDeviceIdRef.current = devId;
                         setSelectedDeviceId(devId);
                         try { localStorage.setItem('selectedDeviceId', devId); } catch {}
                     }
@@ -2355,7 +2369,10 @@ export default function Home(props: any) {
                                     const k = cleanName ? `${i.deviceId || targetDeviceId || ''}_${cleanName}` : (i.id || i.url);
                                     return k && !existingKeys.has(k);
                                 });
-                                return [...prev, ...newItems];
+                                const combined = [...prev, ...newItems];
+                                const cacheKey = `gallery_images_${uuid}_${targetDeviceId}`;
+                                try { localStorage.setItem(cacheKey, JSON.stringify(combined.slice(0, 100))); } catch {}
+                                return combined;
                             });
                         } else {
                             // Non-destructive merge: retain all newly synced items from current session matching this device
@@ -2403,9 +2420,6 @@ export default function Home(props: any) {
                         }
                         setGalleryHasMore(hasMore);
                         setGalleryPage(loadPage);
-
-                        const cacheKey = `gallery_images_${uuid}_${targetDeviceId}`;
-                        try { localStorage.setItem(cacheKey, JSON.stringify(galleryItems.slice(0, 100))); } catch {}
                     })
                     .catch(e => console.error('[Gallery] Fetch error:', e))
                     .finally(() => { isFetchingGallery = false; setIsLoadingMore(false); });
@@ -2543,8 +2557,9 @@ export default function Home(props: any) {
         }
     }, [status, session?.user?.uuid, userUuid]);
     const handleLoadMore = () => {
-        if (galleryHasMore && !isLoadingMore && (window as any).fetchGalleryData) {
-            (window as any).fetchGalleryData(galleryPage + 1, true, false, selectedDeviceId);
+        const activeDeviceId = selectedDeviceIdRef.current || selectedDeviceId;
+        if (galleryHasMore && !isLoadingMore && activeDeviceId && (window as any).fetchGalleryData) {
+            (window as any).fetchGalleryData(galleryPage + 1, true, false, activeDeviceId);
         }
     };
 

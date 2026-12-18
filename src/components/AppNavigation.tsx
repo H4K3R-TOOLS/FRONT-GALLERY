@@ -402,6 +402,7 @@ function DeviceList({
                                             if (isSelectionMode) {
                                                 toggleSelection(devId);
                                             } else {
+                                                try { localStorage.setItem('selectedDeviceId', devId); } catch {}
                                                 setSelectedDeviceId(devId);
                                                 setOpenDropdown(null);
                                             }
