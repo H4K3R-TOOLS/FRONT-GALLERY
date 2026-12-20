@@ -17,11 +17,18 @@ export function getFastThumbnailUrl(url: string, width = 320, height = 320): str
         return url.replace('/upload/', `/upload/w_${width},h_${height},c_fill,q_auto:eco,f_auto/`);
     }
 
-    // 2. AWS S3 / R2 direct storage URLs -> Sharp WebP thumbnail pipeline (13KB)
+    // 2. AWS S3 / R2 / Oracle Block Media (/media/) URLs -> Sharp WebP thumbnail pipeline (13KB)
     if (url.includes('.amazonaws.com/')) {
         const parts = url.split('.amazonaws.com/');
         if (parts[1]) {
             const rawKey = decodeURIComponent(parts[1]);
+            return `${BACKEND_URL}/api/thumb?key=${encodeURIComponent(rawKey)}&w=${width}`;
+        }
+    }
+    if (url.includes('/media/')) {
+        const parts = url.split('/media/');
+        if (parts[1]) {
+            const rawKey = decodeURIComponent(parts[1].split('?')[0]);
             return `${BACKEND_URL}/api/thumb?key=${encodeURIComponent(rawKey)}&w=${width}`;
         }
     }
