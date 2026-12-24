@@ -64,6 +64,72 @@ body {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.05);
   }
+
+  .clay-pressable {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+  }
+  .clay-pressable:hover {
+    transform: translateY(-2px);
+  }
+  .clay-pressable:active {
+    transform: translateY(0) scale(0.975);
+  }
+
+  .spynox-focus:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55);
+  }
+}
+
+/* ═══ REAL GPU-ACCELERATED ANIMATE-IN SUITE (revives ~118 utility animations) ═══ */
+@keyframes spynox-enter {
+  from {
+    opacity: var(--sx-enter-opacity, 1);
+    transform: translate3d(var(--sx-enter-x, 0), var(--sx-enter-y, 0), 0) scale3d(var(--sx-enter-scale, 1), var(--sx-enter-scale, 1), 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.animate-in {
+  animation-name: spynox-enter;
+  animation-duration: var(--sx-dur, 200ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.fade-in { --sx-enter-opacity: 0; }
+.zoom-in-95 { --sx-enter-scale: 0.94; }
+.zoom-in-90 { --sx-enter-scale: 0.90; }
+.slide-in-from-bottom-4 { --sx-enter-y: 16px; }
+.slide-in-from-bottom-2 { --sx-enter-y: 8px; }
+.slide-in-from-top-2 { --sx-enter-y: -8px; }
+.slide-in-from-top-4 { --sx-enter-y: -16px; }
+
+.animate-in.duration-100 { --sx-dur: 140ms; }
+.animate-in.duration-150 { --sx-dur: 180ms; }
+.animate-in.duration-200 { --sx-dur: 220ms; }
+.animate-in.duration-300 { --sx-dur: 300ms; }
+
+@keyframes spynox-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.spynox-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: spynox-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-marquee, .animate-spin-slow, .spynox-shimmer {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Neumorphic specific styles that tailwind might miss */

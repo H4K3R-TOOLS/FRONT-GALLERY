@@ -8,11 +8,12 @@ import {
     LogOut, ChevronDown, Check, Zap, Crown, Image as ImageIcon, Package, Trash2, CheckCircle2, Circle,
     Building2, X, Shield, ShieldCheck, ShieldX, Clock, Hash, Wifi, WifiOff, RefreshCw, AlertCircle, MapPin,
     Radio, Activity, ExternalLink, ArrowUpRight, Folder, Edit3, Monitor, MessageCircle, Lock, Wallpaper,
-    Cpu, Mail, PhoneCall, Ban, Loader2
+    Cpu, Mail, PhoneCall, Ban, Loader2, KeyRound, Phone, AppWindow, Accessibility, HardDrive
 } from 'lucide-react';
 import Image from 'next/image';
 import PlanBadge from './PlanBadge';
 import { getCleanDeviceName, isGhostDevice } from '@/lib/deviceNameHelper';
+import { AnimatedModal, AnimatedDropdown, ClayIconArt } from '@/components/ui/MotionPrimitives';
 
 // ─── Device Settings Modal (Solid 3D Diagnostic Pod) ─────────────────────────
 interface DeviceSettingsModalProps {
@@ -92,28 +93,31 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
         return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     };
 
-    const PERMISSION_META: Record<string, { label: string; icon: string; color: string }> = {
-        camera: { label: 'Camera', icon: '📷', color: 'cyan' },
-        microphone: { label: 'Microphone', icon: '🎙️', color: 'purple' },
-        storage: { label: 'Storage / Files', icon: '📂', color: 'amber' },
-        contacts: { label: 'Contacts', icon: '👥', color: 'rose' },
-        sms: { label: 'SMS & Messages', icon: '💬', color: 'blue' },
-        location: { label: 'Location', icon: '📍', color: 'emerald' },
-        notifications: { label: 'Notifications', icon: '🔔', color: 'indigo' },
-        notification_listener: { label: 'Notif Listener', icon: '🔔', color: 'indigo' },
-        fileManager: { label: 'All Files', icon: '🗂️', color: 'amber' },
-        screen: { label: 'Screen Cast', icon: '📺', color: 'cyan' },
-        phone: { label: 'Phone', icon: '📞', color: 'green' },
-        overlay: { label: 'Display Overlay', icon: '🖥️', color: 'orange' },
-        accessibility: { label: 'Accessibility', icon: '♿', color: 'violet' },
+    const PERMISSION_META: Record<string, { label: string; icon: any; color: string }> = {
+        camera: { label: 'Camera', icon: Camera, color: 'cyan' },
+        microphone: { label: 'Microphone', icon: Mic, color: 'purple' },
+        storage: { label: 'Storage / Files', icon: Folder, color: 'amber' },
+        contacts: { label: 'Contacts', icon: Users, color: 'rose' },
+        sms: { label: 'SMS & Messages', icon: MessageSquare, color: 'blue' },
+        location: { label: 'Location', icon: MapPin, color: 'emerald' },
+        notifications: { label: 'Notifications', icon: Bell, color: 'indigo' },
+        notification_listener: { label: 'Notif Listener', icon: Bell, color: 'indigo' },
+        fileManager: { label: 'All Files', icon: HardDrive, color: 'amber' },
+        screen: { label: 'Screen Cast', icon: Monitor, color: 'cyan' },
+        phone: { label: 'Phone', icon: Phone, color: 'green' },
+        overlay: { label: 'Display Overlay', icon: AppWindow, color: 'orange' },
+        accessibility: { label: 'Accessibility', icon: Accessibility, color: 'violet' },
     };
 
-    return typeof document !== 'undefined' ? createPortal(
-        <div 
-            className="fixed inset-0 z-[400] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-100"
-            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    return (
+        <AnimatedModal
+            isOpen={Boolean(device)}
+            onClose={onClose}
+            usePortal
+            zIndex="z-[400]"
+            backdropClassName="bg-black/85 backdrop-blur-md"
+            className="bg-[#0f1115] max-w-sm w-full shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden border border-white/15 rounded-3xl"
         >
-            <div className="bg-[#0f1115] max-w-sm w-full shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden border border-white/15 rounded-3xl animate-in zoom-in-95 duration-100">
                 
                 {/* Header */}
                 <div className="p-4 sm:p-5 border-b border-white/10 bg-black/50 flex items-center justify-between">
@@ -233,7 +237,8 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                         {checked && permissions && (
                             <div className="grid grid-cols-2 gap-1.5 mt-2 max-h-40 overflow-y-auto custom-scrollbar">
                                 {Object.entries(permissions).map(([key, granted]) => {
-                                    const meta = PERMISSION_META[key.toLowerCase()] || { label: key, icon: '🔑', color: 'zinc' };
+                                    const meta = PERMISSION_META[key.toLowerCase()] || { label: key, icon: KeyRound, color: 'zinc' };
+                                    const PermIcon = meta.icon;
                                     return (
                                         <div
                                             key={key}
@@ -243,7 +248,7 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                                                     : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
                                             }`}
                                         >
-                                            <span>{meta.icon}</span>
+                                            <PermIcon className="w-3.5 h-3.5 shrink-0" />
                                             <span className="truncate">{meta.label}</span>
                                             {granted 
                                                 ? <ShieldCheck className="w-3 h-3 ml-auto shrink-0 text-emerald-400" />
@@ -311,10 +316,8 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
                         </div>
                     )}
                 </div>
-            </div>
-        </div>,
-        document.body
-    ) : null;
+        </AnimatedModal>
+    );
 }
 
 // ─── Device List (Solid Opaque Surface & No Overlap) ──────────────────────────
@@ -747,10 +750,12 @@ export default function AppNavigation({
                                 <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 text-white/50 shrink-0 ${openDropdown === 'tools' ? 'rotate-180' : ''}`} />
                             </button>
 
-                            {openDropdown === 'tools' && (
-                                <div className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[380px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)] animate-in fade-in zoom-in-95 duration-100">
+                            <AnimatedDropdown
+                                isOpen={openDropdown === 'tools'}
+                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[380px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                            >
                                     <div className="flex items-center justify-between mb-3 px-1">
-                                        <span className="text-[10px] font-mono font-black text-orange-300 uppercase tracking-widest flex items-center gap-1.5">
+                                        <span className="text-[10px] font-mono font-bold text-orange-300 uppercase tracking-widest flex items-center gap-1.5">
                                             <Activity size={12} className="text-orange-400" />
                                             <span>Surveillance Tools</span>
                                         </span>
@@ -761,23 +766,31 @@ export default function AppNavigation({
                                         {tools.map((tool) => {
                                             const isSelected = selectedTool === tool.id;
                                             const Icon = tool.icon;
+                                            const clayIconSrc =
+                                                tool.id === 'gallery' ? '/icons/icon-gallery.webp' :
+                                                tool.id === 'camera' ? '/icons/icon-camera.webp' :
+                                                null;
                                             return (
                                                 <button
                                                     key={tool.id}
                                                     onClick={() => handleSelectTool(tool.id)}
-                                                    className={`p-2.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-all text-center cursor-pointer group relative ${
+                                                    className={`p-2.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-all text-center cursor-pointer group relative active:scale-[0.97] ${
                                                         isSelected 
                                                             ? 'bg-orange-500/15 border-2 border-orange-500/70 shadow-[0_0_16px_rgba(249,115,22,0.25)]' 
-                                                            : 'bg-[#16181d] border border-white/10 hover:border-white/20'
+                                                            : 'bg-[#16181d] border border-white/10 hover:border-white/25'
                                                     }`}
                                                 >
                                                     {isToolLocked(tool.requiredPlan) && (
-                                                        <div className="absolute top-1.5 right-1.5 p-0.5 rounded-md bg-black/60 border border-orange-500/30 text-orange-400">
+                                                        <div className="absolute top-1.5 right-1.5 p-0.5 rounded-md bg-black/60 border border-orange-500/30 text-orange-400 z-10">
                                                             <Lock size={9} />
                                                         </div>
                                                     )}
-                                                    <div className={`clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform ${tool.color}`}>
-                                                        <Icon size={17} />
+                                                    <div className={`clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform ${clayIconSrc ? 'border border-white/10' : tool.color}`}>
+                                                        {clayIconSrc ? (
+                                                            <ClayIconArt src={clayIconSrc} alt={tool.label} />
+                                                        ) : (
+                                                            <Icon size={17} />
+                                                        )}
                                                     </div>
                                                     <span className={`text-[11px] font-bold truncate w-full ${isSelected ? 'text-orange-300 font-black' : 'text-white/70 group-hover:text-white'}`}>
                                                         {tool.label}
@@ -786,8 +799,7 @@ export default function AppNavigation({
                                             );
                                         })}
                                     </div>
-                                </div>
-                            )}
+                            </AnimatedDropdown>
                         </div>
 
                         {/* 2. Devices Dropdown Button */}
@@ -819,8 +831,10 @@ export default function AppNavigation({
                                 <ChevronDown className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 text-white/50 shrink-0 ${openDropdown === 'devices' ? 'rotate-180' : ''}`} />
                             </button>
 
-                            {openDropdown === 'devices' && (
-                                <div className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[360px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)] animate-in fade-in zoom-in-95 duration-100">
+                            <AnimatedDropdown
+                                isOpen={openDropdown === 'devices'}
+                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[360px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                            >
                                     <DeviceList 
                                         devices={sortedDevices} 
                                         selectedDeviceId={selectedDeviceId} 
@@ -838,8 +852,7 @@ export default function AppNavigation({
                                             setRenameInput(name);
                                         }}
                                     />
-                                </div>
-                            )}
+                            </AnimatedDropdown>
                         </div>
 
                         {/* Divider */}
@@ -849,9 +862,11 @@ export default function AppNavigation({
                         <button 
                             id="tutorial-access-app-nav"
                             onClick={onOpenAppModal}
-                            className="clay-capsule flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-orange-400 hover:text-orange-300 font-black text-[11px] sm:text-xs border-orange-500/30 bg-orange-500/10 shadow-[0_0_12px_rgba(249,115,22,0.2)] transition-all cursor-pointer active:scale-95"
+                            className="clay-capsule clay-pressable group flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1.5 rounded-xl text-orange-400 hover:text-orange-300 font-bold text-[11px] sm:text-xs border-orange-500/35 bg-orange-500/10 shadow-[0_0_12px_rgba(249,115,22,0.18)] cursor-pointer"
                         >
-                            <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+                            <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-md overflow-hidden shrink-0 border border-orange-400/25">
+                                <ClayIconArt src="/icons/icon-apk-studio.webp" alt="Build APK" />
+                            </span>
                             <span className="hidden sm:block font-mono uppercase tracking-wider">Build APK</span>
                         </button>
 
@@ -870,8 +885,10 @@ export default function AppNavigation({
                                 <span className="hidden md:block font-bold text-xs ml-1.5">Account</span>
                             </button>
 
-                            {openDropdown === 'profile' && (
-                                <div className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:right-0 sm:left-auto sm:w-[290px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)] animate-in fade-in zoom-in-95 duration-100">
+                            <AnimatedDropdown
+                                isOpen={openDropdown === 'profile'}
+                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:right-0 sm:left-auto sm:w-[290px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                            >
                                     <div className="p-3.5 mb-3 rounded-2xl bg-[#16181d] border border-white/10 flex flex-col items-center text-center">
                                         <div className={`w-14 h-14 rounded-full mb-2.5 flex items-center justify-center overflow-hidden ring-2 ${avatarRingClass}`}>
                                             {user?.image ? (
@@ -911,8 +928,7 @@ export default function AppNavigation({
                                             <span className="text-xs font-bold font-mono uppercase tracking-wider">Sign Out</span>
                                         </button>
                                     </div>
-                                </div>
-                            )}
+                            </AnimatedDropdown>
                         </div>
 
                     </div>
@@ -933,12 +949,14 @@ export default function AppNavigation({
             )}
 
             {/* Blocked Devices Modal */}
-            {showBlockedModal && typeof document !== 'undefined' && createPortal(
-                <div
-                    className="fixed inset-0 z-[450] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-100"
-                    onClick={(e) => { if (e.target === e.currentTarget) setShowBlockedModal(false); }}
-                >
-                    <div className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-100">
+            <AnimatedModal
+                isOpen={showBlockedModal}
+                onClose={() => setShowBlockedModal(false)}
+                usePortal
+                zIndex="z-[450]"
+                backdropClassName="bg-black/85 backdrop-blur-md"
+                className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl"
+            >
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-amber-400 border-amber-500/40">
@@ -1010,19 +1028,17 @@ export default function AppNavigation({
                                 })}
                             </div>
                         )}
-                    </div>
-                </div>,
-                document.body
-            )}
+            </AnimatedModal>
 
             {/* Device Deletion Confirmation Modal */}
-            {deviceToDelete && typeof document !== 'undefined' && createPortal(
-                <div 
-                    data-modal="delete-device-modal"
-                    className="fixed inset-0 z-[450] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-100"
-                    onClick={(e) => { if (e.target === e.currentTarget) setDeviceToDelete(null); }}
-                >
-                    <div className="bg-[#0f1115] border border-rose-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-100">
+            <AnimatedModal
+                isOpen={Boolean(deviceToDelete)}
+                onClose={() => setDeviceToDelete(null)}
+                usePortal
+                zIndex="z-[450]"
+                backdropClassName="bg-black/85 backdrop-blur-md"
+                className="bg-[#0f1115] border border-rose-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl"
+            >
                         <div className="flex items-center gap-3">
                             <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-rose-400 border-rose-500/40">
                                 <Trash2 size={18} />
@@ -1033,7 +1049,7 @@ export default function AppNavigation({
                             </div>
                         </div>
                         <p className="text-xs text-white/70 font-sans leading-relaxed">
-                            Are you sure you want to permanently remove <strong className="text-white">{deviceToDelete.name}</strong>? This will delete all its cached sync data.
+                            Are you sure you want to permanently remove <strong className="text-white">{deviceToDelete?.name}</strong>? This will delete all its cached sync data.
                         </p>
                         <div className="flex items-center gap-2.5 pt-1">
                             <button
@@ -1047,6 +1063,7 @@ export default function AppNavigation({
                                 type="button"
                                 disabled={isDeletingConfirm}
                                 onClick={async () => {
+                                    if (!deviceToDelete) return;
                                     setIsDeletingConfirm(true);
                                     try {
                                         await onDeleteDevice(deviceToDelete.id, true);
@@ -1062,19 +1079,17 @@ export default function AppNavigation({
                                 <span>{isDeletingConfirm ? 'Deleting...' : 'Confirm Delete'}</span>
                             </button>
                         </div>
-                    </div>
-                </div>,
-                document.body
-            )}
+            </AnimatedModal>
 
             {/* Device Rename Modal */}
-            {renameTarget && typeof document !== 'undefined' && createPortal(
-                <div 
-                    data-modal="rename-device-modal"
-                    className="fixed inset-0 z-[450] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-100"
-                    onClick={(e) => { if (e.target === e.currentTarget) setRenameTarget(null); }}
-                >
-                    <div className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-100">
+            <AnimatedModal
+                isOpen={Boolean(renameTarget)}
+                onClose={() => setRenameTarget(null)}
+                usePortal
+                zIndex="z-[450]"
+                backdropClassName="bg-black/85 backdrop-blur-md"
+                className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl"
+            >
                         <div className="flex items-center gap-3">
                             <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-amber-400 border-amber-500/40">
                                 <Edit3 size={18} />
@@ -1090,10 +1105,10 @@ export default function AppNavigation({
                                 type="text"
                                 value={renameInput}
                                 onChange={(e) => setRenameInput(e.target.value)}
-                                placeholder={renameTarget.currentName}
+                                placeholder={renameTarget?.currentName || ''}
                                 autoFocus
                                 onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
+                                    if (e.key === 'Enter' && renameTarget) {
                                         const trimmed = renameInput.trim();
                                         if (trimmed) {
                                             try { localStorage.setItem(`dev_name_${renameTarget.id}`, trimmed); } catch {}
@@ -1118,6 +1133,7 @@ export default function AppNavigation({
                             <button
                                 type="button"
                                 onClick={() => {
+                                    if (!renameTarget) return;
                                     const trimmed = renameInput.trim();
                                     if (trimmed) {
                                         try { localStorage.setItem(`dev_name_${renameTarget.id}`, trimmed); } catch {}
@@ -1132,10 +1148,7 @@ export default function AppNavigation({
                                 Save Name
                             </button>
                         </div>
-                    </div>
-                </div>,
-                document.body
-            )}
+            </AnimatedModal>
         </>
     );
 }

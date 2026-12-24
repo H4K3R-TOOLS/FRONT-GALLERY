@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect } from 'react';
-import { AlertTriangle, Info, Trash2, X, HelpCircle } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle, Trash2, X, HelpCircle } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface CustomConfirmModalProps {
     isOpen: boolean;
@@ -24,18 +25,6 @@ export default function CustomConfirmModal({
     cancelText = 'Cancel',
     type = 'info'
 }: CustomConfirmModalProps) {
-    useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        if (isOpen) {
-            document.addEventListener('keydown', handleEscape);
-        }
-        return () => document.removeEventListener('keydown', handleEscape);
-    }, [isOpen, onClose]);
-
-    if (!isOpen) return null;
-
     const typeConfig = {
         danger: {
             border: 'border-rose-500/40',
@@ -63,14 +52,13 @@ export default function CustomConfirmModal({
     const cfg = typeConfig[type];
 
     return (
-        <div 
-            className="fixed inset-0 z-[999] flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 animate-in fade-in duration-100" 
-            onClick={onClose}
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[999]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className={`bg-[#0f1115] rounded-3xl p-6 sm:p-7 max-w-md w-full border ${cfg.border} shadow-[0_25px_80px_rgba(0,0,0,0.98)] relative overflow-hidden`}
         >
-            <div
-                className={`bg-[#0f1115] rounded-3xl p-6 sm:p-7 max-w-md w-full border ${cfg.border} shadow-[0_25px_80px_rgba(0,0,0,0.98)] animate-in zoom-in-95 duration-100 relative overflow-hidden`}
-                onClick={(e) => e.stopPropagation()}
-            >
                 {/* Close X */}
                 <button
                     onClick={onClose}
@@ -84,7 +72,7 @@ export default function CustomConfirmModal({
                         {cfg.icon}
                     </div>
                     <div className="min-w-0">
-                        <h3 className={`text-base sm:text-lg font-black tracking-tight ${cfg.accentTitle}`}>{title}</h3>
+                        <h3 className={`font-display text-[16px] sm:text-lg font-bold tracking-tight ${cfg.accentTitle}`}>{title}</h3>
                         <p className="text-[11px] font-mono text-white/40">Action Confirmation Required</p>
                     </div>
                 </div>
@@ -112,7 +100,6 @@ export default function CustomConfirmModal({
                         {confirmText}
                     </button>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

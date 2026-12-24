@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { Users, MessageSquare, X } from 'lucide-react';
 import VideoModal from './VideoModal';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 export default function WhatsAppButton() {
     const [isOpen, setIsOpen] = useState(false);
 
     const phoneNumber = "923460257488";
-    const message = "Hello, I need help with GalleryEye.";
+    const message = "Hello, I need help with Spynox.";
     const directUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     const groupUrl = "https://chat.whatsapp.com/ENYbijMl8q99ZagqPCTaA5?s=cl&p=a&iam=2";
 
@@ -34,15 +35,14 @@ export default function WhatsAppButton() {
             </button>
 
             {/* Options Modal */}
-            {isOpen && (
-                <div 
-                    onClick={(e) => { if (e.target === e.currentTarget) setIsOpen(false); }}
-                    className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
-                >
-                    <div 
-                        className="bg-[#0f1115] border border-white/15 w-full max-w-sm rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden animate-in slide-in-from-bottom-4 duration-200"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+            <AnimatedModal
+                isOpen={isOpen}
+                onClose={() => setIsOpen(false)}
+                zIndex="z-[300]"
+                sheetOnMobile
+                backdropClassName="bg-black/85 backdrop-blur-md"
+                className="bg-[#0f1115] border border-white/15 w-full max-w-sm rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden"
+            >
                         {/* Header */}
                         <div className="p-4 sm:p-5 border-b border-white/10 bg-black/40 flex justify-between items-center">
                             <div className="flex items-center gap-3">
@@ -113,9 +113,7 @@ export default function WhatsAppButton() {
                                 </div>
                             </a>
                         </div>
-                    </div>
-                </div>
-            )}
+            </AnimatedModal>
         </>
     );
 }

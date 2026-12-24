@@ -9,8 +9,10 @@ const config: Config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                data: ['Space Grotesk', 'monospace'],
+                sans: ['var(--font-plus-jakarta)', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                display: ['var(--font-space-grotesk)', 'var(--font-plus-jakarta)', 'sans-serif'],
+                data: ['var(--font-space-grotesk)', 'var(--font-jetbrains-mono)', 'monospace'],
+                mono: ['var(--font-jetbrains-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
             },
             colors: {
                 base:     '#131417',

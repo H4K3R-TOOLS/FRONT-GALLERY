@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Check, X, Shield, Zap, Crown, Building2, ArrowRight } from 'lucide-react';
+import { AnimatedModal, ClayIconArt } from '@/components/ui/MotionPrimitives';
 
 interface PlansModalProps {
     isOpen: boolean;
@@ -15,8 +16,6 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
     const [mobileTab, setMobileTab] = useState<'basic' | 'standard' | 'premium' | 'enterprise'>(
         currentPlan === 'basic' ? 'premium' : currentPlan
     );
-
-    if (!isOpen) return null;
 
     const getWhatsAppLink = (planName: string, price: string) => {
         const msg = `SpyNox Plan Upgrade\n\nEmail: ${userEmail}\nUUID: ${userUuid}\nPlan: ${planName} (${price})\n\nPlease activate my ${planName} plan.`;
@@ -162,7 +161,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                             <IconComponent size={18} />
                         </div>
                         <div className="min-w-0">
-                            <h3 className="text-base font-black text-white truncate">{plan.name}</h3>
+                            <h3 className="font-display text-[16px] font-bold text-white truncate">{plan.name}</h3>
                             <p className="text-[11px] text-zinc-400 truncate">{plan.tagline}</p>
                         </div>
                     </div>
@@ -245,22 +244,26 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
     const activeMobilePlan = plans.find(p => p.id === mobileTab) || plans[2];
 
     return (
-        <div
-            className="fixed inset-0 z-[600] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-xl animate-in fade-in duration-100"
-            onClick={onClose}
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[600]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className="relative w-full max-w-6xl bg-[#0c0e13] p-4 sm:p-7 rounded-3xl sm:rounded-[2rem] border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.98)] max-h-[92vh] flex flex-col overflow-hidden"
         >
-            <div
-                className="relative w-full max-w-6xl bg-[#0c0e13] p-4 sm:p-7 rounded-3xl sm:rounded-[2rem] border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.98)] max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-100"
-                onClick={(e) => e.stopPropagation()}
-            >
                 <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-white/[0.07] pr-10">
-                    <div className="min-w-0">
-                        <h2 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
-                            Subscription Plans
-                        </h2>
-                        <p className="text-[11px] sm:text-xs text-white/45 mt-0.5 truncate">
-                            Compare device limits and unlocked remote tools
-                        </p>
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="clay-icon-pod w-10 h-10 rounded-xl overflow-hidden border border-white/10 shrink-0 hidden sm:block">
+                            <ClayIconArt src="/icons/icon-tier.webp" alt="Subscription Plans" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="font-display text-[16px] sm:text-xl font-bold text-white tracking-tight truncate">
+                                Subscription Plans
+                            </h2>
+                            <p className="text-[11px] sm:text-xs text-white/45 mt-0.5 truncate">
+                                Compare device limits and unlocked remote tools
+                            </p>
+                        </div>
                     </div>
                     <button
                         type="button"
@@ -304,7 +307,6 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                         {plans.map(renderPlanCard)}
                     </div>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

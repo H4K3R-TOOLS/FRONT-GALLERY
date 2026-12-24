@@ -1,8 +1,8 @@
 "use client";
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Package, CloudUpload, CheckCircle, AlertCircle, X, Download, RefreshCw } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface ZipProgressModalProps {
     isOpen: boolean;
@@ -62,17 +62,20 @@ export default function ZipProgressModal({
     error, 
     onCancel 
 }: ZipProgressModalProps) {
-    if (!isOpen) return null;
-
     const cfg = stageConfig[stage] || stageConfig.creating;
     const progress = total > 0 ? Math.round((current / total) * 100) : 0;
     const isInProgress = stage === 'creating' || stage === 'uploading';
 
     return (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-150">
-            <div 
-                className="clay-card relative w-full max-w-sm p-6 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] text-center overflow-hidden animate-in zoom-in-95 duration-150"
-            >
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={isInProgress ? undefined : onClose}
+            closeOnBackdrop={!isInProgress}
+            closeOnEsc={!isInProgress}
+            zIndex="z-[600]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className="clay-card relative w-full max-w-sm p-6 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] text-center overflow-hidden"
+        >
                 {/* Close / Cancel Button */}
                 {isInProgress ? (
                     <button
@@ -103,7 +106,7 @@ export default function ZipProgressModal({
                 </div>
 
                 {/* Stage Label */}
-                <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-wider mb-1">
+                <h3 className="font-display text-[16px] sm:text-lg font-bold text-white uppercase tracking-wider mb-1">
                     {cfg.label}
                 </h3>
                 <p className="text-xs text-white/40 font-mono mb-6">
@@ -157,7 +160,6 @@ export default function ZipProgressModal({
                         Dismiss
                     </button>
                 )}
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

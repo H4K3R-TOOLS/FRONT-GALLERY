@@ -736,7 +736,7 @@ export default function AdminPage() {
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                                <h1 className="font-extrabold text-xs sm:text-base tracking-tight text-white truncate">
+                                <h1 className="font-display font-bold text-xs sm:text-[16px] tracking-tight text-white truncate">
                                     <span>Command</span> <span className="text-accent">Center</span>
                                 </h1>
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-bold text-emerald-400 uppercase tracking-wider shrink-0">
@@ -1448,7 +1448,7 @@ export default function AdminPage() {
 
                                                     {/* User Info */}
                                                     <div className="min-w-0 space-y-1">
-                                                        <h4 className="text-sm sm:text-base font-black text-white truncate group-hover:text-cyan-300 transition-colors">
+                                                        <h4 className="text-sm sm:text-[16px] font-black text-white truncate group-hover:text-cyan-300 transition-colors">
                                                             {name}
                                                         </h4>
                                                         <p className="text-xs text-white/50 font-mono truncate">
@@ -1499,7 +1499,7 @@ export default function AdminPage() {
                                         </button>
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2">
-                                                <h3 className="text-sm sm:text-base font-black text-white truncate">
+                                                <h3 className="text-sm sm:text-[16px] font-black text-white truncate">
                                                     {selectedUserFolder.user?.name || (selectedUserFolder.user?.email && selectedUserFolder.user.email.includes('@') ? selectedUserFolder.user.email.split('@')[0] : 'User Vault')}
                                                 </h3>
                                                 {getPlanBadge(selectedUserFolder.user?.plan || 'basic')}
@@ -1759,7 +1759,7 @@ export default function AdminPage() {
                             <div className="w-10 h-10 rounded-2xl bg-danger/20 text-danger flex items-center justify-center mx-auto mb-2">
                                 <AlertTriangle size={20} />
                             </div>
-                            <h2 className="text-base font-extrabold text-white">Permanently Delete?</h2>
+                            <h2 className="text-[16px] font-extrabold text-white">Permanently Delete?</h2>
                             <p className="text-xs text-fg-2">
                                 Delete <span className="text-white font-bold">{selectedFiles.size} asset(s)</span> from Cloudflare R2 storage. This action cannot be undone.
                             </p>
@@ -1793,7 +1793,7 @@ export default function AdminPage() {
                         <div className="w-10 h-1 bg-white/20 rounded-full mx-auto sm:hidden" />
                         <div>
                             <div className="flex items-center justify-between">
-                                <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-1.5">
+                                <h2 className="text-[16px] sm:text-lg font-extrabold text-white flex items-center gap-1.5">
                                     <Sparkles size={16} className="text-accent" />
                                     <span>Manage Tier</span>
                                 </h2>

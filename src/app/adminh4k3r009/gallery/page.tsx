@@ -18,7 +18,7 @@ export default function GlobalGalleryRedirect() {
                     <ShieldCheck size={28} />
                 </div>
                 <div>
-                    <h2 className="text-base font-bold text-white">Unified Command Center</h2>
+                    <h2 className="font-display text-[16px] font-bold text-white">Unified Command Center</h2>
                     <p className="text-xs text-fg-2 font-mono mt-1">Redirecting to primary admin portal...</p>
                 </div>
                 <div className="w-8 h-8 border-2 border-accent/30 border-t-accent rounded-full animate-spin mt-2" />

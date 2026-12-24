@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface ConfirmDeleteModalProps {
     isOpen: boolean;
@@ -16,13 +17,14 @@ export default function ConfirmDeleteModal({
     onConfirm,
     itemCount
 }: ConfirmDeleteModalProps) {
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-[700] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-100">
-            <div 
-                className="relative w-full max-w-md bg-[#0f1115] rounded-3xl border border-rose-500/30 shadow-[0_25px_80px_rgba(0,0,0,0.98)] p-6 sm:p-7 overflow-hidden animate-in zoom-in-95 duration-100 text-center"
-            >
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[700]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className="relative w-full max-w-md bg-[#0f1115] rounded-3xl border border-rose-500/30 shadow-[0_25px_80px_rgba(0,0,0,0.98)] p-6 sm:p-7 overflow-hidden text-center"
+        >
                 {/* Close Button */}
                 <button 
                     onClick={onClose} 
@@ -59,7 +61,6 @@ export default function ConfirmDeleteModal({
                         <Trash2 size={14} /> <span>Confirm Delete</span>
                     </button>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

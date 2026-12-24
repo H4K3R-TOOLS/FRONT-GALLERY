@@ -814,7 +814,7 @@ export default function WhatsAppVoiceView({
                             <AlertTriangle className="w-6 h-6" />
                         </div>
                         <div className="space-y-1">
-                            <h3 className="text-base font-bold text-white tracking-tight">Delete Entire Folder?</h3>
+                            <h3 className="font-display text-[16px] font-bold text-white tracking-tight">Delete Entire Folder?</h3>
                             <p className="text-xs text-white/60 leading-relaxed">
                                 You are about to permanently delete <strong className="text-white">{folderToDelete.name}</strong> containing{' '}
                                 <strong className="text-red-400">{folderToDelete.count} voice notes</strong>.
@@ -879,7 +879,7 @@ export default function WhatsAppVoiceView({
                                 <Folder className="w-5 h-5 text-orange-400" />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2 truncate">
+                                <h2 className="font-display text-[16px] font-bold text-white tracking-tight flex items-center gap-2 truncate">
                                     <span>WhatsApp Voice Folders</span>
                                     <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316] animate-pulse shrink-0" />
                                 </h2>

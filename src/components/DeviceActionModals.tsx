@@ -5,6 +5,7 @@ import {
     WifiOff, Smartphone, RefreshCw, X, Camera, Mic, 
     Folder, MapPin, MessageSquare, Users, Bell, ShieldAlert
 } from 'lucide-react';
+import { AnimatedModal, ClayIconArt } from '@/components/ui/MotionPrimitives';
 
 interface DeviceOfflineModalProps {
     isOpen: boolean;
@@ -19,17 +20,14 @@ export function DeviceOfflineModal({
     deviceName = 'Target Device',
     actionName
 }: DeviceOfflineModalProps) {
-    if (!isOpen) return null;
-
     return (
-        <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150"
-            onClick={onClose}
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[9999]"
+            backdropClassName="bg-black/75 backdrop-blur-md"
+            className="relative w-full max-w-[340px] rounded-3xl p-5 bg-[#0f1115]/95 backdrop-blur-2xl border border-rose-500/25 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(244,63,94,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden"
         >
-            <div
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-[340px] rounded-3xl p-5 bg-[#0f1115]/95 backdrop-blur-2xl border border-rose-500/25 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(244,63,94,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden animate-in zoom-in-95 duration-150"
-            >
                 {/* Ambient Soft Glow in Background */}
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-rose-500/15 rounded-full blur-2xl pointer-events-none" />
 
@@ -51,11 +49,11 @@ export function DeviceOfflineModal({
 
                 {/* Icon Pod & Title */}
                 <div className="flex flex-col items-center text-center">
-                    <div className="w-12 h-12 rounded-2xl flex items-center justify-center border border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.25)] mb-3">
-                        <WifiOff size={22} />
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden border border-rose-500/30 bg-[#131417] shadow-[0_0_20px_rgba(244,63,94,0.2)] mb-3">
+                        <ClayIconArt src="/icons/icon-security.webp" alt="Device Offline" />
                     </div>
 
-                    <h3 className="font-bold text-base text-white tracking-tight mb-1">
+                    <h3 className="font-display font-bold text-[16px] text-white tracking-tight mb-1">
                         Device is Offline
                     </h3>
 
@@ -78,8 +76,7 @@ export function DeviceOfflineModal({
                         Got It
                     </button>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }
 
@@ -112,8 +109,6 @@ export function DevicePermissionModal({
     onProbePermissions,
     isProbing = false
 }: DevicePermissionModalProps) {
-    if (!isOpen) return null;
-
     const keyClean = (permissionKey || '').toLowerCase();
     const config = PERMISSION_ICONS[keyClean] || {
         label: permissionLabel || 'Hardware',
@@ -123,14 +118,13 @@ export function DevicePermissionModal({
     const displayName = permissionLabel || `${config.label} Permission`;
 
     return (
-        <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150"
-            onClick={onClose}
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[9999]"
+            backdropClassName="bg-black/75 backdrop-blur-md"
+            className="relative w-full max-w-[340px] rounded-3xl p-5 bg-[#0f1115]/95 backdrop-blur-2xl border border-amber-500/25 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(245,158,11,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden"
         >
-            <div
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-[340px] rounded-3xl p-5 bg-[#0f1115]/95 backdrop-blur-2xl border border-amber-500/25 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_30px_rgba(245,158,11,0.12),inset_0_1px_1px_rgba(255,255,255,0.12)] overflow-hidden animate-in zoom-in-95 duration-150"
-            >
                 {/* Ambient Soft Glow in Background */}
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
 
@@ -152,12 +146,13 @@ export function DevicePermissionModal({
 
                 {/* Icon Pod & Title */}
                 <div className="flex flex-col items-center text-center">
-                    <div className="w-12 h-12 rounded-2xl flex items-center justify-center border border-amber-500/30 bg-amber-500/10 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)] mb-3">
-                        <IconComp size={22} />
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden border border-amber-500/30 bg-[#131417] shadow-[0_0_20px_rgba(245,158,11,0.2)] mb-3">
+                        <ClayIconArt src="/icons/icon-security.webp" alt="Permission Required" />
                     </div>
 
-                    <h3 className="font-bold text-base text-white tracking-tight mb-1">
-                        {displayName} Required
+                    <h3 className="font-display font-bold text-[16px] text-white tracking-tight mb-1 flex items-center justify-center gap-1.5">
+                        <IconComp size={15} className="text-amber-400 shrink-0" />
+                        <span>{displayName} Required</span>
                     </h3>
 
                     {/* Compact Device Name Pill */}
@@ -200,7 +195,6 @@ export function DevicePermissionModal({
                         )}
                     </div>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

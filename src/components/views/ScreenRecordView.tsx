@@ -480,7 +480,7 @@ export default function ScreenRecordView({
                         <Monitor className="w-5 h-5 text-orange-400" />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2 truncate">
+                        <h2 className="font-display text-sm sm:text-[16px] font-bold text-white tracking-tight flex items-center gap-2 truncate">
                             <span>Screen Mirror & Capture</span>
                             <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316] animate-pulse shrink-0" />
                         </h2>

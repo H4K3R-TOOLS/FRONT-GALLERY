@@ -105,7 +105,7 @@ export default function LocationView({
                             {/* Coordinates Display Pod */}
                             <div className="clay-coords-badge px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-2xl flex items-center gap-2.5 sm:gap-3 backdrop-blur-md">
                                 <Crosshair className="w-4 h-4 text-orange-400 shrink-0" />
-                                <span className="text-white font-mono text-sm sm:text-base font-black tracking-wide">
+                                <span className="text-white font-mono text-sm sm:text-[16px] font-black tracking-wide">
                                     {locationData.latitude.toFixed(5)}, {locationData.longitude.toFixed(5)}
                                 </span>
                                 <button 

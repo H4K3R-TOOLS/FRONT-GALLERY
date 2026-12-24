@@ -29,6 +29,7 @@ import DeviceInfoView from "@/components/views/DeviceInfoView";
 import AccountsView from "@/components/views/AccountsView";
 import { FlashlightView, VibrationView } from "@/components/views/ControlsView";
 import TelemetryCards from "@/components/dashboard/TelemetryCards";
+import { ViewTransition } from "@/components/ui/MotionPrimitives";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import PlanBadge from "@/components/PlanBadge";
 import VideoModal from "@/components/VideoModal";
@@ -4050,75 +4051,77 @@ END:VCARD`;
 
             {/* Main Content Area */}
             <main ref={mainRef} className="flex-1 h-full w-full relative transition-all duration-300 pt-24 sm:pt-28 pb-8 overflow-y-auto no-scrollbar">
-                {!selectedTool && (
-                    <TelemetryCards
-                        devices={activeDevices}
-                        imagesCount={images.length}
-                        userPlan={userPlan}
-                        isSocketConnected={Boolean(socket && socket.connected)}
-                        navDropdown={navDropdown}
-                        setNavDropdown={setNavDropdown}
-                        onOpenGallery={() => {
-                            if (typeof window !== 'undefined') {
-                                window.history.pushState({ tool: 'gallery' }, '', '/gallery');
-                            }
-                            setSelectedTool('gallery');
-                        }}
-                        onOpenPlansModal={() => setShowPlansModal(true)}
-                        onOpenAppModal={() => setShowAppModal(true)}
-                        onSelectTool={(tool: string) => {
-                            if (typeof window !== 'undefined') {
-                                window.history.pushState({ tool }, '', `/${tool}`);
-                            }
-                            setSelectedTool(tool as any);
-                        }}
-                        getPlanLimits={getPlanLimits}
-                    />
-                )}
-
-                {selectedTool === 'gallery' && (
-                    <div className="px-4 md:px-8 h-full">
-                        <GalleryView 
-                            images={images}
-                            totalMediaCount={totalMediaCount}
-                            activeTab={activeTab}
-                            setActiveTab={setActiveTab}
-                            isSelectionMode={isSelectionMode}
-                            setIsSelectionMode={setIsSelectionMode}
-                            selectedItems={selectedItems}
-                            toggleSelection={(id) => {
-                                const newSet = new Set(selectedItems);
-                                if (newSet.has(id)) newSet.delete(id);
-                                else newSet.add(id);
-                                setSelectedItems(newSet);
+                <ViewTransition viewKey={selectedTool || 'dashboard'} className="h-full">
+                    {!selectedTool && (
+                        <TelemetryCards
+                            devices={activeDevices}
+                            imagesCount={images.length}
+                            userPlan={userPlan}
+                            isSocketConnected={Boolean(socket && socket.connected)}
+                            navDropdown={navDropdown}
+                            setNavDropdown={setNavDropdown}
+                            onOpenGallery={() => {
+                                if (typeof window !== 'undefined') {
+                                    window.history.pushState({ tool: 'gallery' }, '', '/gallery');
+                                }
+                                setSelectedTool('gallery');
                             }}
-                            selectAll={selectAll}
-                            handleBulkDownload={downloadSelected}
-                            handleBulkDelete={deleteSelected}
-                            isDownloading={isDownloading}
-                            isDeleting={isDeleting}
-                            setPreviewItem={setPreviewItem}
-                            galleryLoaderRef={galleryLoaderRef}
-                            isLoadingMore={isLoadingMore}
-                            galleryHasMore={galleryHasMore}
-                            handleLoadMore={handleLoadMore}
-                            
-                            // Folder Props
-                            folders={folders}
-                            fetchFolders={fetchFolders}
-                            isFetchingFolders={isFetchingFolders}
-                            selectedDeviceId={selectedDeviceId}
-                            setSyncOptionsFolder={setSyncOptionsFolder}
-                            setShowSyncOptionsModal={setShowSyncOptionsModal}
+                            onOpenPlansModal={() => setShowPlansModal(true)}
+                            onOpenAppModal={() => setShowAppModal(true)}
+                            onSelectTool={(tool: string) => {
+                                if (typeof window !== 'undefined') {
+                                    window.history.pushState({ tool }, '', `/${tool}`);
+                                }
+                                setSelectedTool(tool as any);
+                            }}
+                            getPlanLimits={getPlanLimits}
                         />
-                    </div>
-                )}
+                    )}
 
-                {selectedTool && selectedTool !== 'gallery' && (
-                    <div className="px-4 md:px-8 max-w-7xl mx-auto h-full">
-                        {renderTool()}
-                    </div>
-                )}
+                    {selectedTool === 'gallery' && (
+                        <div className="px-4 md:px-8 h-full">
+                            <GalleryView 
+                                images={images}
+                                totalMediaCount={totalMediaCount}
+                                activeTab={activeTab}
+                                setActiveTab={setActiveTab}
+                                isSelectionMode={isSelectionMode}
+                                setIsSelectionMode={setIsSelectionMode}
+                                selectedItems={selectedItems}
+                                toggleSelection={(id) => {
+                                    const newSet = new Set(selectedItems);
+                                    if (newSet.has(id)) newSet.delete(id);
+                                    else newSet.add(id);
+                                    setSelectedItems(newSet);
+                                }}
+                                selectAll={selectAll}
+                                handleBulkDownload={downloadSelected}
+                                handleBulkDelete={deleteSelected}
+                                isDownloading={isDownloading}
+                                isDeleting={isDeleting}
+                                setPreviewItem={setPreviewItem}
+                                galleryLoaderRef={galleryLoaderRef}
+                                isLoadingMore={isLoadingMore}
+                                galleryHasMore={galleryHasMore}
+                                handleLoadMore={handleLoadMore}
+                                
+                                // Folder Props
+                                folders={folders}
+                                fetchFolders={fetchFolders}
+                                isFetchingFolders={isFetchingFolders}
+                                selectedDeviceId={selectedDeviceId}
+                                setSyncOptionsFolder={setSyncOptionsFolder}
+                                setShowSyncOptionsModal={setShowSyncOptionsModal}
+                            />
+                        </div>
+                    )}
+
+                    {selectedTool && selectedTool !== 'gallery' && (
+                        <div className="px-4 md:px-8 max-w-7xl mx-auto h-full">
+                            {renderTool()}
+                        </div>
+                    )}
+                </ViewTransition>
             </main>
 
             {/* Modals */}
@@ -4284,7 +4287,7 @@ END:VCARD`;
                                     <ImageIcon className="w-8 h-8 text-orange-400 animate-pulse" />
                                 </div>
                                 
-                                <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-wider mb-1">
+                                <h3 className="font-display text-[16px] sm:text-lg font-bold text-white uppercase tracking-wider mb-1">
                                     Syncing Stream
                                 </h3>
                                 <p className="text-xs text-white/40 font-mono mb-5">
@@ -4345,7 +4348,7 @@ END:VCARD`;
                                     <div className="clay-icon-pod w-20 h-20 rounded-3xl flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(249,115,22,0.3)]">
                                         <Folder className="w-10 h-10 text-orange-400" />
                                     </div>
-                                    <h3 className="text-base sm:text-lg font-black text-white truncate w-full mb-1">{previewItem.name || 'Archive.zip'}</h3>
+                                    <h3 className="font-display text-[16px] sm:text-lg font-bold text-white truncate w-full mb-1">{previewItem.name || 'Archive.zip'}</h3>
                                     <p className="text-xs text-white/40 font-mono mb-6">Compressed encrypted media archive package.</p>
                                     <button 
                                         type="button"

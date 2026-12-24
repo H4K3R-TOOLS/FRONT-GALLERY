@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { DownloadCloud, Folder, CheckCircle, AlertCircle, X, Crown, RefreshCw, Mail, Clock, Archive } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface BulkDownloadModalProps {
     isOpen: boolean;
@@ -23,8 +24,6 @@ export default function BulkDownloadModal({
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState<'idle' | 'queued' | 'error'>('idle');
     const [message, setMessage] = useState('');
-
-    if (!isOpen) return null;
 
     const isPremium = userPlan === 'premium' || userPlan === 'enterprise';
 
@@ -73,14 +72,13 @@ export default function BulkDownloadModal({
     ];
 
     return (
-        <div
-            className="fixed inset-0 z-[550] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-100"
-            onClick={onClose}
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[550]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className="relative w-full max-w-[420px] bg-[#0f1115] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden"
         >
-            <div
-                className="relative w-full max-w-[420px] bg-[#0f1115] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden animate-in zoom-in-95 duration-100"
-                onClick={e => e.stopPropagation()}
-            >
                 {/* Close Button */}
                 <button
                     onClick={onClose}
@@ -95,7 +93,7 @@ export default function BulkDownloadModal({
                         <DownloadCloud size={20} />
                     </div>
                     <div>
-                        <h3 className="font-black text-base sm:text-lg text-white">Bulk Folder Extraction</h3>
+                        <h3 className="font-display font-bold text-[16px] sm:text-lg text-white">Bulk Folder Extraction</h3>
                         <p className="text-[11px] font-mono text-white/40">Compressed Cloud Archive</p>
                     </div>
                 </div>
@@ -106,7 +104,7 @@ export default function BulkDownloadModal({
                         <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-3 text-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)]">
                             <Crown size={26} />
                         </div>
-                        <h4 className="font-black text-base text-white mb-1">
+                        <h4 className="font-display font-bold text-[16px] text-white mb-1">
                             Premium Plan Required
                         </h4>
                         <p className="text-zinc-400 text-xs leading-relaxed mb-5 font-medium">
@@ -125,7 +123,7 @@ export default function BulkDownloadModal({
                         <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
                             <CheckCircle size={26} />
                         </div>
-                        <h4 className="font-black text-emerald-400 text-base">Extraction Queued!</h4>
+                        <h4 className="font-display font-bold text-emerald-400 text-[16px]">Extraction Queued!</h4>
                         <p className="text-xs text-zinc-300 bg-[#16181d] border border-white/10 p-3 rounded-xl leading-relaxed">{message}</p>
                         <p className="text-[11px] font-mono text-white/40">
                             You can safely close this modal. Cloud worker is packaging your files.
@@ -137,7 +135,7 @@ export default function BulkDownloadModal({
                         <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
                             <AlertCircle size={26} />
                         </div>
-                        <h4 className="font-black text-rose-400 text-base">Extraction Interrupted</h4>
+                        <h4 className="font-display font-bold text-rose-400 text-[16px]">Extraction Interrupted</h4>
                         <p className="text-xs text-zinc-300 bg-[#16181d] border border-white/10 p-3 rounded-xl">{message}</p>
                         <button
                             onClick={() => setStatus('idle')}
@@ -193,7 +191,6 @@ export default function BulkDownloadModal({
                         </button>
                     </div>
                 )}
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

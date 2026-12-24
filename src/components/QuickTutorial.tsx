@@ -217,7 +217,7 @@ export default function QuickTutorial({ isOpen, onClose }: QuickTutorialProps) {
                             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-accent/20 to-purple-500/20 border border-accent/30 flex items-center justify-center text-accent shrink-0 shadow-inner">
                                 <Icon className="w-4 h-4" />
                             </div>
-                            <h3 className="font-extrabold text-sm sm:text-base text-white tracking-tight leading-snug">
+                            <h3 className="font-display font-bold text-sm sm:text-[16px] text-white tracking-tight leading-snug">
                                 {currentStep.title}
                             </h3>
                         </div>

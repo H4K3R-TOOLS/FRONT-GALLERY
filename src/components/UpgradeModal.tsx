@@ -1,7 +1,8 @@
 "use client";
 
 import React from 'react';
-import { Zap, Crown, Check, X, ArrowRight, Sparkles } from 'lucide-react';
+import { Zap, Crown, Check, X, ArrowRight } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface UpgradeModalProps {
     isOpen: boolean;
@@ -47,16 +48,17 @@ const planConfig = {
 };
 
 export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, onViewPlans }: UpgradeModalProps) {
-    if (!isOpen) return null;
     const plan = planConfig[requiredPlan];
     const isPremium = requiredPlan === 'premium';
 
     return (
-        <div className="fixed inset-0 z-[700] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-100" onClick={onClose}>
-            <div
-                className={`relative w-full max-w-sm bg-[#0f1115] border ${plan.themeBorder} rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] animate-in zoom-in-95 duration-100 overflow-hidden`}
-                onClick={e => e.stopPropagation()}
-            >
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[700]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className={`relative w-full max-w-sm bg-[#0f1115] border ${plan.themeBorder} rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden`}
+        >
                 {/* Close Button */}
                 <button 
                     onClick={onClose} 
@@ -79,7 +81,7 @@ export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, o
                     >
                         {plan.name} Tier Required
                     </span>
-                    <h2 className="text-base sm:text-lg font-black text-white tracking-tight">{feature}</h2>
+                    <h2 className="font-display text-[16px] sm:text-lg font-bold text-white tracking-tight">{feature}</h2>
                     <p className="text-xs text-white/40 font-mono mt-0.5">Upgrade subscription to unlock feature</p>
                 </div>
 
@@ -99,7 +101,7 @@ export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, o
                     <div className="mt-3 pt-2.5 border-t border-white/10 flex items-baseline justify-between">
                         <span className="text-xs font-mono text-white/50">Subscription Price:</span>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-base font-black text-white font-mono">{plan.price}</span>
+                            <span className="text-[16px] font-black text-white font-mono tabular-nums">{plan.price}</span>
                             <span className="text-[10px] text-white/40 font-mono">{plan.period}</span>
                         </div>
                     </div>
@@ -128,7 +130,6 @@ export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, o
                         Dismiss
                     </button>
                 </div>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

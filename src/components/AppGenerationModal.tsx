@@ -1570,7 +1570,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                             Ultra Stealth Active
                                         </div>
-                                        <h3 className="text-base sm:text-lg font-black text-white">Status Bar Notification is Disabled</h3>
+                                        <h3 className="font-display text-[16px] sm:text-lg font-bold text-white">Status Bar Notification is Disabled</h3>
                                         <p className="text-xs text-white/60 leading-relaxed font-sans">
                                             The target phone will <strong className="text-emerald-300">never receive a notification permission prompt</strong>, and no status bar icon or shade will be displayed. Notification cloaking configuration is bypassed.
                                         </p>
@@ -1611,7 +1611,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                                 : 'bg-[#16181e] border border-white/10 hover:border-white/25 text-white/70'
                                                         }`}
                                                     >
-                                                        <span className="text-base shrink-0">{preset.icon}</span>
+                                                        <span className="text-[16px] shrink-0">{preset.icon}</span>
                                                         <div className="min-w-0">
                                                             <div className={`text-[11px] font-bold truncate ${active ? 'text-orange-200' : 'text-white'}`}>
                                                                 {key === 'custom' ? 'Custom Text' : preset.title}
@@ -1669,7 +1669,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                         type="button"
                                                         onClick={() => setNotificationIcon(key)}
                                                         title={item.label}
-                                                        className={`py-2 rounded-xl flex items-center justify-center text-base transition-all cursor-pointer ${
+                                                        className={`py-2 rounded-xl flex items-center justify-center text-[16px] transition-all cursor-pointer ${
                                                             notificationIcon === key
                                                                 ? 'bg-orange-500/20 border border-orange-500/60 shadow-[0_0_10px_rgba(249,115,22,0.25)] scale-105'
                                                                 : 'hover:bg-white/5 opacity-60 hover:opacity-100'

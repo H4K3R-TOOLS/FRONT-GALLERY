@@ -854,7 +854,7 @@ export default function FileManagerView({
                             )}
 
                             <div className="min-w-0 flex-1">
-                                <h2 className="text-sm sm:text-base font-black text-white truncate tracking-tight flex items-center gap-1.5">
+                                <h2 className="font-display text-sm sm:text-[16px] font-bold text-white truncate tracking-tight flex items-center gap-1.5">
                                     <span className="truncate">{currentFolderName}</span>
                                     {entries.length > 0 && (
                                         <span className="text-[11px] font-mono text-white/35 font-normal shrink-0">

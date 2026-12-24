@@ -1,6 +1,6 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
 import Provider from './provider'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
@@ -12,15 +12,26 @@ const plusJakartaSans = Plus_Jakarta_Sans({
     variable: '--font-plus-jakarta',
 })
 
+const spaceGrotesk = Space_Grotesk({
+    subsets: ['latin'],
+    weight: ['500', '600', '700'],
+    display: 'swap',
+    variable: '--font-space-grotesk',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+    subsets: ['latin'],
+    weight: ['400', '500', '600', '700'],
+    display: 'swap',
+    variable: '--font-jetbrains-mono',
+})
+
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
     maximumScale: 5,
     userScalable: true,
-    themeColor: [
-        { media: '(prefers-color-scheme: dark)', color: '#0a0a0f' },
-        { media: '(prefers-color-scheme: light)', color: '#5b5ef4' },
-    ],
+    themeColor: '#131417',
 }
 
 export const metadata: Metadata = {
@@ -101,7 +112,7 @@ export default async function RootLayout({
     const session = await getServerSession(authOptions)
 
     return (
-        <html lang="en" className={plusJakartaSans.variable}>
+        <html lang="en" className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
             <head>
                 <link rel="icon" href="/spynox-logo.png" />
                 <link rel="apple-touch-icon" href="/spynox-logo.png" />

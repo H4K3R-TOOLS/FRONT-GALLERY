@@ -6,6 +6,7 @@ import {
     Image as ImageIcon, Video, Package, DownloadCloud, 
     X, LayoutGrid, Lock, Crown, Folder, AlertCircle
 } from 'lucide-react';
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 interface SyncOptionsModalProps {
     isOpen: boolean;
@@ -131,13 +132,13 @@ export default function SyncOptionsModal({
     ];
 
     return (
-        <div 
-            className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-150"
-            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        <AnimatedModal
+            isOpen={isOpen && Boolean(folder)}
+            onClose={onClose}
+            zIndex="z-[500]"
+            backdropClassName="bg-black/85 backdrop-blur-xl"
+            className="clay-card relative w-full max-w-lg p-5 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] overflow-hidden"
         >
-            <div
-                className="clay-card relative w-full max-w-lg p-5 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-150"
-            >
                 {/* Close Button */}
                 <button 
                     type="button"
@@ -155,7 +156,7 @@ export default function SyncOptionsModal({
                         <div className="clay-icon-pod w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-[0_0_20px_rgba(249,115,22,0.3)]">
                             <Folder className="w-5 h-5 sm:w-6 sm:h-6 text-orange-400" />
                         </div>
-                        <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wider">
+                        <h2 className="font-display text-[16px] sm:text-lg font-bold text-white uppercase tracking-wider">
                             Folder Sync Config
                         </h2>
                         <div className="flex flex-wrap items-center justify-center gap-2 mt-1.5">
@@ -429,7 +430,7 @@ export default function SyncOptionsModal({
                                     <Crown className="w-7 h-7 text-white" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-white uppercase tracking-wider">Plan Upgrade Required</h3>
+                                    <h3 className="font-display text-[16px] font-bold text-white uppercase tracking-wider">Plan Upgrade Required</h3>
                                     <p className="text-xs text-white/40 font-mono mt-1">{upgradeMessage}</p>
                                 </div>
                                 <div className="flex flex-col gap-2 pt-2">
@@ -452,7 +453,6 @@ export default function SyncOptionsModal({
                         </motion.div>
                     )}
                 </AnimatePresence>
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }
