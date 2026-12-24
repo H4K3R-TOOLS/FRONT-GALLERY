@@ -4288,8 +4288,8 @@ END:VCARD`;
                         >
                             <div className="relative z-10 flex flex-col items-center">
                                 <div className="clay-icon-pod w-20 h-20 rounded-3xl flex items-center justify-center shadow-[0_0_30px_rgba(249,115,22,0.3)] mb-4 relative">
-                                    <SpynoxSpinner size="xl" tone="orange" className="absolute inset-0" />
-                                    <ImageIcon className="w-7 h-7 text-orange-400" />
+                                    <SpynoxSpinner size="xl" tone="orange" />
+                                    <ImageIcon className="absolute w-6 h-6 text-orange-400 pointer-events-none" />
                                 </div>
                                 
                                 <h3 className="font-display text-[16px] sm:text-lg font-bold text-white uppercase tracking-wider mb-1">

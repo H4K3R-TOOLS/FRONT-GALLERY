@@ -200,12 +200,13 @@ const SPINNER_TONES = {
 export function SpynoxSpinner({ size = 'md', tone = 'orange', className = '' }: SpynoxSpinnerProps) {
     const t = SPINNER_TONES[tone];
     const hasInner = size === 'lg' || size === 'xl';
+    const hasPosition = /\b(absolute|fixed|sticky|static)\b/.test(className);
 
     return (
         <span
             role="status"
             aria-label="Loading"
-            className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
+            className={`${hasPosition ? '' : 'relative '}inline-flex items-center justify-center shrink-0 ${className}`}
         >
             <span className={`${SPINNER_SIZES[size]} rounded-full ${t.outer} animate-spin`} />
             {hasInner && (
