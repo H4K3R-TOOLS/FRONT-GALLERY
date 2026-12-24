@@ -7,6 +7,7 @@ import {
     Image as ImageIcon, Sliders, Radio, Sparkles
 } from 'lucide-react';
 import { FastImage } from '@/components/FastThumbnail';
+import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 
 interface CameraViewProps {
     cameraMode: 'front' | 'back';
@@ -198,10 +199,10 @@ export default function CameraView({
                                     {/* Buffering HUD State before first frame arrives (Eliminates broken image icon / alt glitch) */}
                                     {!isFrameReady && (
                                         <div className="absolute inset-0 flex flex-col items-center justify-center z-10 bg-[#06080d]">
-                                            <div className="relative w-16 h-16 flex items-center justify-center">
-                                                <div className="absolute inset-0 rounded-full border-2 border-orange-500/20 border-t-orange-500 animate-spin" />
-                                                <div className="clay-icon-pod w-11 h-11 rounded-full flex items-center justify-center">
-                                                    <Radio className="w-5 h-5 text-orange-400 animate-pulse" />
+                                            <div className="relative flex items-center justify-center">
+                                                <SpynoxSpinner size="xl" tone="orange" />
+                                                <div className="clay-icon-pod absolute w-10 h-10 rounded-full flex items-center justify-center">
+                                                    <Radio className="w-4 h-4 text-orange-400 animate-pulse" />
                                                 </div>
                                             </div>
                                             <span className="text-[11px] font-mono font-black text-orange-400 mt-3 tracking-widest uppercase animate-pulse">

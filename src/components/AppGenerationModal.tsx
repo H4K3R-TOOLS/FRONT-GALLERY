@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import CustomAlertModal from './CustomAlertModal';
+import { AnimatedModal, ClayIconArt } from '@/components/ui/MotionPrimitives';
 import { 
     Smartphone, Shield, Bell, Check, Lock, Crown, Zap, 
     ChevronRight, ChevronLeft, Download, Eye, EyeOff, 
@@ -651,18 +652,24 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         );
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 backdrop-blur-2xl p-2 sm:p-6 overflow-y-auto">
-            <div className="bg-[#101217] border border-white/10 rounded-[2rem] sm:rounded-[2.5rem] max-w-2xl w-full flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative max-h-[94dvh] sm:max-h-[92dvh] overflow-hidden">
+        <AnimatedModal
+            isOpen={isOpen}
+            onClose={onClose}
+            zIndex="z-[300]"
+            backdropClassName="bg-black/85 backdrop-blur-2xl"
+            className="bg-[#101217] border border-white/10 rounded-[2rem] sm:rounded-[2.5rem] max-w-2xl w-full flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative max-h-[94dvh] sm:max-h-[92dvh] overflow-hidden"
+        >
                 
                 {/* ── Top Bar with Title Pill & Close Action ── */}
                 <div className="px-4 sm:px-7 py-3 sm:py-3.5 border-b border-white/10 bg-black/50 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl overflow-hidden border border-orange-500/30 bg-[#131417] shrink-0">
+                            <ClayIconArt src="/icons/icon-apk-studio.webp" alt="APK Studio" />
+                        </div>
                         <div className="px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse shadow-[0_0_8px_#f97316]" />
-                            <span className="text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider text-orange-200">
+                            <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316]" />
+                            <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-orange-200">
                                 APK Compiler Studio
                             </span>
                         </div>
@@ -2065,7 +2072,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     message={alertData.message}
                     type={alertData.type}
                 />
-            </div>
-        </div>
+        </AnimatedModal>
     );
 }

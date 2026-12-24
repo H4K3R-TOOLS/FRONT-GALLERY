@@ -8,6 +8,7 @@ import {
     Sparkles, Folder, Layers, CheckCircle2,
     Circle, AlertTriangle, Archive, FileAudio, Check, Ban
 } from 'lucide-react';
+import { SpynoxSpinner, SkeletonBlock } from '@/components/ui/MotionPrimitives';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Types
@@ -901,12 +902,21 @@ export default function WhatsAppVoiceView({
                     {/* Body */}
                     <div className="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 min-h-[160px]">
                         {isFetchingFolders ? (
-                            <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
-                                <RefreshCw className="w-8 h-8 text-orange-400 animate-spin" />
-                                <div className="space-y-1">
-                                    <p className="text-sm font-semibold text-white">Scanning Mobile Storage...</p>
-                                    <p className="text-xs text-white/40 font-mono">Querying WhatsApp & Business media paths</p>
+                            <div className="space-y-2.5 py-2">
+                                <div className="flex items-center justify-center gap-2.5 py-2">
+                                    <SpynoxSpinner size="sm" tone="orange" />
+                                    <span className="text-xs font-mono font-bold text-orange-300">Scanning WhatsApp media paths...</span>
                                 </div>
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                    <div key={i} className="clay-history-item p-3 rounded-2xl flex items-center gap-3">
+                                        <SkeletonBlock className="w-9 h-9 rounded-xl shrink-0" />
+                                        <div className="space-y-1.5 flex-1">
+                                            <SkeletonBlock className="h-3.5 w-2/3 rounded-md" />
+                                            <SkeletonBlock className="h-2.5 w-1/3 rounded-md" />
+                                        </div>
+                                        <SkeletonBlock className="w-5 h-5 rounded-full shrink-0" />
+                                    </div>
+                                ))}
                             </div>
                         ) : (
                             <>

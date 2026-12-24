@@ -5,6 +5,7 @@ import {
     MapPin, RefreshCw, Crosshair, Copy, Check, 
     Navigation, Globe, ArrowUpRight, Radio, Clock
 } from 'lucide-react';
+import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 
 interface LocationViewProps {
     locationData: { 
@@ -122,14 +123,12 @@ export default function LocationView({
 
                     {/* Acquiring State */}
                     {isFetchingLocation && (
-                        <div className="relative z-10 flex flex-col items-center justify-center p-6 text-center gap-3">
-                            <div className="relative">
-                                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-orange-500/20 border-t-orange-500 animate-spin" />
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                    <Radio className="w-6 h-6 sm:w-8 sm:h-8 text-orange-400 animate-pulse" />
-                                </div>
+                        <div className="relative z-10 flex flex-col items-center justify-center p-6 text-center gap-3.5">
+                            <div className="relative flex items-center justify-center">
+                                <SpynoxSpinner size="xl" tone="orange" />
+                                <Radio className="absolute w-6 h-6 sm:w-7 sm:h-7 text-orange-400 animate-pulse" />
                             </div>
-                            <p className="text-xs sm:text-sm text-orange-400 font-mono font-bold uppercase tracking-widest animate-pulse">
+                            <p className="text-xs sm:text-sm text-orange-300 font-mono font-bold uppercase tracking-widest animate-pulse">
                                 Acquiring Satellite Telemetry...
                             </p>
                         </div>
@@ -220,7 +219,7 @@ export default function LocationView({
             >
                 {isFetchingLocation ? (
                     <>
-                        <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                        <SpynoxSpinner size="xs" tone="white" />
                         <span>Acquiring Live Satellite Fix...</span>
                     </>
                 ) : (

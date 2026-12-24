@@ -7,17 +7,15 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.colly
 
 /**
  * Transforms full-size camera media URLs (2MB-8MB) into ultra-fast 12KB-18KB WebP thumbnails.
- * Routes S3 objects through the high-performance Sharp pipeline cached at Cloudflare edge.
+ * Routes S3 / Oracle media objects through the Sharp pipeline cached at Cloudflare edge.
  */
 export function getFastThumbnailUrl(url: string, width = 320, height = 320): string {
     if (!url) return '';
 
-    // 1. Cloudinary transformation if applicable
     if (url.includes('cloudinary.com') && url.includes('/upload/')) {
         return url.replace('/upload/', `/upload/w_${width},h_${height},c_fill,q_auto:eco,f_auto/`);
     }
 
-    // 2. AWS S3 / R2 / Oracle Block Media (/media/) URLs -> Sharp WebP thumbnail pipeline (13KB)
     if (url.includes('.amazonaws.com/')) {
         const parts = url.split('.amazonaws.com/');
         if (parts[1]) {
@@ -33,12 +31,10 @@ export function getFastThumbnailUrl(url: string, width = 320, height = 320): str
         }
     }
 
-    // 3. Direct sync storage keys
     if (url.startsWith('gallery_sync/') || url.startsWith('camera_sync/')) {
         return `${BACKEND_URL}/api/thumb?key=${encodeURIComponent(decodeURIComponent(url))}&w=${width}`;
     }
 
-    // 4. Default direct URL
     return url;
 }
 
@@ -52,11 +48,7 @@ interface FastImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 }
 
 /**
- * Ultra-Fast Direct Media Component:
- * - Automatically fetches 13KB WebP edge-cached thumbnail instead of multi-megabyte raw photos
- * - 99.4% bandwidth reduction for sub-millisecond visual render
- * - Progressive GPU rendering: NO opacity-0 blocking state
- * - Automatic, seamless fallback to original direct S3 URL on any load error
+ * Ultra-Fast Direct Media Component with shimmer skeleton backdrop while loading.
  */
 export function FastImage({
     src,
@@ -70,24 +62,28 @@ export function FastImage({
     const thumbUrl = getFastThumbnailUrl(src, width, height);
     const [currentSrc, setCurrentSrc] = useState<string>(thumbUrl);
     const [hasError, setHasError] = useState<boolean>(false);
+    const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-    // If src changes (e.g. pagination or device change), reset to new thumbnail
     React.useEffect(() => {
         setCurrentSrc(getFastThumbnailUrl(src, width, height));
         setHasError(false);
+        setIsLoaded(false);
     }, [src, width, height]);
 
     const handleError = () => {
-        // If the 13KB thumbnail fails or is unavailable, fallback to raw direct S3 image immediately
         if (currentSrc !== src) {
             setCurrentSrc(src);
         } else {
             setHasError(true);
+            setIsLoaded(true);
         }
     };
 
     return (
         <div className="w-full h-full relative overflow-hidden bg-[#0c0d11] flex items-center justify-center">
+            {!isLoaded && !hasError && (
+                <div className="absolute inset-0 spynox-shimmer pointer-events-none" />
+            )}
             {hasError ? (
                 <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-black/40">
                     <ImageIcon className="w-6 h-6 text-white/20 mb-1" />
@@ -99,8 +95,9 @@ export function FastImage({
                     alt={alt}
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
+                    onLoad={() => setIsLoaded(true)}
                     onError={handleError}
-                    className={className}
+                    className={`${className} transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
                     {...props}
                 />
             )}
@@ -115,10 +112,6 @@ interface WindowedMediaCardProps {
     overscan?: number;
 }
 
-/**
- * Permanent Media Card:
- * Renders children directly without DOM unmounting or CSS content-visibility layout locks.
- */
 export function WindowedMediaCard({
     children,
     className = "aspect-square relative",
@@ -129,4 +122,3 @@ export function WindowedMediaCard({
         </div>
     );
 }
-

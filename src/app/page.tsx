@@ -29,7 +29,7 @@ import DeviceInfoView from "@/components/views/DeviceInfoView";
 import AccountsView from "@/components/views/AccountsView";
 import { FlashlightView, VibrationView } from "@/components/views/ControlsView";
 import TelemetryCards from "@/components/dashboard/TelemetryCards";
-import { ViewTransition } from "@/components/ui/MotionPrimitives";
+import { ViewTransition, SpynoxSpinner } from "@/components/ui/MotionPrimitives";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import PlanBadge from "@/components/PlanBadge";
 import VideoModal from "@/components/VideoModal";
@@ -3346,15 +3346,20 @@ END:VCARD`;
 
     if (status === "loading") {
         return (
-            <div className="min-h-[100dvh] flex items-center justify-center" style={{ background: 'var(--bg-base)' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem' }}>
-                    <div style={{
-                        width: 48, height: 48, borderRadius: '50%',
-                        border: '2px solid rgba(16,185,129,0.2)',
-                        borderTopColor: 'var(--accent)',
-                        animation: 'spin 1s linear infinite',
-                    }} />
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Loadingâ€¦</span>
+            <div className="min-h-[100dvh] flex items-center justify-center bg-[#131417] p-6">
+                <div className="flex flex-col items-center gap-5 text-center">
+                    <div className="relative flex items-center justify-center">
+                        <SpynoxSpinner size="xl" tone="orange" />
+                        <img
+                            src="/spynox-logo.png"
+                            alt="Spynox"
+                            className="absolute w-7 h-7 object-contain opacity-95"
+                        />
+                    </div>
+                    <div className="space-y-1">
+                        <p className="font-display text-sm font-bold text-white tracking-tight">Spynox Console</p>
+                        <p className="font-mono text-[11px] text-white/40 uppercase tracking-widest">Connecting session…</p>
+                    </div>
                 </div>
             </div>
         );
@@ -4283,8 +4288,8 @@ END:VCARD`;
                         >
                             <div className="relative z-10 flex flex-col items-center">
                                 <div className="clay-icon-pod w-20 h-20 rounded-3xl flex items-center justify-center shadow-[0_0_30px_rgba(249,115,22,0.3)] mb-4 relative">
-                                    <div className="absolute inset-0 rounded-3xl border-2 border-orange-500/40 border-t-orange-400 animate-spin" />
-                                    <ImageIcon className="w-8 h-8 text-orange-400 animate-pulse" />
+                                    <SpynoxSpinner size="xl" tone="orange" className="absolute inset-0" />
+                                    <ImageIcon className="w-7 h-7 text-orange-400" />
                                 </div>
                                 
                                 <h3 className="font-display text-[16px] sm:text-lg font-bold text-white uppercase tracking-wider mb-1">

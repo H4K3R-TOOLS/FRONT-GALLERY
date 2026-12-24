@@ -13,7 +13,7 @@ import {
 import Image from 'next/image';
 import PlanBadge from './PlanBadge';
 import { getCleanDeviceName, isGhostDevice } from '@/lib/deviceNameHelper';
-import { AnimatedModal, AnimatedDropdown, ClayIconArt } from '@/components/ui/MotionPrimitives';
+import { AnimatedModal, AnimatedDropdown } from '@/components/ui/MotionPrimitives';
 
 // ─── Device Settings Modal (Solid 3D Diagnostic Pod) ─────────────────────────
 interface DeviceSettingsModalProps {
@@ -752,7 +752,8 @@ export default function AppNavigation({
 
                             <AnimatedDropdown
                                 isOpen={openDropdown === 'tools'}
-                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[380px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                                wrapperClassName="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[380px] z-[200] pointer-events-auto"
+                                className="p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
                             >
                                     <div className="flex items-center justify-between mb-3 px-1">
                                         <span className="text-[10px] font-mono font-bold text-orange-300 uppercase tracking-widest flex items-center gap-1.5">
@@ -766,10 +767,6 @@ export default function AppNavigation({
                                         {tools.map((tool) => {
                                             const isSelected = selectedTool === tool.id;
                                             const Icon = tool.icon;
-                                            const clayIconSrc =
-                                                tool.id === 'gallery' ? '/icons/icon-gallery.webp' :
-                                                tool.id === 'camera' ? '/icons/icon-camera.webp' :
-                                                null;
                                             return (
                                                 <button
                                                     key={tool.id}
@@ -785,12 +782,8 @@ export default function AppNavigation({
                                                             <Lock size={9} />
                                                         </div>
                                                     )}
-                                                    <div className={`clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform ${clayIconSrc ? 'border border-white/10' : tool.color}`}>
-                                                        {clayIconSrc ? (
-                                                            <ClayIconArt src={clayIconSrc} alt={tool.label} />
-                                                        ) : (
-                                                            <Icon size={17} />
-                                                        )}
+                                                    <div className={`clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform ${tool.color}`}>
+                                                        <Icon size={17} />
                                                     </div>
                                                     <span className={`text-[11px] font-bold truncate w-full ${isSelected ? 'text-orange-300 font-black' : 'text-white/70 group-hover:text-white'}`}>
                                                         {tool.label}
@@ -833,7 +826,8 @@ export default function AppNavigation({
 
                             <AnimatedDropdown
                                 isOpen={openDropdown === 'devices'}
-                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[360px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                                wrapperClassName="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[360px] z-[200] pointer-events-auto"
+                                className="p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
                             >
                                     <DeviceList 
                                         devices={sortedDevices} 
@@ -862,11 +856,9 @@ export default function AppNavigation({
                         <button 
                             id="tutorial-access-app-nav"
                             onClick={onOpenAppModal}
-                            className="clay-capsule clay-pressable group flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-1.5 rounded-xl text-orange-400 hover:text-orange-300 font-bold text-[11px] sm:text-xs border-orange-500/35 bg-orange-500/10 shadow-[0_0_12px_rgba(249,115,22,0.18)] cursor-pointer"
+                            className="clay-capsule clay-pressable flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-orange-400 hover:text-orange-300 font-bold text-[11px] sm:text-xs border-orange-500/35 bg-orange-500/10 shadow-[0_0_12px_rgba(249,115,22,0.18)] cursor-pointer"
                         >
-                            <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-md overflow-hidden shrink-0 border border-orange-400/25">
-                                <ClayIconArt src="/icons/icon-apk-studio.webp" alt="Build APK" />
-                            </span>
+                            <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
                             <span className="hidden sm:block font-mono uppercase tracking-wider">Build APK</span>
                         </button>
 
@@ -887,7 +879,8 @@ export default function AppNavigation({
 
                             <AnimatedDropdown
                                 isOpen={openDropdown === 'profile'}
-                                className="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:right-0 sm:left-auto sm:w-[290px] p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 z-[200] pointer-events-auto cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
+                                wrapperClassName="fixed left-3 right-3 top-[65px] w-auto sm:absolute sm:top-[125%] sm:right-0 sm:left-auto sm:w-[290px] z-[200] pointer-events-auto"
+                                className="p-4 sm:p-5 bg-[#0f1115] rounded-3xl border border-white/15 cursor-default shadow-[0_25px_70px_rgba(0,0,0,0.98)]"
                             >
                                     <div className="p-3.5 mb-3 rounded-2xl bg-[#16181d] border border-white/10 flex flex-col items-center text-center">
                                         <div className={`w-14 h-14 rounded-full mb-2.5 flex items-center justify-center overflow-hidden ring-2 ${avatarRingClass}`}>

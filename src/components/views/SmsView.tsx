@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
-import { MessageSquare, Search, RefreshCw, Download, Copy, Check, Clock, User } from 'lucide-react';
+import { MessageSquare, Search, RefreshCw, Download, Copy, Check, Clock } from 'lucide-react';
+import { SpynoxSpinner, SpynoxSyncBar, ListCardsSkeleton } from '@/components/ui/MotionPrimitives';
 
 interface SmsViewProps {
     smsList: any[];
@@ -65,7 +66,7 @@ export default function SmsView({
                             isFetchingSms ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
                         }`}
                     >
-                        <RefreshCw size={13} className={isFetchingSms ? "animate-spin" : ""} /> 
+                        {isFetchingSms ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw size={13} />} 
                         <span>{isFetchingSms ? 'Syncing...' : 'Sync SMS'}</span>
                     </button>
                     
@@ -83,9 +84,13 @@ export default function SmsView({
                 </div>
             </div>
 
+            {isFetchingSms && filteredSms.length > 0 && <SpynoxSyncBar />}
+
             {/* ── SMS Message Feed Reel ── */}
             <div className="min-h-[400px]">
-                {filteredSms.length === 0 ? (
+                {isFetchingSms && filteredSms.length === 0 ? (
+                    <ListCardsSkeleton count={5} />
+                ) : filteredSms.length === 0 ? (
                     <div className="clay-card py-20 flex flex-col items-center justify-center text-center gap-3 p-6 min-h-[260px]">
                         <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
                             <MessageSquare size={28} strokeWidth={1.5} className="text-orange-400/50" />

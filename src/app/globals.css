@@ -113,15 +113,39 @@ body {
 .animate-in.duration-150 { --sx-dur: 180ms; }
 .animate-in.duration-200 { --sx-dur: 220ms; }
 .animate-in.duration-300 { --sx-dur: 300ms; }
+.animate-in.duration-400 { --sx-dur: 360ms; }
+.animate-in.duration-500 { --sx-dur: 450ms; }
 
 @keyframes spynox-shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .spynox-shimmer {
-  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(249, 115, 22, 0.06) 55%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
   background-size: 200% 100%;
-  animation: spynox-shimmer 1.6s ease-in-out infinite;
+  animation: spynox-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes spynox-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.animate-spin-reverse {
+  animation: spynox-spin-reverse 1.4s linear infinite;
+}
+
+@keyframes spynox-progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.animate-spynox-progress {
+  animation: spynox-progress-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

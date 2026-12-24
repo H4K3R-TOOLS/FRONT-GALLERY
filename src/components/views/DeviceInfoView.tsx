@@ -5,6 +5,7 @@ import {
     Cpu, HardDrive, Battery, Wifi, Monitor, Shield, Clock, RefreshCw, 
     Smartphone, Zap, Server, Activity, Layers, Radio
 } from 'lucide-react';
+import { SpynoxSpinner, SpynoxSyncBar, DeviceSpecsSkeleton } from '@/components/ui/MotionPrimitives';
 
 interface DeviceInfoViewProps {
     specs: any;
@@ -131,7 +132,7 @@ export default function DeviceInfoView({ specs, device, onRefresh, isLoading }: 
                         !isOnline || isFetching ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
                     }`}
                 >
-                    <RefreshCw size={13} className={isFetching ? "animate-spin" : ""} /> 
+                    {isFetching ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw size={13} />} 
                     <span>{isFetching ? 'Syncing...' : 'Sync Specs'}</span>
                 </button>
             </div>
@@ -178,8 +179,12 @@ export default function DeviceInfoView({ specs, device, onRefresh, isLoading }: 
                 </div>
             </div>
 
+            {isFetching && hasSpecsData && <SpynoxSyncBar />}
+
             <div className="min-h-[360px]">
-                {!hasSpecsData ? (
+                {isFetching && !hasSpecsData ? (
+                    <DeviceSpecsSkeleton count={8} />
+                ) : !hasSpecsData ? (
                     <div className="clay-card py-20 flex flex-col items-center justify-center text-center gap-3 p-6 min-h-[260px]">
                         <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
                             <Cpu size={28} strokeWidth={1.5} className="text-orange-400/50" />

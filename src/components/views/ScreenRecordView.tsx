@@ -8,6 +8,7 @@ import {
     Wifi, Battery, Smartphone, Sparkles,
     Film, RefreshCw, Maximize2, Minimize2
 } from 'lucide-react';
+import { SkeletonBlock, SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 
 interface ScreenRecordViewProps {
     socket: any;
@@ -508,7 +509,7 @@ export default function ScreenRecordView({
                         className="p-2 rounded-xl bg-white/5 border border-white/10 text-white/60 hover:text-white hover:border-orange-500/30 transition-all cursor-pointer"
                         title="Refresh recordings"
                     >
-                        <RefreshCw size={14} className={isLoadingRecs ? 'animate-spin text-orange-400' : ''} />
+                        {isLoadingRecs ? <SpynoxSpinner size="xs" tone="orange" /> : <RefreshCw size={14} />}
                     </button>
                     {hasToken !== null && (
                         <span className={`text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full border ${
@@ -735,7 +736,20 @@ export default function ScreenRecordView({
                             )}
                         </div>
 
-                        {savedRecs.length > 0 ? (
+                        {isLoadingRecs && savedRecs.length === 0 ? (
+                            <div className="p-3 space-y-2.5" aria-busy="true">
+                                {Array.from({ length: 3 }).map((_, i) => (
+                                    <div key={i} className="flex items-center gap-3 px-2 py-1.5">
+                                        <SkeletonBlock className="w-8 h-8 rounded-xl shrink-0" />
+                                        <div className="space-y-1.5 flex-1">
+                                            <SkeletonBlock className="h-3 w-24 rounded-md" />
+                                            <SkeletonBlock className="h-2.5 w-16 rounded-md" />
+                                        </div>
+                                        <SkeletonBlock className="w-12 h-6 rounded-lg shrink-0" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : savedRecs.length > 0 ? (
                             <div className="divide-y divide-white/[0.04] max-h-72 overflow-y-auto">
                                 {savedRecs.map(rec => (
                                     <div key={rec.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.03] transition-colors group">

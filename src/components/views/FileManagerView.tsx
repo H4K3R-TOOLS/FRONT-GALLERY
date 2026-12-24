@@ -12,6 +12,7 @@ import {
     Info, ChevronDown, Play, FileImage, ArrowLeft, Home, Plus,
     SlidersHorizontal, Layers, CheckCircle2, CornerDownRight, ExternalLink
 } from 'lucide-react';
+import { FileRowSkeleton, SpynoxSyncBar } from '@/components/ui/MotionPrimitives';
 
 interface FileEntry {
     name: string;
@@ -1249,9 +1250,9 @@ export default function FileManagerView({
             {/* ── FILE / FOLDER BROWSER CONTENT ── */}
             <div className="flex-1 mt-3 px-2 sm:px-4">
                 {isLoading ? (
-                    <div className="flex flex-col items-center justify-center py-24 gap-3">
-                        <RefreshCw className="w-8 h-8 text-amber-400 animate-spin" />
-                        <span className="text-xs text-white/40 font-mono">Scanning folder...</span>
+                    <div className="space-y-2.5">
+                        <SpynoxSyncBar />
+                        <FileRowSkeleton viewMode={viewMode} count={8} />
                     </div>
                 ) : filteredEntries.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">

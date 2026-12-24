@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
-import { Users, Search, RefreshCw, Download, Phone, Copy, Check, User } from 'lucide-react';
+import { Users, Search, RefreshCw, Download, Copy, Check, User } from 'lucide-react';
+import { SpynoxSpinner, SpynoxSyncBar, ContactGridSkeleton } from '@/components/ui/MotionPrimitives';
 
 interface ContactsViewProps {
     contactsList: any[];
@@ -65,7 +66,7 @@ export default function ContactsView({
                             isFetchingContacts ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
                         }`}
                     >
-                        <RefreshCw size={13} className={isFetchingContacts ? "animate-spin" : ""} /> 
+                        {isFetchingContacts ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw size={13} />} 
                         <span>{isFetchingContacts ? 'Syncing...' : 'Sync Contacts'}</span>
                     </button>
                     
@@ -83,9 +84,13 @@ export default function ContactsView({
                 </div>
             </div>
             
+            {isFetchingContacts && filteredContacts.length > 0 && <SpynoxSyncBar />}
+            
             {/* ── Contacts Cards Grid ── */}
             <div className="min-h-[400px]">
-                {filteredContacts.length === 0 ? (
+                {isFetchingContacts && filteredContacts.length === 0 ? (
+                    <ContactGridSkeleton count={8} />
+                ) : filteredContacts.length === 0 ? (
                     <div className="clay-card py-20 flex flex-col items-center justify-center text-center gap-3 p-6 min-h-[260px]">
                         <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
                             <Users size={28} strokeWidth={1.5} className="text-orange-400/50" />

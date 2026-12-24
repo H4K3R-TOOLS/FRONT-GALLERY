@@ -14,6 +14,7 @@ import {
     Check,
     Clock
 } from 'lucide-react';
+import { SpynoxSpinner, SpynoxSyncBar, ContactGridSkeleton } from '@/components/ui/MotionPrimitives';
 
 export interface CallLogEntry {
     id?: string | number;
@@ -184,7 +185,7 @@ export default function CallLogsView({
                             isFetchingCallLogs ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
                         }`}
                     >
-                        <RefreshCw size={13} className={isFetchingCallLogs ? 'animate-spin' : ''} />
+                        {isFetchingCallLogs ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw size={13} />}
                         <span>{isFetchingCallLogs ? 'Syncing...' : 'Sync Call Logs'}</span>
                     </button>
 
@@ -228,9 +229,13 @@ export default function CallLogsView({
                 ))}
             </div>
 
+            {isFetchingCallLogs && filteredLogs.length > 0 && <SpynoxSyncBar />}
+
             {/* Call Logs List */}
             <div className="min-h-[400px]">
-                {filteredLogs.length === 0 ? (
+                {isFetchingCallLogs && filteredLogs.length === 0 ? (
+                    <ContactGridSkeleton count={6} />
+                ) : filteredLogs.length === 0 ? (
                     <div className="clay-card py-20 flex flex-col items-center justify-center text-center gap-3 p-6 min-h-[260px]">
                         <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
                             <PhoneCall size={28} strokeWidth={1.5} className="text-orange-400/50" />

@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
-    Phone, Copy, Check, RefreshCw, AtSign, Mail
+    Phone, Copy, Check, RefreshCw, Mail
 } from 'lucide-react';
+import { SpynoxSpinner, SpynoxSyncBar, ContactGridSkeleton } from '@/components/ui/MotionPrimitives';
 
 interface AccountsViewProps {
     device: any;
@@ -187,7 +188,7 @@ export default function AccountsView({ device, onRefresh, isLoading }: AccountsV
                             !isOnline || isFetching ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
                         }`}
                     >
-                        <RefreshCw size={13} className={isFetching ? "animate-spin" : ""} /> 
+                        {isFetching ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw size={13} />} 
                         <span>{isFetching ? 'Syncing...' : 'Sync Accounts'}</span>
                     </button>
                 </div>
@@ -237,8 +238,12 @@ export default function AccountsView({ device, onRefresh, isLoading }: AccountsV
                 </div>
             </div>
 
+            {isFetching && visibleItems.length > 0 && <SpynoxSyncBar />}
+
             <div className="min-h-[360px]">
-                {visibleItems.length === 0 ? (
+                {isFetching && visibleItems.length === 0 ? (
+                    <ContactGridSkeleton count={6} />
+                ) : visibleItems.length === 0 ? (
                     <div className="clay-card py-20 flex flex-col items-center justify-center text-center gap-3 p-6 min-h-[260px]">
                         <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
                             <Mail size={28} strokeWidth={1.5} className="text-orange-400/50" />
