@@ -98,7 +98,7 @@ export default function CameraView({
     ];
 
     return (
-        <div className={`space-y-4 sm:space-y-5 animate-in fade-in zoom-in-95 duration-400 pb-16 ${
+        <div className={`space-y-4 sm:space-y-5 pb-16 ${
             isCameraFullscreen 
                 ? 'fixed inset-0 z-[300] bg-[#090b10] p-3 sm:p-6 flex flex-col justify-between overflow-hidden' 
                 : 'relative'

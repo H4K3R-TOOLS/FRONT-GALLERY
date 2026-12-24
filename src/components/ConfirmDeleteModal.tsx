@@ -22,7 +22,7 @@ export default function ConfirmDeleteModal({
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[700]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className="relative w-full max-w-md bg-[#0f1115] rounded-3xl border border-rose-500/30 shadow-[0_25px_80px_rgba(0,0,0,0.98)] p-6 sm:p-7 overflow-hidden text-center"
         >
                 {/* Close Button */}

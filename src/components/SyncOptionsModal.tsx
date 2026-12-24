@@ -136,8 +136,8 @@ export default function SyncOptionsModal({
             isOpen={isOpen && Boolean(folder)}
             onClose={onClose}
             zIndex="z-[500]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
-            className="clay-card relative w-full max-w-lg p-5 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] overflow-hidden"
+            backdropClassName="bg-black/80"
+            className="bg-[#12141a] relative w-full max-w-lg p-5 sm:p-7 rounded-[2rem] border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden"
         >
                 {/* Close Button */}
                 <button 

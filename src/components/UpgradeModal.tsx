@@ -56,7 +56,7 @@ export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, o
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[700]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className={`relative w-full max-w-sm bg-[#0f1115] border ${plan.themeBorder} rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden`}
         >
                 {/* Close Button */}

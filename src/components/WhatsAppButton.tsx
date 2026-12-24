@@ -40,7 +40,7 @@ export default function WhatsAppButton() {
                 onClose={() => setIsOpen(false)}
                 zIndex="z-[300]"
                 sheetOnMobile
-                backdropClassName="bg-black/85 backdrop-blur-md"
+                backdropClassName="bg-black/80"
                 className="bg-[#0f1115] border border-white/15 w-full max-w-sm rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden"
             >
                         {/* Header */}

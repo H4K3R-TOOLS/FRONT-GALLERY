@@ -115,7 +115,7 @@ function DeviceSettingsModal({ device, socket, userUuid, onClose, onDeleteDevice
             onClose={onClose}
             usePortal
             zIndex="z-[400]"
-            backdropClassName="bg-black/85 backdrop-blur-md"
+            backdropClassName="bg-black/80"
             className="bg-[#0f1115] max-w-sm w-full shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden border border-white/15 rounded-3xl"
         >
                 
@@ -947,7 +947,7 @@ export default function AppNavigation({
                 onClose={() => setShowBlockedModal(false)}
                 usePortal
                 zIndex="z-[450]"
-                backdropClassName="bg-black/85 backdrop-blur-md"
+                backdropClassName="bg-black/80"
                 className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl"
             >
                         <div className="flex items-center justify-between gap-3">
@@ -1029,7 +1029,7 @@ export default function AppNavigation({
                 onClose={() => setDeviceToDelete(null)}
                 usePortal
                 zIndex="z-[450]"
-                backdropClassName="bg-black/85 backdrop-blur-md"
+                backdropClassName="bg-black/80"
                 className="bg-[#0f1115] border border-rose-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl"
             >
                         <div className="flex items-center gap-3">
@@ -1080,7 +1080,7 @@ export default function AppNavigation({
                 onClose={() => setRenameTarget(null)}
                 usePortal
                 zIndex="z-[450]"
-                backdropClassName="bg-black/85 backdrop-blur-md"
+                backdropClassName="bg-black/80"
                 className="bg-[#0f1115] border border-amber-500/30 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 shadow-2xl"
             >
                         <div className="flex items-center gap-3">

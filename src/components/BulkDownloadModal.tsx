@@ -76,7 +76,7 @@ export default function BulkDownloadModal({
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[550]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className="relative w-full max-w-[420px] bg-[#0f1115] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden"
         >
                 {/* Close Button */}

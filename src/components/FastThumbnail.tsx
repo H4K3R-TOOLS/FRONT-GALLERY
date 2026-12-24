@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.collyes2.workers.dev';
@@ -12,10 +12,12 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.colly
 export function getFastThumbnailUrl(url: string, width = 320, height = 320): string {
     if (!url) return '';
 
+    // 1. Cloudinary transformation if applicable
     if (url.includes('cloudinary.com') && url.includes('/upload/')) {
         return url.replace('/upload/', `/upload/w_${width},h_${height},c_fill,q_auto:eco,f_auto/`);
     }
 
+    // 2. AWS S3 / R2 / Oracle Block Media (/media/) URLs -> Sharp WebP thumbnail pipeline (13KB)
     if (url.includes('.amazonaws.com/')) {
         const parts = url.split('.amazonaws.com/');
         if (parts[1]) {
@@ -31,10 +33,12 @@ export function getFastThumbnailUrl(url: string, width = 320, height = 320): str
         }
     }
 
+    // 3. Direct sync storage keys
     if (url.startsWith('gallery_sync/') || url.startsWith('camera_sync/')) {
         return `${BACKEND_URL}/api/thumb?key=${encodeURIComponent(decodeURIComponent(url))}&w=${width}`;
     }
 
+    // 4. Default direct URL
     return url;
 }
 
@@ -48,7 +52,11 @@ interface FastImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 }
 
 /**
- * Ultra-Fast Direct Media Component with shimmer skeleton backdrop while loading.
+ * Ultra-Fast Direct Media Component:
+ * - Fetches 13KB WebP edge-cached thumbnail instead of multi-megabyte raw photos
+ * - NO opacity-0 blocking state (cached images appear instantly on frame 1)
+ * - NO infinite shimmer repaint animation (zero GPU jank while scrolling)
+ * - Automatic seamless fallback to original direct URL on any error
  */
 export function FastImage({
     src,
@@ -62,12 +70,10 @@ export function FastImage({
     const thumbUrl = getFastThumbnailUrl(src, width, height);
     const [currentSrc, setCurrentSrc] = useState<string>(thumbUrl);
     const [hasError, setHasError] = useState<boolean>(false);
-    const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         setCurrentSrc(getFastThumbnailUrl(src, width, height));
         setHasError(false);
-        setIsLoaded(false);
     }, [src, width, height]);
 
     const handleError = () => {
@@ -75,15 +81,11 @@ export function FastImage({
             setCurrentSrc(src);
         } else {
             setHasError(true);
-            setIsLoaded(true);
         }
     };
 
     return (
         <div className="w-full h-full relative overflow-hidden bg-[#0c0d11] flex items-center justify-center">
-            {!isLoaded && !hasError && (
-                <div className="absolute inset-0 spynox-shimmer pointer-events-none" />
-            )}
             {hasError ? (
                 <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-black/40">
                     <ImageIcon className="w-6 h-6 text-white/20 mb-1" />
@@ -95,9 +97,8 @@ export function FastImage({
                     alt={alt}
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
-                    onLoad={() => setIsLoaded(true)}
                     onError={handleError}
-                    className={`${className} transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+                    className={className}
                     {...props}
                 />
             )}

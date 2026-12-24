@@ -657,7 +657,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[300]"
-            backdropClassName="bg-black/85 backdrop-blur-2xl"
+            backdropClassName="bg-black/85"
             className="bg-[#101217] border border-white/10 rounded-[2rem] sm:rounded-[2.5rem] max-w-2xl w-full flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative max-h-[94dvh] sm:max-h-[92dvh] overflow-hidden"
         >
                 

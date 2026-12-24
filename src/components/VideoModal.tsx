@@ -79,7 +79,7 @@ const VideoModal = ({ videoId, label = "Watch Tutorial", variant = 'thumbnail' }
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 zIndex="z-[9999]"
-                backdropClassName="bg-black/85 backdrop-blur-2xl"
+                backdropClassName="bg-black/85"
                 className="clay-card max-w-4xl w-full flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative overflow-hidden border border-white/10 rounded-[2rem] sm:rounded-[2.5rem]"
                 usePortal
             >

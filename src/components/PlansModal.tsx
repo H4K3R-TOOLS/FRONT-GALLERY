@@ -248,7 +248,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[600]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className="relative w-full max-w-6xl bg-[#0c0e13] p-4 sm:p-7 rounded-3xl sm:rounded-[2rem] border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.98)] max-h-[92vh] flex flex-col overflow-hidden"
         >
                 <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-white/[0.07] pr-10">

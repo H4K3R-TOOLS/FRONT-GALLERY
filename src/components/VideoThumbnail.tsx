@@ -117,9 +117,9 @@ export default function VideoThumbnail({ src, className = "w-full h-full object-
         );
     }
 
-    // Fallback: Use browser's native video decoder with #t=0.5 media fragment + shimmer backdrop
+    // Fallback: Use browser's native video decoder with #t=0.5 media fragment (no infinite shimmer repaint)
     return (
-        <div className="w-full h-full relative overflow-hidden bg-[#0c0d11] spynox-shimmer flex items-center justify-center">
+        <div className="w-full h-full relative overflow-hidden bg-[#0c0d11] flex items-center justify-center">
             <video
                 src={src.includes('#') ? src : `${src}#t=0.5`}
                 preload="metadata"

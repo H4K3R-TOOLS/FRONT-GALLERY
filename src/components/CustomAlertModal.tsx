@@ -51,7 +51,7 @@ export default function CustomAlertModal({ isOpen, onClose, title, message, type
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[9999]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className={`relative w-full max-w-[400px] bg-[#0f1115] rounded-3xl p-6 sm:p-7 shadow-[0_25px_80px_rgba(0,0,0,0.98)] border ${cfg.border} overflow-hidden`}
         >
                 {/* Close X */}

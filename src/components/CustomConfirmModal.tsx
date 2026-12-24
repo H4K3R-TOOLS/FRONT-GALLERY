@@ -56,7 +56,7 @@ export default function CustomConfirmModal({
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[999]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className={`bg-[#0f1115] rounded-3xl p-6 sm:p-7 max-w-md w-full border ${cfg.border} shadow-[0_25px_80px_rgba(0,0,0,0.98)] relative overflow-hidden`}
         >
                 {/* Close X */}

@@ -49,7 +49,7 @@ export function AnimatedModal({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                     className={`fixed inset-0 ${zIndex} flex ${
                         sheetOnMobile ? 'items-end sm:items-center' : 'items-center'
                     } justify-center p-3 sm:p-4 ${backdropClassName}`}
@@ -60,11 +60,11 @@ export function AnimatedModal({
                     }}
                 >
                     <motion.div
-                        initial={{ opacity: 0, scale: sheetOnMobile ? 0.96 : 0.93, y: sheetOnMobile ? 28 : 16 }}
+                        initial={{ opacity: 0, scale: sheetOnMobile ? 0.97 : 0.96, y: sheetOnMobile ? 20 : 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: sheetOnMobile ? 20 : 10 }}
-                        transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.8 }}
-                        className={`transform-gpu ${className}`}
+                        exit={{ opacity: 0, scale: 0.97, y: sheetOnMobile ? 14 : 6 }}
+                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                        className={className}
                         onClick={(e) => e.stopPropagation()}
                     >
                         {children}
@@ -134,11 +134,11 @@ export function ViewTransition({ viewKey, className = '', children }: ViewTransi
         <AnimatePresence mode="wait" initial={false}>
             <motion.div
                 key={viewKey}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                className={`transform-gpu ${className}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className={className}
             >
                 {children}
             </motion.div>

@@ -63,7 +63,7 @@ export default function GalleryView({
     };
 
     return (
-        <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5 animate-in fade-in duration-300 pb-24">
+        <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5 pb-24">
 
             {/* ── Top Standalone Action & Stats Bar ── */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">

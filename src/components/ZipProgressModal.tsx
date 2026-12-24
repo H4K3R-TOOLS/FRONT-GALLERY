@@ -73,7 +73,7 @@ export default function ZipProgressModal({
             closeOnBackdrop={!isInProgress}
             closeOnEsc={!isInProgress}
             zIndex="z-[600]"
-            backdropClassName="bg-black/85 backdrop-blur-xl"
+            backdropClassName="bg-black/80"
             className="clay-card relative w-full max-w-sm p-6 sm:p-8 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] text-center overflow-hidden"
         >
                 {/* Close / Cancel Button */}
