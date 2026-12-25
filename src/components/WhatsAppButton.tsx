@@ -2,179 +2,66 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useSession } from 'next-auth/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, MessageSquare, X, Play, ArrowUpRight, Crown } from 'lucide-react';
 import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
-interface BotMascotProps {
-    size?: number;
-    isHovered?: boolean;
-    isOpen?: boolean;
-    waveAuto?: boolean;
-}
+import type { LottieProps } from 'lottie-react';
 
-function SpynoxBotMascot({ size = 48, isHovered = false, isOpen = false, waveAuto = true }: BotMascotProps) {
-    const gradId = waveAuto ? 'spynoxBotHelmetMain' : 'spynoxBotHelmetMini';
-    const visorGradId = waveAuto ? 'spynoxBotVisorMain' : 'spynoxBotVisorMini';
-    const active = isHovered || isOpen;
-
-    return (
-        <svg
-            width={size}
-            height={size}
-            viewBox="0 0 80 80"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="overflow-visible select-none"
-            aria-hidden="true"
-        >
-            <defs>
-                <linearGradient id={gradId} x1="18" y1="20" x2="62" y2="62" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#27272a" />
-                    <stop offset="55%" stopColor="#18181b" />
-                    <stop offset="100%" stopColor="#09090b" />
-                </linearGradient>
-                <linearGradient id={visorGradId} x1="25" y1="28" x2="55" y2="52" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#0a0d0b" />
-                    <stop offset="100%" stopColor="#050507" />
-                </linearGradient>
-            </defs>
-
-            {/* Antenna Stem */}
-            <line x1="40" y1="20" x2="40" y2="11" stroke="#52525b" strokeWidth="2.8" strokeLinecap="round" />
-
-            {/* Antenna Beacon */}
-            <motion.circle
-                cx="40"
-                cy="9"
-                r="3.8"
-                fill="#22c55e"
-                animate={{
-                    scale: active ? [1, 1.35, 1] : [1, 1.18, 1],
-                    opacity: [0.85, 1, 0.85],
-                }}
-                transition={{ duration: active ? 1.2 : 2.6, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <circle cx="40" cy="9" r="6.5" fill="#22c55e" opacity="0.18" />
-
-            {/* Left Ear Pod */}
-            <rect x="13.5" y="34" width="6" height="14" rx="3" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
-            <rect x="15" y="38.5" width="3" height="5" rx="1.5" fill="#22c55e" opacity="0.7" />
-
-            {/* Right Ear Pod */}
-            <rect x="60.5" y="34" width="6" height="14" rx="3" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
-            <rect x="62" y="38.5" width="3" height="5" rx="1.5" fill="#22c55e" opacity="0.7" />
-
-            {/* Left Static Little Arm */}
-            <g>
-                <rect x="12" y="54" width="8.5" height="13" rx="4.25" transform="rotate(14 16 58)" fill="#18181b" stroke="#3f3f46" strokeWidth="1.5" />
-            </g>
-
-            {/* Right Waving Arm (waves automatically + immediately on hover) */}
-            <motion.g
-                style={{ originX: '62px', originY: '50px' }}
-                animate={
-                    active
-                        ? { rotate: [0, -34, 16, -30, 14, 0] }
-                        : waveAuto
-                            ? { rotate: [0, -32, 14, -28, 12, 0] }
-                            : { rotate: 0 }
-                }
-                transition={
-                    active
-                        ? { duration: 1.05, ease: 'easeInOut' }
-                        : waveAuto
-                            ? { duration: 1.15, repeat: Infinity, repeatDelay: 4.5, ease: 'easeInOut' }
-                            : { duration: 0.2 }
-                }
-            >
-                {/* Arm segment */}
-                <rect x="57.5" y="47" width="8.5" height="15" rx="4.25" transform="rotate(-38 62 50)" fill="#27272a" stroke="#52525b" strokeWidth="1.5" />
-                {/* Hand wave tip */}
-                <circle cx="67.5" cy="40.5" r="4.5" fill="#18181b" stroke={active ? '#22c55e' : '#3f3f46'} strokeWidth="1.5" />
-                <circle cx="67.5" cy="40.5" r="1.9" fill="#22c55e" />
-            </motion.g>
-
-            {/* Torso / Collar */}
-            <path
-                d="M27 59.5C27 56.5 32.8 54 40 54C47.2 54 53 56.5 53 59.5V65C53 67.8 50.8 70 48 70H32C29.2 70 27 67.8 27 65V59.5Z"
-                fill={`url(#${gradId})`}
-                stroke="#3f3f46"
-                strokeWidth="1.6"
-            />
-            {/* Chest indicator */}
-            <rect x="35" y="61" width="10" height="3.2" rx="1.6" fill="#22c55e" opacity="0.85" />
-
-            {/* Robot Helmet / Head */}
-            <rect
-                x="19"
-                y="21"
-                width="42"
-                height="34"
-                rx="13"
-                fill={`url(#${gradId})`}
-                stroke="#52525b"
-                strokeWidth="1.8"
-            />
-
-            {/* Soft top sheen */}
-            <path d="M27 25.5C31 23.2 49 23.2 53 25.5" stroke="rgba(255,255,255,0.16)" strokeWidth="1.6" strokeLinecap="round" />
-
-            {/* Dark Screen Visor */}
-            <rect x="24.5" y="27.5" width="31" height="20.5" rx="8" fill={`url(#${visorGradId})`} stroke="#27272a" strokeWidth="1.2" />
-
-            {/* Blinking Left LED Eye */}
-            <motion.rect
-                x="31.5"
-                y="33.5"
-                width="5.2"
-                height="7.5"
-                rx="2.6"
-                fill={active ? '#4ade80' : '#22c55e'}
-                style={{ originX: '34.1px', originY: '37.25px' }}
-                animate={{ scaleY: [1, 1, 0.08, 1, 1] }}
-                transition={{ duration: 4, repeat: Infinity, times: [0, 0.44, 0.48, 0.52, 1], ease: 'easeInOut' }}
-            />
-
-            {/* Blinking Right LED Eye */}
-            <motion.rect
-                x="43.3"
-                y="33.5"
-                width="5.2"
-                height="7.5"
-                rx="2.6"
-                fill={active ? '#4ade80' : '#22c55e'}
-                style={{ originX: '45.9px', originY: '37.25px' }}
-                animate={{ scaleY: [1, 1, 0.08, 1, 1] }}
-                transition={{ duration: 4, repeat: Infinity, times: [0, 0.44, 0.48, 0.52, 1], ease: 'easeInOut' }}
-            />
-
-            {/* Subtle Visor Smile Arc on Hover/Open */}
-            <motion.path
-                d="M36 44C38.4 46 41.6 46 44 44"
-                stroke="#f97316"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                fill="none"
-                animate={{ opacity: active ? 0.95 : 0.35, scaleX: active ? 1.15 : 0.85 }}
-                style={{ originX: '40px', originY: '44.5px' }}
-                transition={{ duration: 0.22 }}
-            />
-        </svg>
-    );
-}
+const Lottie = dynamic<LottieProps>(
+    () => import('lottie-react').then((mod) => ({ default: mod.Lottie })),
+    { ssr: false }
+);
 
 export default function WhatsAppButton() {
+    const { data: session } = useSession();
     const [isOpen, setIsOpen] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [showVideo, setShowVideo] = useState(false);
+    const [animationData, setAnimationData] = useState<any>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
     const phoneNumber = "923460257488";
-    const message = "Hello, I need help with Spynox.";
-    const directUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     const groupUrl = "https://chat.whatsapp.com/ENYbijMl8q99ZagqPCTaA5?s=cl&p=a&iam=2";
     const tutorialVideoId = "yk9hTwzmV2A";
+
+    const userEmail = session?.user?.email || '';
+    const userUuid = String((session?.user as any)?.uuid || (session?.user as any)?.id || '');
+    const userPlan = String((session?.user as any)?.plan || 'basic').toUpperCase();
+
+    const buildSupportMessage = () => {
+        const lines = [
+            `*Hello SpyNox Support* 👋`,
+            ``,
+            `I need help with my SpyNox account.`,
+        ];
+        if (userEmail || userUuid) {
+            lines.push(``);
+            lines.push(`*Account Details:*`);
+            if (userEmail) lines.push(`• *Email:* \`${userEmail}\``);
+            lines.push(`• *Current Plan:* *${userPlan}*`);
+            if (userUuid) lines.push(`• *User ID:* \`${userUuid}\``);
+        }
+        lines.push(``);
+        lines.push(`*My Issue / Question:*`);
+        lines.push(`_Please describe your issue here..._`);
+        return lines.join('\n');
+    };
+
+    const directUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(buildSupportMessage())}`;
+
+    useEffect(() => {
+        let active = true;
+        fetch('/animations/ai-robot.json')
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => {
+                if (active && data) setAnimationData(data);
+            })
+            .catch(() => {});
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -196,7 +83,7 @@ export default function WhatsAppButton() {
 
     return (
         <>
-            <div ref={containerRef} className="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-[120] flex items-end gap-2.5">
+            <div ref={containerRef} className="fixed bottom-3 right-2.5 sm:bottom-5 sm:right-5 z-[120] flex items-end gap-1.5">
                 {/* Smooth GPU-composited Quick Action Popover */}
                 <AnimatePresence>
                     {isOpen && (
@@ -205,13 +92,26 @@ export default function WhatsAppButton() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 8, scale: 0.96 }}
                             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                            className="fixed bottom-[88px] left-4 right-4 sm:absolute sm:left-auto sm:right-0 sm:bottom-[76px] sm:w-[320px] rounded-2xl bg-[#111114] border border-zinc-800/90 shadow-[0_24px_70px_rgba(0,0,0,0.92)] overflow-hidden origin-bottom-right"
+                            className="fixed bottom-[106px] left-4 right-4 sm:absolute sm:left-auto sm:right-0 sm:bottom-[108px] sm:w-[320px] rounded-2xl bg-[#111114] border border-zinc-800/90 shadow-[0_24px_70px_rgba(0,0,0,0.92)] overflow-hidden origin-bottom-right"
                         >
                             {/* Header */}
                             <div className="px-4 py-3 border-b border-zinc-800/80 bg-[#0c0c0f] flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-9 h-9 rounded-xl border border-zinc-800 bg-[#18181b] flex items-center justify-center shrink-0 overflow-hidden">
-                                        <SpynoxBotMascot size={32} isOpen={true} waveAuto={false} />
+                                    <div className="w-9 h-10 flex items-center justify-center shrink-0 overflow-hidden">
+                                        {animationData ? (
+                                            <Lottie
+                                                src={animationData}
+                                                loop
+                                                autoplay
+                                                className="w-full h-full"
+                                            />
+                                        ) : (
+                                            <img
+                                                src="/icons/spynox-bot-wave.webp"
+                                                alt="Spynox Assistant"
+                                                className="w-9 h-9 object-contain"
+                                            />
+                                        )}
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-1.5">
@@ -328,7 +228,7 @@ export default function WhatsAppButton() {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 6 }}
                             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                            className="hidden sm:flex items-center gap-2 mb-3 px-3 py-1.5 rounded-full bg-[#111114] border border-zinc-700/80 shadow-[0_8px_24px_rgba(0,0,0,0.75)] pointer-events-none whitespace-nowrap"
+                            className="hidden sm:flex items-center gap-2 mb-9 px-3 py-1.5 rounded-full bg-[#111114]/95 border border-zinc-700/80 shadow-[0_8px_24px_rgba(0,0,0,0.75)] pointer-events-none whitespace-nowrap"
                         >
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             <span className="text-xs font-medium text-zinc-100">Hi! Need help?</span>
@@ -336,26 +236,34 @@ export default function WhatsAppButton() {
                     )}
                 </AnimatePresence>
 
-                {/* Animated Waving Bot Floating Trigger */}
+                {/* 100% Transparent Floating Lottie AI Robot Vector Art */}
                 <motion.button
                     type="button"
                     onClick={() => setIsOpen(v => !v)}
                     onHoverStart={() => setIsHovered(true)}
                     onHoverEnd={() => setIsHovered(false)}
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                    whileTap={{ scale: 0.94 }}
-                    className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#111114] border flex items-center justify-center cursor-pointer shadow-[0_12px_36px_rgba(0,0,0,0.85)] transition-colors duration-200 ${
-                        isOpen
-                            ? 'border-emerald-500/70 bg-[#141916]'
-                            : 'border-zinc-700/80 hover:border-emerald-500/60'
-                    }`}
+                    whileHover={{ scale: 1.07 }}
+                    whileTap={{ scale: 0.93 }}
+                    className="relative w-[68px] h-[90px] sm:w-[78px] sm:h-[104px] bg-transparent border-0 p-0 cursor-pointer select-none focus:outline-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.65)]"
                     title="Spynox Support & Community"
                     aria-label="Spynox Support & Community"
                     aria-expanded={isOpen}
                 >
-                    <SpynoxBotMascot size={50} isHovered={isHovered} isOpen={isOpen} waveAuto={true} />
-                    <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-[#09090b]" />
+                    {animationData ? (
+                        <Lottie
+                            src={animationData}
+                            loop
+                            autoplay
+                            className="w-full h-full pointer-events-none"
+                        />
+                    ) : (
+                        <img
+                            src="/icons/spynox-bot-wave.webp"
+                            alt="Spynox Support Bot"
+                            draggable={false}
+                            className="w-full h-full object-contain pointer-events-none"
+                        />
+                    )}
                 </motion.button>
             </div>
 

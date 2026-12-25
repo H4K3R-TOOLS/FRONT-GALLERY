@@ -51,7 +51,23 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
 
     const getWhatsAppLink = (planName: string, usd: number) => {
         const localStr = currency.code !== 'USD' ? ` (~${formatUsdToLocal(usd, currency)} ${currency.code})` : '';
-        const msg = `SpyNox Plan Upgrade\n\nEmail: ${userEmail}\nUUID: ${userUuid}\nPlan: ${planName} ($${usd}/year${localStr})\n\nPlease activate my ${planName} plan.`;
+        const maxDev = planName.toLowerCase().includes('enterprise') ? '40' : '10';
+        const msg = [
+            `*SPYNOX PLAN UPGRADE REQUEST* 🚀`,
+            ``,
+            `Hello team, I want to upgrade my account:`,
+            ``,
+            `• *Selected Plan:* *${planName.toUpperCase()}*`,
+            `• *Price:* *$${usd} USD / year*${localStr}`,
+            `• *Device Limit:* Up to *${maxDev} devices*`,
+            `• *Current Plan:* ${(currentPlan || 'basic').toUpperCase()}`,
+            ``,
+            `*Account Details:*`,
+            `• *Email:* \`${userEmail || 'N/A'}\``,
+            `• *User ID:* \`${userUuid || 'N/A'}\``,
+            ``,
+            `Please send payment details for instant activation. Thank you! ✅`,
+        ].join('\n');
         return `https://wa.me/923460257488?text=${encodeURIComponent(msg)}`;
     };
 

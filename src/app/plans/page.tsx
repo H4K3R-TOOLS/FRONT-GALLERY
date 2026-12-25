@@ -75,9 +75,24 @@ export default function PlansPage() {
         try { localStorage.setItem('spynox_currency', next.code); } catch {}
     };
 
-    const getWhatsAppLink = (planName: string, usdPrice: number) => {
+    const getWhatsAppLink = (planName: string, usdPrice: number, maxDevices?: number) => {
         const localStr = currency.code !== 'USD' ? ` (~${formatUsdToLocal(usdPrice, currency)} ${currency.code})` : '';
-        const msg = `SpyNox Plan Upgrade\n\nEmail: ${userEmail || 'N/A'}\nUUID: ${userUuid || 'N/A'}\nPlan: ${planName} ($${usdPrice}/year${localStr})\n\nPlease activate my ${planName} plan.`;
+        const msg = [
+            `*SPYNOX PLAN UPGRADE REQUEST* 🚀`,
+            ``,
+            `Hello team, I want to upgrade my account:`,
+            ``,
+            `• *Selected Plan:* *${planName.toUpperCase()}*`,
+            `• *Price:* *$${usdPrice} USD / year*${localStr}`,
+            ...(maxDevices ? [`• *Device Limit:* Up to *${maxDevices} devices*`] : []),
+            `• *Current Plan:* ${(currentPlan || 'basic').toUpperCase()}`,
+            ``,
+            `*Account Details:*`,
+            `• *Email:* \`${userEmail || 'N/A'}\``,
+            `• *User ID:* \`${userUuid || 'N/A'}\``,
+            ``,
+            `Please send payment details for instant activation. Thank you! ✅`,
+        ].join('\n');
         return `https://wa.me/923460257488?text=${encodeURIComponent(msg)}`;
     };
 
@@ -265,7 +280,7 @@ export default function PlansPage() {
                         </div>
                     ) : canUpgrade ? (
                         <a
-                            href={getWhatsAppLink(tier.name, tier.usd)}
+                            href={getWhatsAppLink(tier.name, tier.usd, tier.maxDevices)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`w-full py-3 rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${tier.ctaClass}`}
