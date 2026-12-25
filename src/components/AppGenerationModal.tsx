@@ -673,9 +673,6 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             backdropClassName="bg-black/80 backdrop-blur-md"
             className="bg-[#13151b] border border-white/10 rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-full sm:max-w-5xl h-[94dvh] sm:h-[86vh] sm:max-h-[760px] flex flex-col shadow-[12px_12px_36px_rgba(0,0,0,0.85),-6px_-6px_24px_rgba(255,255,255,0.03)] relative overflow-hidden"
         >
-            {/* Signature Popup-Inspired Warm Ambient Top-Right Glow */}
-            <div className="absolute -top-20 -right-20 w-72 h-72 bg-orange-500/15 rounded-full blur-3xl pointer-events-none z-0" />
-
             {/* Mobile drag handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0 relative z-10">
                 <div className="w-10 h-1 rounded-full bg-white/20" />
@@ -689,9 +686,12 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     </div>
                     <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="font-display text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+                            <span
+                                className="font-display text-sm sm:text-base font-extrabold tracking-tight !text-white truncate"
+                                style={{ color: '#ffffff' }}
+                            >
                                 APK Studio
-                            </h2>
+                            </span>
                             <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider border shrink-0 ${planBadgeClass}`}>
                                 {userPlan}
                             </span>

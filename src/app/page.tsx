@@ -694,12 +694,22 @@ export default function Home(props: any) {
         }
     };
 
+    const [isSigningOut, setIsSigningOut] = useState(false);
+
     const handleSignOut = async () => {
+        if (isSigningOut) return;
+        setIsSigningOut(true);
         try {
             localStorage.removeItem('galleryeye_user_plan');
             localStorage.removeItem('galleryeye_plan_limits');
         } catch {}
-        signOut();
+        try {
+            if (socket && typeof socket.disconnect === 'function') {
+                socket.disconnect();
+            }
+        } catch {}
+        await new Promise((r) => setTimeout(r, 320));
+        await signOut({ callbackUrl: '/login' });
     };
 
     useEffect(() => {
@@ -4494,6 +4504,56 @@ END:VCARD`;
                             transition={{ duration: 4, ease: 'linear' }}
                             className="h-[2px] w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 origin-left"
                         />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Clean Full-Screen Spynox Logout Loading Overlay */}
+            <AnimatePresence>
+                {isSigningOut && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="fixed inset-0 z-[10050] bg-[#131417]/95 backdrop-blur-md flex items-center justify-center"
+                    >
+                        <motion.div
+                            initial={{ scale: 0.94, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                            className="flex flex-col items-center gap-4"
+                        >
+                            <div className="relative w-16 h-16 flex items-center justify-center">
+                                <div className="absolute inset-0 rounded-full bg-orange-500/20 blur-xl animate-pulse" />
+                                <div
+                                    className="absolute inset-0 rounded-full animate-spin"
+                                    style={{
+                                        animationDuration: '0.85s',
+                                        background: 'conic-gradient(from 0deg, transparent 0deg, transparent 220deg, #f97316 320deg, #fbbf24 360deg)',
+                                        WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px))',
+                                        mask: 'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px))',
+                                    }}
+                                />
+                                <div className="w-11 h-11 rounded-2xl bg-[#18191e] border border-white/[0.08] p-2 flex items-center justify-center shadow-lg">
+                                    <Image
+                                        src="/spynox-logo.png"
+                                        alt="Spynox"
+                                        width={28}
+                                        height={28}
+                                        className="w-full h-full object-contain"
+                                    />
+                                </div>
+                            </div>
+                            <div className="text-center space-y-1">
+                                <p className="text-xs font-mono font-bold tracking-[0.2em] uppercase text-white">
+                                    Signing Out
+                                </p>
+                                <p className="text-[11px] font-mono text-white/45">
+                                    Clearing session securely...
+                                </p>
+                            </div>
+                        </motion.div>
                     </motion.div>
                 )}
             </AnimatePresence>

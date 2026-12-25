@@ -340,7 +340,10 @@ export default function CustomCloudSettingsPage() {
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                                    <h1
+                                        className="text-sm sm:text-base font-extrabold tracking-tight !text-white truncate"
+                                        style={{ color: '#ffffff' }}
+                                    >
                                         Custom Cloud
                                     </h1>
                                     <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/30 shrink-0">
@@ -378,7 +381,7 @@ export default function CustomCloudSettingsPage() {
                                 <Lock size={20} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-extrabold text-white">Custom Cloud Storage</h2>
+                                <h2 className="text-lg font-extrabold !text-white" style={{ color: '#ffffff' }}>Custom Cloud Storage</h2>
                                 <span className="text-[10px] font-mono uppercase tracking-wider text-orange-400">
                                     Premium &amp; Enterprise Feature
                                 </span>
@@ -408,47 +411,41 @@ export default function CustomCloudSettingsPage() {
                     </div>
                 ) : (
                     <>
-                        {/* Active Storage Hero Card (Sculpted #13151b + Warm Glow) */}
-                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
-                            <div className={`absolute -top-14 -right-14 w-44 h-44 rounded-full blur-3xl pointer-events-none ${
-                                cloudStatus.configured && cloudStatus.enabled ? 'bg-emerald-500/15' : 'bg-orange-500/15'
-                            }`} />
-
-                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div className="flex items-center gap-3.5 min-w-0">
-                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0 shadow-[4px_4px_12px_rgba(0,0,0,0.65),inset_1px_1px_2px_rgba(255,255,255,0.08)] ${
-                                        cloudStatus.configured && cloudStatus.enabled
-                                            ? 'bg-emerald-500/10 border-emerald-500/35'
-                                            : 'bg-[#1a1d26] border-white/10 text-orange-400'
-                                    }`}>
-                                        {cloudStatus.configured && cloudStatus.provider ? (
-                                            <ProviderLogo id={cloudStatus.provider} className="w-6 h-6" />
-                                        ) : (
-                                            <Server size={20} />
-                                        )}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-base sm:text-lg font-extrabold text-white truncate">
-                                                {cloudStatus.configured ? (configuredMeta?.name || cloudStatus.provider) : 'Spynox Default Vault'}
-                                            </span>
-                                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                                                cloudStatus.configured && cloudStatus.enabled
-                                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                                                    : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
-                                            }`}>
-                                                {cloudStatus.configured ? (cloudStatus.enabled ? 'Live Routing' : 'Paused') : 'Default'}
-                                            </span>
+                        {/* Active Custom Cloud Bar (Only shown once a custom bucket is connected) */}
+                        {cloudStatus.configured && (
+                            <div className="bg-[#13151b] border border-white/10 rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
+                                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div className="flex items-center gap-3.5 min-w-0">
+                                        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0 shadow-[4px_4px_12px_rgba(0,0,0,0.65)] ${
+                                            cloudStatus.enabled
+                                                ? 'bg-emerald-500/10 border-emerald-500/35'
+                                                : 'bg-[#1a1d26] border-white/10'
+                                        }`}>
+                                            {cloudStatus.provider ? (
+                                                <ProviderLogo id={cloudStatus.provider} className="w-6 h-6" />
+                                            ) : (
+                                                <Server size={20} className="text-orange-400" />
+                                            )}
                                         </div>
-                                        <p className="text-xs font-mono text-white/50 mt-0.5">
-                                            {cloudStatus.configured
-                                                ? `${cloudStatus.fileCount || 0} media files stored in your custom bucket`
-                                                : 'Select a provider below to route uploads to your own cloud'}
-                                        </p>
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-base font-extrabold text-white truncate">
+                                                    {configuredMeta?.name || cloudStatus.provider}
+                                                </span>
+                                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                                    cloudStatus.enabled
+                                                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                                                        : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                                                }`}>
+                                                    {cloudStatus.enabled ? 'Live Routing' : 'Paused'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs font-mono text-white/50 mt-0.5">
+                                                {cloudStatus.fileCount || 0} media files stored in your custom bucket
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
 
-                                {cloudStatus.configured ? (
                                     <div className="flex items-center gap-2 shrink-0">
                                         <button
                                             type="button"
@@ -469,14 +466,9 @@ export default function CustomCloudSettingsPage() {
                                             {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                                         </button>
                                     </div>
-                                ) : (
-                                    <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.7)] text-[11px] font-mono text-white/60 shrink-0">
-                                        <ShieldCheck size={14} className="text-emerald-400" />
-                                        <span>AES-256-GCM Encrypted</span>
-                                    </div>
-                                )}
+                                </div>
                             </div>
-                        </div>
+                        )}
 
                         {/* Provider Selector Cards: 2x2 Mobile, 4-Col Desktop */}
                         <div className="space-y-2.5">
