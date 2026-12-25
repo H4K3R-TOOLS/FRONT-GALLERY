@@ -6,11 +6,69 @@ import { useSession } from 'next-auth/react';
 import {
     ArrowLeft, Cloud, ShieldCheck, Lock, CheckCircle2, AlertTriangle,
     Eye, EyeOff, Loader2, ExternalLink, Power, Trash2, RefreshCw,
-    Crown, Database, Server, HardDrive, Globe, ChevronDown, type LucideIcon
+    Crown, Server, ChevronDown
 } from 'lucide-react';
 import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 
 type ProviderId = 'cloudinary' | 'cloudflare_r2' | 'backblaze_b2' | 'supabase';
+
+/* Authentic official brand vector logos for each BYOC cloud provider */
+function ProviderLogo({ id, className = 'w-5 h-5' }: { id: ProviderId; className?: string }) {
+    switch (id) {
+        case 'cloudinary':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" className={className} aria-label="Cloudinary">
+                    <path
+                        d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
+                        fill="#3448C5"
+                    />
+                    <path
+                        d="M12 8.5l-3.2 3.2h2.1v3.8h2.2v-3.8h2.1L12 8.5z"
+                        fill="#FFCC33"
+                    />
+                </svg>
+            );
+        case 'cloudflare_r2':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" className={className} aria-label="Cloudflare R2">
+                    <path
+                        d="M16.51 16.58l.53-1.84c.16-.56.1-1.08-.17-1.46-.25-.35-.68-.56-1.2-.58l-9.81-.13c-.07 0-.12-.03-.16-.08a.2.2 0 0 1-.02-.17.24.24 0 0 1 .21-.16l9.9-.13c1.17-.05 2.44-1 2.88-2.16l.56-1.47a.36.36 0 0 0 .02-.22A6.47 6.47 0 0 0 12.95 3c-2.92 0-5.4 1.94-6.2 4.6a3.08 3.08 0 0 0-2.18-.6 3.12 3.12 0 0 0-2.76 2.88c-.01.28.01.55.06.81A4.46 4.46 0 0 0 0 15.08c0 .15.01.3.03.45.02.11.11.19.22.19h15.96c.14 0 .26-.09.3-.22z"
+                        fill="#F38020"
+                    />
+                    <path
+                        d="M19.86 10.67c-.09 0-.19 0-.28.01-.07 0-.13.05-.15.12l-.38 1.32c-.16.56-.1 1.08.17 1.46.25.35.68.56 1.2.58l2.09.13c.07 0 .12.03.16.08a.2.2 0 0 1 .02.17.24.24 0 0 1-.21.16l-2.17.13c-1.18.05-2.44 1-2.88 2.16l-.15.4c-.03.08.03.16.12.16h6.43c.1 0 .18-.07.2-.17.12-.44.19-.9.19-1.38 0-2.89-2.36-5.23-5.26-5.23z"
+                        fill="#FAAE40"
+                    />
+                </svg>
+            );
+        case 'backblaze_b2':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" className={className} aria-label="Backblaze B2">
+                    <path
+                        d="M12.9 2.2c.4 2.7-1.1 4.5-2.6 6.2-1.4 1.6-2.8 3.2-2.5 5.6.2 1.8 1.4 3.4 3.2 4.1-.9-1.1-1.1-2.6-.4-3.9.6-1.1 1.7-1.9 2.3-3.1.9 1.3 1.7 2.8 1.5 4.5-.1 1.1-.6 2.1-1.3 2.9 3.1-.7 5.4-3.4 5.4-6.8 0-4.1-3-7.5-5.6-9.5z"
+                        fill="#E21E29"
+                    />
+                    <path
+                        d="M9.7 13.6c-.8 1.2-.8 2.9.2 4.2.9 1.2 2.4 1.9 4 1.9-3.6 1.3-7.7-.4-9.1-3.9-1.2-3 .1-6.4 2.6-8.3-.7 2-.1 4.1 1.4 5.4.3.3.6.5.9.7z"
+                        fill="#FF4B55"
+                    />
+                </svg>
+            );
+        case 'supabase':
+            return (
+                <svg viewBox="0 0 24 24" fill="none" className={className} aria-label="Supabase">
+                    <path
+                        d="M13.52 21.39c-.56.71-1.7.32-1.72-.59l-.2-11.98h8.92c1.61 0 2.51 1.86 1.5 3.12l-8.5 9.45z"
+                        fill="#3ECF8E"
+                    />
+                    <path
+                        d="M10.48 2.61c.56-.71 1.7-.32 1.72.59l.13 11.98H3.48c-1.61 0-2.51-1.86-1.5-3.12l8.5-9.45z"
+                        fill="#24B47E"
+                    />
+                </svg>
+            );
+    }
+}
 
 interface ProviderMeta {
     id: ProviderId;
@@ -20,7 +78,6 @@ interface ProviderMeta {
     borderActive: string;
     badgeBg: string;
     consoleUrl: string;
-    icon: LucideIcon;
     steps: string[];
     fields: Array<{ key: string; label: string; placeholder: string; secret?: boolean }>;
 }
@@ -31,10 +88,9 @@ const PROVIDERS: ProviderMeta[] = [
         name: 'Cloudinary',
         freeQuota: '25 GB',
         accent: 'text-sky-400',
-        borderActive: 'border-sky-500/60 bg-sky-500/10',
+        borderActive: 'border-sky-500/60 bg-sky-500/12',
         badgeBg: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
         consoleUrl: 'https://console.cloudinary.com/settings/api-keys',
-        icon: Cloud,
         steps: [
             'Open Cloudinary Settings → API Keys.',
             'Copy Cloud Name, API Key & API Secret.',
@@ -51,10 +107,9 @@ const PROVIDERS: ProviderMeta[] = [
         name: 'Cloudflare R2',
         freeQuota: '10 GB',
         accent: 'text-orange-400',
-        borderActive: 'border-orange-500/60 bg-orange-500/10',
+        borderActive: 'border-orange-500/60 bg-orange-500/12',
         badgeBg: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
         consoleUrl: 'https://dash.cloudflare.com/',
-        icon: Globe,
         steps: [
             'Create an R2 bucket & enable Public R2.dev URL.',
             'Create an Object Read & Write API Token.',
@@ -73,10 +128,9 @@ const PROVIDERS: ProviderMeta[] = [
         name: 'Backblaze B2',
         freeQuota: '10 GB',
         accent: 'text-rose-400',
-        borderActive: 'border-rose-500/60 bg-rose-500/10',
+        borderActive: 'border-rose-500/60 bg-rose-500/12',
         badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
         consoleUrl: 'https://secure.backblaze.com/b2_buckets.htm',
-        icon: HardDrive,
         steps: [
             'Create a Public B2 bucket & copy S3 Endpoint.',
             'Generate a Read/Write App Key for that bucket.',
@@ -95,10 +149,9 @@ const PROVIDERS: ProviderMeta[] = [
         name: 'Supabase',
         freeQuota: '1 GB',
         accent: 'text-emerald-400',
-        borderActive: 'border-emerald-500/60 bg-emerald-500/10',
+        borderActive: 'border-emerald-500/60 bg-emerald-500/12',
         badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
         consoleUrl: 'https://supabase.com/dashboard',
-        icon: Database,
         steps: [
             'Create a Public Storage bucket in Supabase.',
             'Generate S3 Access Keys in Storage Settings.',
@@ -264,21 +317,26 @@ export default function CustomCloudSettingsPage() {
     const configuredMeta = PROVIDERS.find(p => p.id === cloudStatus.provider);
 
     return (
-        <div className="min-h-screen bg-[#08090c] text-white font-sans pb-16">
-            {/* Compact Topbar */}
-            <header className="sticky top-0 z-40 bg-[#08090c]/95 backdrop-blur-md border-b border-white/[0.06]">
+        <div className="min-h-screen bg-[#131417] text-[#f1f3f5] font-sans pb-16">
+            {/* Compact Topbar (High-Contrast Warm Charcoal) */}
+            <header className="sticky top-0 z-40 bg-[#17181d]/95 backdrop-blur-md border-b border-white/[0.1]">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <Link
                             href="/"
-                            className="w-9 h-9 rounded-xl bg-[#12141a] border border-white/10 hover:border-white/25 flex items-center justify-center text-white/70 hover:text-white transition-colors shrink-0"
+                            className="w-9 h-9 rounded-xl bg-[#202229] border border-white/[0.12] hover:border-orange-500/40 flex items-center justify-center text-white/80 hover:text-white transition-colors shrink-0"
                             title="Dashboard"
                         >
                             <ArrowLeft size={16} />
                         </Link>
-                        <div className="flex items-center gap-2 min-w-0">
-                            <h1 className="font-display text-base font-bold tracking-tight truncate">Custom Cloud</h1>
-                            <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
+                                <Cloud size={16} />
+                            </div>
+                            <h1 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                                Custom Cloud
+                            </h1>
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-orange-500/15 text-orange-300 border border-orange-500/35 shrink-0">
                                 BYOC
                             </span>
                         </div>
@@ -286,7 +344,7 @@ export default function CustomCloudSettingsPage() {
 
                     <Link
                         href="/plans"
-                        className="px-3 py-1.5 rounded-xl bg-[#12141a] hover:bg-[#171a22] border border-white/10 text-xs font-mono font-bold text-white/75 hover:text-white flex items-center gap-1.5 shrink-0"
+                        className="px-3 py-1.5 rounded-xl bg-[#202229] hover:bg-[#282b34] border border-white/[0.12] text-xs font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-colors"
                     >
                         <Crown size={13} className="text-amber-400" />
                         <span>Plans</span>
@@ -328,12 +386,16 @@ export default function CustomCloudSettingsPage() {
                                 : 'bg-[#0e1015] border-white/[0.08]'
                         }`}>
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
                                     cloudStatus.configured && cloudStatus.enabled
-                                        ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
-                                        : 'bg-white/[0.04] border-white/10 text-white/45'
+                                        ? 'bg-emerald-500/12 border-emerald-500/35'
+                                        : 'bg-[#202229] border-white/10 text-white/55'
                                 }`}>
-                                    {cloudStatus.configured ? <Cloud size={17} /> : <Server size={17} />}
+                                    {cloudStatus.configured && cloudStatus.provider ? (
+                                        <ProviderLogo id={cloudStatus.provider} className="w-5 h-5" />
+                                    ) : (
+                                        <Server size={17} />
+                                    )}
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
@@ -381,7 +443,6 @@ export default function CustomCloudSettingsPage() {
                         {/* Provider Selector: 2x2 compact on Mobile, 4-col strip on Desktop */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                             {PROVIDERS.map((p) => {
-                                const Icon = p.icon;
                                 const selected = selectedProvider === p.id;
                                 const isSaved = cloudStatus.configured && cloudStatus.provider === p.id;
                                 return (
@@ -392,12 +453,12 @@ export default function CustomCloudSettingsPage() {
                                         className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
                                             selected
                                                 ? p.borderActive
-                                                : 'bg-[#0e1015] border-white/[0.08] hover:border-white/20'
+                                                : 'bg-[#1a1c22] border-white/[0.09] hover:border-white/20 hover:bg-[#1f2128]'
                                         }`}
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0">
-                                            <div className={`w-9 h-9 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center shrink-0 ${p.accent}`}>
-                                                <Icon size={17} />
+                                            <div className="w-10 h-10 rounded-xl bg-[#111216] border border-white/10 flex items-center justify-center shrink-0 shadow-inner">
+                                                <ProviderLogo id={p.id} className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1">
@@ -419,12 +480,17 @@ export default function CustomCloudSettingsPage() {
                             {/* Credentials Form */}
                             <form
                                 onSubmit={handleSave}
-                                className="lg:col-span-7 rounded-3xl bg-[#0e1015] border border-white/[0.08] p-5 sm:p-6 space-y-4"
+                                className="lg:col-span-7 rounded-3xl bg-[#1a1c22] border border-white/[0.09] p-5 sm:p-6 space-y-4"
                             >
-                                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
-                                    <h2 className="font-display text-sm sm:text-base font-bold text-white">
-                                        {activeMeta.name} Credentials
-                                    </h2>
+                                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-lg bg-[#111216] border border-white/10 flex items-center justify-center shrink-0">
+                                            <ProviderLogo id={activeMeta.id} className="w-4 h-4" />
+                                        </div>
+                                        <h2 className="font-display text-sm sm:text-base font-bold text-white">
+                                            {activeMeta.name} Credentials
+                                        </h2>
+                                    </div>
                                     <a
                                         href={activeMeta.consoleUrl}
                                         target="_blank"
