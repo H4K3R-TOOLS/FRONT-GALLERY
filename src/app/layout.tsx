@@ -37,25 +37,25 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
     metadataBase: new URL('https://spynox.xyz'),
     title: {
-        default: 'Spynox — Ultimate Remote Command Center & Device Control Suite',
+        default: 'Spynox — Remote Android Device Management & Authorized Security Console',
         template: '%s | Spynox'
     },
-    description: 'All-in-one secure remote administration and command center. Manage Remote Camera, SMS Logs, Contacts, Audio Notes, Flashlight, Vibration, and Encrypted Vaults across all devices with equal precision and speed.',
+    description: 'Browser-based remote Android device management, encrypted gallery synchronization, custom APK studio, and authorized security testing platform. Manage consented devices with Gallery Sync, File Manager, Screen Mirror, Camera, Mic, SMS, Call Logs, and BYOC cloud storage.',
     keywords: [
-        'Spynox', 'Remote Command Center', 'Android Remote Access', 'Remote Camera Monitoring', 
-        'Live Audio Recording', 'SMS Logs Management', 'Remote Contacts Vault', 'Flashlight Controller', 
-        'Encrypted Media Vault', 'Device Telemetry Suite', 'Multi-Device Management', 'Secure Remote Suite'
+        'Spynox', 'Remote Android Device Management', 'Android Remote Administration', 'Authorized Security Lab',
+        'Custom APK Builder Studio', 'Encrypted Media Sync', 'Android File Manager Web', 'Live Camera Monitoring',
+        'Screen Mirror Recorder', 'SMS Logs Management', 'Multi-Device Fleet Console', 'BYOC Cloud Storage'
     ],
-    authors: [{ name: 'Spynox Team' }],
-    creator: 'Spynox Security',
-    publisher: 'Spynox Technologies',
-    applicationName: 'Spynox Suite',
-    category: 'Technology & Security',
+    authors: [{ name: 'Spynox Team', url: 'https://spynox.xyz' }],
+    creator: 'Spynox',
+    publisher: 'Spynox',
+    applicationName: 'Spynox Console',
+    category: 'Technology, Productivity & Device Management',
     alternates: {
         canonical: 'https://spynox.xyz',
         languages: {
             'en-US': 'https://spynox.xyz',
-            'x-default': 'https://h4k3r-gallery.vercel.app',
+            'x-default': 'https://spynox.xyz',
         },
     },
     robots: {
@@ -78,9 +78,9 @@ export const metadata: Metadata = {
         type: 'website',
         locale: 'en_US',
         url: 'https://spynox.xyz',
-        siteName: 'Spynox Command Suite',
-        title: 'Spynox — Ultimate Remote Command Center & All-in-One Suite',
-        description: 'Complete remote administration across all endpoints: Remote Camera, SMS Logs, Contacts, Live Audio Notes, Flashlight, and Encrypted Media Vault.',
+        siteName: 'Spynox',
+        title: 'Spynox — Remote Android Device Management & Security Console',
+        description: 'Manage authorized Android devices from your browser: Gallery Sync, File Manager, Screen Mirror, Camera, Audio, SMS, Call Logs, APK Studio & BYOC Custom Cloud. Free, $15 Premium, and $30 Enterprise plans.',
         images: [
             {
                 url: 'https://spynox.xyz/og-image.jpg',
@@ -88,16 +88,16 @@ export const metadata: Metadata = {
                 width: 1200,
                 height: 630,
                 type: 'image/jpeg',
-                alt: 'Spynox Command Center — Remote Camera, SMS, Audio, Contacts & Media Suite',
+                alt: 'Spynox — Remote Android Device Management Console',
             }
         ],
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Spynox — Ultimate Remote Command Center Suite',
-        description: 'Manage Remote Camera, SMS Logs, Contacts, Audio Notes, Flashlight, and Encrypted Media Vault across all connected devices.',
+        title: 'Spynox — Remote Android Device Management Console',
+        description: 'Manage consented Android devices, Gallery Sync, Files, Camera, Audio, Screen Mirror, SMS & Custom APK builds from any browser.',
         images: ['https://spynox.xyz/og-image.jpg'],
-        creator: '@spynox_app',
+        creator: '@SpynoxOs',
     },
 }
 
@@ -116,6 +116,7 @@ export default async function RootLayout({
             <head>
                 <link rel="icon" href="/spynox-logo.png" />
                 <link rel="apple-touch-icon" href="/spynox-logo.png" />
+                <link rel="alternate" type="text/plain" href="https://spynox.xyz/llms.txt" title="Spynox AI & LLM Overview" />
                 <meta property="og:image" content="https://spynox.xyz/og-image.jpg" />
                 <meta property="og:image:secure_url" content="https://spynox.xyz/og-image.jpg" />
                 <meta property="og:image:type" content="image/jpeg" />
@@ -128,28 +129,38 @@ export default async function RootLayout({
                         __html: JSON.stringify({
                             "@context": "https://schema.org",
                             "@type": "WebApplication",
-                            "name": "Spynox Command Center",
+                            "name": "Spynox",
+                            "alternateName": "Spynox Remote Android Management Console",
                             "url": "https://spynox.xyz",
-                            "applicationCategory": "SecurityApplication, UtilitiesApplication",
-                            "operatingSystem": "Android, Web, Windows, iOS, macOS",
-                            "description": "Enterprise-grade secure gallery synchronization and real-time remote device telemetry. Access encrypted photos, videos, SMS logs, contacts, and live captures instantly across all devices.",
+                            "applicationCategory": "UtilitiesApplication, SecurityApplication",
+                            "operatingSystem": "Android, Web, Windows, iOS, macOS, Linux",
+                            "description": "Browser-based remote Android device administration, encrypted gallery sync, custom APK studio, and authorized security testing console. Strictly intended for consented devices, personal backup, parental oversight, enterprise fleets, and cybersecurity education.",
+                            "termsOfService": "https://spynox.xyz/terms",
+                            "privacyPolicy": "https://spynox.xyz/privacy",
                             "offers": {
                                 "@type": "AggregateOffer",
                                 "priceCurrency": "USD",
                                 "lowPrice": "0.00",
-                                "highPrice": "29.99",
-                                "offerCount": "3"
+                                "highPrice": "30.00",
+                                "offerCount": "3",
+                                "offers": [
+                                    { "@type": "Offer", "name": "Free", "price": "0.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" },
+                                    { "@type": "Offer", "name": "Premium", "price": "15.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" },
+                                    { "@type": "Offer", "name": "Enterprise", "price": "30.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" }
+                                ]
                             },
-                            "author": {
+                            "publisher": {
                                 "@type": "Organization",
-                                "name": "Spynox Security & Sync",
-                                "url": "https://spynox.xyz"
-                            },
-                            "aggregateRating": {
-                                "@type": "AggregateRating",
-                                "ratingValue": "4.9",
-                                "ratingCount": "1280",
-                                "bestRating": "5"
+                                "name": "Spynox",
+                                "url": "https://spynox.xyz",
+                                "logo": "https://spynox.xyz/spynox-logo.png",
+                                "sameAs": [
+                                    "https://x.com/SpynoxOs",
+                                    "https://www.threads.com/@spynoxos",
+                                    "https://www.reddit.com/user/SpynoxOs/",
+                                    "https://www.instagram.com/spynoxos/",
+                                    "https://www.facebook.com/profile.php?id=100090443610189"
+                                ]
                             }
                         })
                     }}

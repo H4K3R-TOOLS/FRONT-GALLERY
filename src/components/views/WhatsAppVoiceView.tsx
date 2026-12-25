@@ -945,10 +945,17 @@ export default function WhatsAppVoiceView({
                     {/* Body */}
                     <div className="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 min-h-[160px]">
                         {isFetchingFolders ? (
-                            <div className="space-y-2.5 py-2">
-                                <div className="flex items-center justify-center gap-2.5 py-2">
-                                    <SpynoxSpinner size="sm" tone="orange" />
-                                    <span className="text-xs font-mono font-bold text-orange-300">Scanning WhatsApp media paths...</span>
+                            <div className="space-y-3 py-2">
+                                <div className="clay-coords-badge p-4 rounded-2xl flex flex-col items-center justify-center gap-2.5 border border-orange-500/25">
+                                    <div className="relative flex items-center justify-center">
+                                        <div className="absolute w-14 h-14 rounded-full border border-orange-500/25 animate-ping pointer-events-none" style={{ animationDuration: '1.8s' }} />
+                                        <SpynoxSpinner size="lg" tone="orange" />
+                                        <Mic className="w-4 h-4 text-orange-400 absolute animate-pulse" />
+                                    </div>
+                                    <div className="text-center space-y-0.5">
+                                        <span className="text-xs font-mono font-bold text-orange-300 block">Scanning WhatsApp Voices...</span>
+                                        <span className="text-[10px] font-mono text-white/40 block">Detecting folders &amp; audio notes on device</span>
+                                    </div>
                                 </div>
                                 {Array.from({ length: 4 }).map((_, i) => (
                                     <div key={i} className="clay-history-item p-3 rounded-2xl flex items-center gap-3">
@@ -1298,9 +1305,28 @@ export default function WhatsAppVoiceView({
 
                 {/* ── Folder Stream ── */}
                 {isFetching ? (
-                    <div className="p-16 flex flex-col items-center justify-center gap-3">
-                        <RefreshCw className="w-6 h-6 text-orange-400 animate-spin" />
-                        <span className="text-xs font-mono text-white/40">Loading voice folders...</span>
+                    <div className="space-y-3">
+                        <div className="clay-card px-5 py-6 flex flex-col items-center justify-center gap-3 text-center">
+                            <div className="relative flex items-center justify-center">
+                                <div className="absolute w-14 h-14 rounded-full border border-orange-500/20 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
+                                <SpynoxSpinner size="lg" tone="orange" />
+                                <FileAudio className="w-4 h-4 text-orange-400 absolute animate-pulse" />
+                            </div>
+                            <div className="space-y-0.5">
+                                <span className="text-xs font-mono font-bold text-orange-300 block">Loading voice folders...</span>
+                                <span className="text-[10px] font-mono text-white/40 block">Syncing chat audio index</span>
+                            </div>
+                        </div>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                            <div key={i} className="clay-card p-3.5 rounded-2xl flex items-center gap-3">
+                                <SkeletonBlock className="w-11 h-11 rounded-2xl shrink-0" />
+                                <div className="space-y-2 flex-1">
+                                    <SkeletonBlock className="h-3.5 w-1/2 rounded-md" />
+                                    <SkeletonBlock className="h-2.5 w-1/3 rounded-md" />
+                                </div>
+                                <SkeletonBlock className="w-14 h-7 rounded-xl shrink-0" />
+                            </div>
+                        ))}
                     </div>
                 ) : fetchError ? (
                     <div className="p-8 rounded-2xl clay-card-error text-center space-y-3">

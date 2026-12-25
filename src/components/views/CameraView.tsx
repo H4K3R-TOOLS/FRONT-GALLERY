@@ -209,12 +209,6 @@ export default function CameraView({
                             {/* Subtle Top Lens Glow */}
                             <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-40 bg-orange-500/[0.07] blur-[60px] rounded-full pointer-events-none" />
 
-                            {/* Optical Corner Framing Brackets */}
-                            <div className="absolute top-3 left-3 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-l-2 border-orange-400/35 rounded-tl-md pointer-events-none z-10" />
-                            <div className="absolute top-3 right-3 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-r-2 border-orange-400/35 rounded-tr-md pointer-events-none z-10" />
-                            <div className="absolute bottom-3 left-3 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-l-2 border-orange-400/35 rounded-bl-md pointer-events-none z-10" />
-                            <div className="absolute bottom-3 right-3 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-r-2 border-orange-400/35 rounded-br-md pointer-events-none z-10" />
-
                             {/* Top-Left Live HUD Badge */}
                             <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-20 flex items-center gap-1.5">
                                 {isLiveStreaming ? (
@@ -324,47 +318,50 @@ export default function CameraView({
                         </div>
                     </div>
 
-                    {/* ── Compact Tactile Clay Shutter Deck ── */}
+                    {/* ── Compact Tactile Clay Shutter Deck (Left: Photo | Center: LIVE | Right: REC) ── */}
                     <div className="clay-card px-4 py-3 sm:py-4 flex items-center justify-center gap-5 sm:gap-10 relative z-10">
-                        {/* Live Stream Button */}
-                        <button
-                            type="button"
-                            onClick={onToggleLiveStream}
-                            className={`clay-capsule w-[60px] h-[60px] sm:w-[70px] sm:h-[70px] rounded-2xl flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
-                                isLiveStreaming
-                                    ? 'border-emerald-500/50 text-emerald-300 shadow-[0_0_22px_rgba(16,185,129,0.3)] bg-emerald-500/10'
-                                    : 'text-white/65 hover:text-white'
-                            }`}
-                            title="Live Video Stream"
-                        >
-                            <Video className={`w-4 h-4 sm:w-5 sm:h-5 ${isLiveStreaming ? 'text-emerald-400 animate-pulse' : 'text-orange-400'}`} />
-                            <span className="text-[9px] font-black uppercase font-mono tracking-wider">
-                                {isLiveStreaming ? 'Stop' : 'Live'}
-                            </span>
-                        </button>
-
-                        {/* Master 3D Shutter Trigger (Balanced Mobile + Laptop Size) */}
+                        {/* Photo Capture Button (Left) */}
                         <button
                             type="button"
                             onClick={onCapturePhoto}
                             disabled={isCapturingPhoto}
-                            className={`clay-target-pin w-[74px] h-[74px] sm:w-[86px] sm:h-[86px] rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                            className={`clay-capsule w-[60px] h-[60px] sm:w-[70px] sm:h-[70px] rounded-2xl flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
                                 isCapturingPhoto
-                                    ? 'opacity-80 scale-95'
-                                    : 'hover:scale-105 active:scale-95 shadow-[0_10px_28px_rgba(249,115,22,0.5)]'
+                                    ? 'border-orange-500/50 text-orange-300 opacity-85'
+                                    : 'text-white/65 hover:text-white'
                             }`}
                             title="Capture Remote Photo"
                         >
                             {isCapturingPhoto ? (
-                                <RefreshCw className="animate-spin text-white w-6 h-6 sm:w-7 sm:h-7" />
+                                <RefreshCw className="animate-spin text-orange-400 w-4 h-4 sm:w-5 sm:h-5" />
                             ) : (
-                                <div className="w-[54px] h-[54px] sm:w-[64px] sm:h-[64px] rounded-full border-[3px] border-white/40 flex items-center justify-center shadow-inner">
-                                    <Camera className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" />
-                                </div>
+                                <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                             )}
+                            <span className="text-[9px] font-black uppercase font-mono tracking-wider">
+                                {isCapturingPhoto ? 'Saving' : 'Pic'}
+                            </span>
                         </button>
 
-                        {/* Video Record Button */}
+                        {/* Master 3D LIVE Stream Trigger (Center) */}
+                        <button
+                            type="button"
+                            onClick={onToggleLiveStream}
+                            className={`clay-target-pin w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-full flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer hover:scale-105 active:scale-95 ${
+                                isLiveStreaming
+                                    ? 'ring-2 ring-emerald-400/70 shadow-[0_0_32px_rgba(16,185,129,0.55)]'
+                                    : 'shadow-[0_10px_28px_rgba(249,115,22,0.5)]'
+                            }`}
+                            title={isLiveStreaming ? "Stop Live Stream" : "Start Live Video Stream"}
+                        >
+                            <div className="w-[56px] h-[56px] sm:w-[66px] sm:h-[66px] rounded-full border-[3px] border-white/40 flex flex-col items-center justify-center shadow-inner">
+                                <Video className={`w-5 h-5 sm:w-6 sm:h-6 text-white drop-shadow-md ${isLiveStreaming ? 'animate-pulse' : ''}`} />
+                                <span className="text-[8px] sm:text-[9px] font-black uppercase font-mono tracking-widest text-white leading-none mt-0.5">
+                                    {isLiveStreaming ? 'Stop' : 'Live'}
+                                </span>
+                            </div>
+                        </button>
+
+                        {/* Video Record Button (Right) */}
                         <button
                             type="button"
                             onClick={onToggleRecording}

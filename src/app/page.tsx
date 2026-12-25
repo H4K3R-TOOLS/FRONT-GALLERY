@@ -3465,14 +3465,25 @@ END:VCARD`;
 
     // Helper to render tools cleanly via modularized view components
     const renderTool = () => {
-        // If plan is not ready yet and no cached entitlement exists, show clean loading state rather than paywall
+        // If plan is not ready yet and no cached entitlement exists, show sleek skeleton + spinner
         if (!isPlanReady && userPlan === 'basic') {
             return (
-                <div className="flex flex-col items-center justify-center py-32 gap-3 text-center animate-in fade-in">
-                    <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400">
-                        <RefreshCw className="w-6 h-6 animate-spin text-orange-400" />
+                <div className="max-w-5xl mx-auto px-4 py-12 space-y-5 animate-in fade-in">
+                    <div className="clay-card p-6 sm:p-8 flex flex-col items-center justify-center gap-3 text-center">
+                        <div className="relative flex items-center justify-center">
+                            <div className="absolute w-16 h-16 rounded-full border border-orange-500/20 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
+                            <SpynoxSpinner size="xl" tone="orange" />
+                        </div>
+                        <div className="space-y-0.5">
+                            <div className="text-xs font-mono font-bold text-orange-300 uppercase tracking-widest">Opening Module...</div>
+                            <div className="text-[11px] font-mono text-white/40">Verifying session &amp; plan access</div>
+                        </div>
                     </div>
-                    <div className="text-xs font-mono text-white/50">Verifying session credentials...</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
+                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
+                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
+                    </div>
                 </div>
             );
         }
@@ -3482,11 +3493,16 @@ END:VCARD`;
                 // If plan is still being verified from session/API and no cached state is available
                 if (!isPlanReady && !planLimits.fileManager) {
                     return (
-                        <div className="flex flex-col items-center justify-center py-32 gap-3 text-center animate-in fade-in">
-                            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                                <RefreshCw className="w-6 h-6 animate-spin text-amber-400" />
+                        <div className="max-w-5xl mx-auto px-4 py-12 space-y-4 animate-in fade-in">
+                            <div className="clay-card p-6 sm:p-8 flex flex-col items-center justify-center gap-3 text-center">
+                                <SpynoxSpinner size="xl" tone="amber" />
+                                <div className="text-xs font-mono font-bold text-amber-300 uppercase tracking-widest">Loading File Explorer...</div>
                             </div>
-                            <div className="text-xs font-mono text-white/50">Verifying endpoint credentials...</div>
+                            <div className="space-y-2">
+                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
+                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
+                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
+                            </div>
                         </div>
                     );
                 }

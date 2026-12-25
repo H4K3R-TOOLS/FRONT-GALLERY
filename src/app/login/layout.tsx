@@ -90,16 +90,19 @@ const softwareAppSchema = {
         'Custom APK Studio with Web Presets, Stealth/Dropper toggles & Device Block Slot Management',
     ],
     offers: {
-        '@type': 'Offer',
-        price: '0',
+        '@type': 'AggregateOffer',
         priceCurrency: 'USD',
+        lowPrice: '0.00',
+        highPrice: '30.00',
+        offerCount: '3',
+        offers: [
+            { '@type': 'Offer', name: 'Free', price: '0.00', priceCurrency: 'USD', url: `${BASE_URL}/plans` },
+            { '@type': 'Offer', name: 'Premium', price: '15.00', priceCurrency: 'USD', url: `${BASE_URL}/plans` },
+            { '@type': 'Offer', name: 'Enterprise', price: '30.00', priceCurrency: 'USD', url: `${BASE_URL}/plans` },
+        ],
     },
-    aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        ratingCount: '1280',
-        bestRating: '5',
-    },
+    termsOfService: `${BASE_URL}/terms`,
+    privacyPolicy: `${BASE_URL}/privacy`,
 };
 
 const videoSchema = {
@@ -129,10 +132,10 @@ const faqSchema = {
         },
         {
             '@type': 'Question',
-            name: 'Is Spynox meant for educational purposes and ethical hacking?',
+            name: 'Is Spynox a legitimate remote management service?',
             acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'Yes. Spynox is built strictly for cybersecurity education, ethical hacking research, authorized device testing, parental oversight, and personal device recovery. Unauthorized access or malicious misuse is strictly prohibited.',
+                text: 'Yes. Spynox is a browser-based Android device management, backup, and authorized security testing platform. Like any technical utility, lawful or unlawful use depends strictly on the authorization and responsibility of the user. Devices must only be paired with explicit owner consent.',
             },
         },
         {

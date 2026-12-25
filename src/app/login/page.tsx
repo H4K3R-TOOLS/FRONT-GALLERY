@@ -4,6 +4,8 @@ import { signIn, useSession } from 'next-auth/react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
+import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Image as ImageIcon,
@@ -73,6 +75,12 @@ function StickyNav({ onScrollTo, onOpenLoginModal }: { onScrollTo: (id: string) 
                             >
                                 Modules
                             </button>
+                            <Link
+                                href="/plans"
+                                className="px-2.5 py-1 rounded-full text-[11px] font-bold text-orange-400 hover:text-orange-300 hover:bg-orange-500/10 transition-colors"
+                            >
+                                Pricing
+                            </Link>
                         </div>
 
                         <motion.button
@@ -693,8 +701,8 @@ export default function LoginPage() {
             a: 'Spynox is a browser-based remote Android administration console that lets authorized users manage paired devices, sync gallery photos and internal files, record screens, monitor notifications and SMS, inspect call logs, and compile custom APK clients.'
         },
         {
-            q: 'Is Spynox meant for educational purposes and ethical hacking?',
-            a: 'Yes. Spynox is built strictly for cybersecurity education, ethical hacking research, authorized device testing, parental oversight, and personal device recovery. Unauthorized access or malicious misuse is strictly prohibited.'
+            q: 'Is Spynox a legitimate remote management service?',
+            a: 'Yes. Spynox is a browser-based Android device management, backup, and authorized security testing platform. Like any technical utility, lawful or unlawful use depends strictly on the authorization and responsibility of the user. Devices must only be paired with explicit owner consent.'
         },
         {
             q: 'What tools are included inside the Spynox web console?',
@@ -981,10 +989,7 @@ export default function LoginPage() {
                             >
                                 {isGoogleLoading ? (
                                     <>
-                                        <svg className="animate-spin w-5 h-5 text-white shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                        </svg>
+                                        <SpynoxSpinner size="sm" tone="white" />
                                         <span>Connecting to Google...</span>
                                     </>
                                 ) : (
@@ -996,6 +1001,14 @@ export default function LoginPage() {
                                     </>
                                 )}
                             </button>
+
+                            <p className="mt-3 text-[11px] text-center text-[#9ca3af] leading-relaxed">
+                                By signing in, you agree to our{' '}
+                                <Link href="/terms" className="text-orange-400 hover:underline font-semibold">Terms &amp; Conditions</Link>
+                                {' '}and{' '}
+                                <Link href="/privacy" className="text-orange-400 hover:underline font-semibold">Privacy Policy</Link>.{' '}
+                                <Link href="/plans" className="text-white/75 hover:text-white underline">See Pricing</Link>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -1086,7 +1099,10 @@ export default function LoginPage() {
                                 <button type="button" onClick={() => scrollTo('stage-alerts')} className="text-left hover:text-white transition-colors cursor-pointer">Alerts &amp; SMS</button>
                                 <button type="button" onClick={() => scrollTo('stage-calls')} className="text-left hover:text-white transition-colors cursor-pointer">Call Logs &amp; SIM</button>
                                 <button type="button" onClick={() => scrollTo('stage-apk')} className="text-left hover:text-white transition-colors cursor-pointer">APK Studio</button>
-                                <button type="button" onClick={() => scrollTo('faq')} className="text-left hover:text-white transition-colors cursor-pointer">FAQ &amp; Policy</button>
+                                <Link href="/plans" className="text-left text-orange-400 hover:text-orange-300 font-semibold transition-colors">Pricing &amp; Plans</Link>
+                                <Link href="/terms" className="text-left hover:text-white transition-colors">Terms &amp; Conditions</Link>
+                                <Link href="/privacy" className="text-left hover:text-white transition-colors">Privacy Policy</Link>
+                                <button type="button" onClick={() => scrollTo('faq')} className="text-left hover:text-white transition-colors cursor-pointer">FAQ</button>
                             </div>
                         </div>
 
@@ -1119,17 +1135,25 @@ export default function LoginPage() {
                         </div>
                         <div className="space-y-1">
                             <p className="text-xs sm:text-sm font-bold text-[#f1f3f5]">
-                                Educational Purpose &amp; Ethical Hacking Compliance Notice
+                                Authorized Use &amp; Legal Responsibility Notice
                             </p>
                             <p className="text-[11px] sm:text-xs text-[#9ca3af] leading-relaxed">
-                                Spynox is created strictly for educational cybersecurity study, ethical hacking research, authorized penetration testing, parental oversight, and personal Android backup or device recovery. Do not misuse this software or access any device without the owner&apos;s explicit consent. Unauthorized surveillance or illegal use is strictly prohibited and violates cyber laws; users bear sole responsibility for lawful usage.
+                                Spynox is a legitimate browser-based remote Android management, backup, and cybersecurity education service. Like any administrative software, lawful versus unlawful use is strictly in the hands of the user. Install and operate Spynox only on devices you own or have explicit owner consent to manage. Unauthorized access or misuse is strictly prohibited under our{' '}
+                                <Link href="/terms" className="text-orange-400 hover:underline font-semibold">Terms &amp; Conditions</Link>
+                                {' '}and{' '}
+                                <Link href="/privacy" className="text-orange-400 hover:underline font-semibold">Privacy Policy</Link>.
                             </p>
                         </div>
                     </div>
 
                     <div className="pt-4 border-t border-white/[0.05] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-[#9ca3af]">
                         <span>© 2026 Spynox. All rights reserved.</span>
-                        <span>Educational &amp; Authorized Security Use Only • spynox.xyz</span>
+                        <div className="flex flex-wrap items-center justify-center gap-3">
+                            <Link href="/plans" className="hover:text-white transition-colors">Pricing</Link>
+                            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+                            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+                            <a href="/llms.txt" className="hover:text-white transition-colors">AI Docs</a>
+                        </div>
                     </div>
                 </div>
             </footer>
@@ -1185,10 +1209,7 @@ export default function LoginPage() {
                             >
                                 {isGoogleLoading ? (
                                     <>
-                                        <svg className="animate-spin w-4 h-4 text-white shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                        </svg>
+                                        <SpynoxSpinner size="sm" tone="white" />
                                         <span>Connecting to Google...</span>
                                     </>
                                 ) : (
@@ -1200,6 +1221,13 @@ export default function LoginPage() {
                                     </>
                                 )}
                             </button>
+
+                            <p className="text-[10px] text-center text-[#9ca3af] leading-relaxed">
+                                By continuing, you accept the{' '}
+                                <Link href="/terms" className="text-orange-400 hover:underline">Terms</Link>
+                                {' '}and{' '}
+                                <Link href="/privacy" className="text-orange-400 hover:underline">Privacy Policy</Link>.
+                            </p>
                         </motion.div>
                     </motion.div>
                 )}

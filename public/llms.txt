@@ -1,0 +1,39 @@
+# Spynox
+
+> Browser-based remote Android device management, encrypted gallery synchronization, custom APK studio, and authorized security lab platform.
+
+Spynox (https://spynox.xyz) is a legitimate web console built for authorized Android device administration, personal backup & recovery, parental oversight (where legally permitted), enterprise fleet management, and cybersecurity education. Like any system administration tool, lawful versus unlawful use depends strictly on the authorization and responsibility of the operator. Unauthorized surveillance or use on devices without explicit owner consent is strictly prohibited.
+
+## Core Capabilities
+- **Gallery Sync & File Manager**: Browse synced albums and internal device storage, preview media, upload/download files, and export bulk ZIP archives.
+- **Live Camera & Audio**: Remote front/rear camera stream, photo snapshot, video clip recording, live ambient microphone stream, and voice note recording.
+- **Screen Mirror & Recorder**: View or record paired Android screens with configurable duration presets (Enterprise plan).
+- **WhatsApp Voice Notes**: Organize, scan, stream, and export `.opus` voice notes from paired devices (Enterprise plan).
+- **SMS, Notifications, Call Logs & Contacts**: Inspect synced SMS inbox, real-time notifications, call history, SIM info, and export contacts (`.vcf`).
+- **Location & Hardware Controls**: GPS location check, flashlight toggle, vibration trigger, and wallpaper management.
+- **Custom APK Studio**: Compile configured Android client APKs directly in the browser with web presets and UI preview.
+- **Bring Your Own Cloud (BYOC)**: Premium and Enterprise users can connect their own supported cloud storage provider so synced media goes directly to their own bucket.
+- **Fleet & Device Slot Management**: Rename, delete, block, and unblock paired devices while enforcing plan slot limits.
+
+## Pricing Plans
+- **Free ($0/mo)**: Up to 1 paired device, essential gallery sync (up to 600 photos), flashlight, vibration, and wallpaper tools.
+- **Premium ($15/mo)**: Up to 10 paired devices, unlimited photos & videos, bulk ZIP download, File Manager, Camera, Microphone, GPS Location, Contacts, and Custom Cloud (BYOC).
+- **Enterprise ($30/mo)**: Up to 40 paired devices, full suite including Screen Mirror & Recorder, SMS & Alerts, WhatsApp Voice Notes, and priority support.
+
+Note: Regional currency conversion is displayed automatically on the Pricing page.
+
+## Important Pages
+- [Home & Console Overview](https://spynox.xyz/login): Product overview, live interactive module previews, walkthrough video, and FAQ.
+- [Pricing & Plans](https://spynox.xyz/plans): Full comparison of Free ($0), Premium ($15), and Enterprise ($30) tiers.
+- [Terms & Conditions](https://spynox.xyz/terms): Authorized use policy, prohibited conduct, and user responsibility terms.
+- [Privacy Policy](https://spynox.xyz/privacy): Google OAuth handling, data storage, BYOC privacy, and deletion rights.
+
+## Official Social Channels
+- X: https://x.com/SpynoxOs
+- Threads: https://www.threads.com/@spynoxos
+- Reddit: https://www.reddit.com/user/SpynoxOs/
+- Instagram: https://www.instagram.com/spynoxos/
+- Facebook: https://www.facebook.com/profile.php?id=100090443610189
+
+## Compliance & Responsibility Statement
+Spynox is a neutral, cloud-based Android management utility. Users are solely responsible for complying with all applicable local and international privacy, consent, and cybersecurity laws. Misuse is strictly prohibited.
