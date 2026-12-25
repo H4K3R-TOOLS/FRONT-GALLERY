@@ -867,8 +867,8 @@ export default function FileManagerView({
                 className="hidden"
             />
             
-            {/* ── TOP MOBILE-FIRST OBSIDIAN HEADER ── */}
-            <div className="bg-[#09090b]/92 backdrop-blur-xl sticky top-0 z-30 border-b border-zinc-800/80 shadow-[0_8px_30px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl sm:mb-3 sm:border">
+            {/* ── TOP MOBILE-FIRST TACTILE HEADER ── */}
+            <div className="clay-card !rounded-[1.6rem] sticky top-0 z-30 mb-3 overflow-hidden">
                 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 gap-2.5">
                     <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
@@ -882,8 +882,8 @@ export default function FileManagerView({
                                     <ArrowLeft size={17} />
                                 </button>
                             ) : (
-                                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-orange-500/12 border border-orange-500/25 text-orange-400 shrink-0">
-                                    <Folder size={18} className="fill-orange-400/20" />
+                                <div className="clay-icon-pod w-9 h-9 rounded-xl flex items-center justify-center text-orange-400 shrink-0">
+                                    <Folder size={18} className="fill-orange-400/25" />
                                 </div>
                             )}
 
@@ -956,9 +956,9 @@ export default function FileManagerView({
                                     }
                                     fileInputRef.current?.click();
                                 }}
-                                className={`flex-1 sm:flex-initial h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+                                className={`flex-1 sm:flex-initial h-9 px-3.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
                                     isOnline 
-                                        ? 'bg-orange-500 hover:bg-orange-400 text-zinc-950 shadow-[0_0_16px_rgba(249,115,22,0.22)] active:scale-[0.98]' 
+                                        ? 'clay-cta-button text-white active:scale-[0.98]' 
                                         : 'bg-zinc-900/50 text-zinc-600 border border-zinc-800/60'
                                 }`}
                                 title={isOnline ? "Upload File" : "Device offline"}
@@ -1288,16 +1288,16 @@ export default function FileManagerView({
                         <FileRowSkeleton viewMode={viewMode} count={8} />
                     </div>
                 ) : filteredEntries.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-24 gap-3 text-center rounded-2xl bg-[#111114] border border-zinc-800/80">
-                        <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-600">
-                            <Folder size={28} />
+                    <div className="clay-card flex flex-col items-center justify-center py-24 gap-3 text-center">
+                        <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center text-orange-400/55">
+                            <Folder size={30} />
                         </div>
-                        <div className="text-sm font-semibold text-zinc-300">Folder is empty</div>
-                        <div className="text-xs text-zinc-500">Upload a file or create a folder to begin</div>
+                        <div className="text-sm font-bold text-white/60">Folder is empty</div>
+                        <div className="text-xs text-white/35">Upload a file or create a folder to begin</div>
                     </div>
                 ) : viewMode === 'list' ? (
                     /* ── Mobile-Optimized List View ── */
-                    <div className="divide-y divide-zinc-800/70 bg-[#111114] border border-zinc-800/80 rounded-2xl overflow-hidden">
+                    <div className="clay-card !rounded-[1.6rem] divide-y divide-white/[0.05] overflow-hidden">
                         {visibleEntries.map((item) => {
                             const isSelected = selectedPaths.has(item.path);
                             const previewType = canPreview(item);
@@ -1390,10 +1390,10 @@ export default function FileManagerView({
                                     onTouchMove={handleTouchEnd}
                                     onTouchEnd={handleTouchEnd}
                                     onTouchCancel={handleTouchEnd}
-                                    className={`relative p-3 rounded-2xl flex flex-col items-center text-center gap-2 transition-all cursor-pointer active:scale-[0.97] border ${
+                                    className={`relative p-3 rounded-2xl flex flex-col items-center text-center gap-2 transition-all cursor-pointer active:scale-[0.97] ${
                                         isSelected 
-                                            ? 'bg-orange-500/12 border-orange-500/45 shadow-[0_0_18px_rgba(249,115,22,0.12)]' 
-                                            : 'bg-[#111114] hover:bg-[#18181b] border-zinc-800/80 hover:border-zinc-700/90'
+                                            ? 'clay-capsule !border-orange-500/60 !bg-orange-500/15 shadow-[0_0_20px_rgba(249,115,22,0.22)]' 
+                                            : 'clay-capsule'
                                     }`}
                                 >
                                     {isSelectMode && (
