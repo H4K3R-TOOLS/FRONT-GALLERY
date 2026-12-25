@@ -8,7 +8,7 @@ import {
     Search, RefreshCw, LogOut, Check, X, Calendar, Clock,
     Crown, Building2, Zap, Package, Lock, AlertTriangle, CheckCircle2,
     Radio, Sparkles, Trash2, Eye, Key, Image as ImageIcon, Video as VideoIcon,
-    Copy, CheckCheck, Folder, ArrowLeft, ChevronRight
+    Copy, CheckCheck, Folder, ArrowLeft, ChevronRight, TrendingUp, Activity, DollarSign
 } from 'lucide-react';
 import { FastImage, WindowedMediaCard } from '@/components/FastThumbnail';
 
@@ -60,6 +60,8 @@ export default function AdminPage() {
     const [devices, setDevices] = useState<AdminDevice[]>([]);
     const [fleetStats, setFleetStats] = useState<{ total: number; online: number; offline: number }>({ total: 0, online: 0, offline: 0 });
     const [devicesLoading, setDevicesLoading] = useState(false);
+    const [deviceSearch, setDeviceSearch] = useState('');
+    const [deviceStatusFilter, setDeviceStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
 
     // Selected user for editing
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -507,6 +509,42 @@ export default function AdminPage() {
         };
     }, [users, hasSearched, searchResults, isRecent7Days]);
 
+    const executiveAnalytics = useMemo(() => {
+        const total = users.length;
+        const enterprise = users.filter(u => u.plan === 'enterprise').length;
+        const premium = users.filter(u => u.plan === 'premium').length;
+        const standard = users.filter(u => u.plan === 'standard').length;
+        const basic = Math.max(0, total - enterprise - premium - standard);
+        const paid = enterprise + premium + standard;
+        const conversionPct = total > 0 ? ((paid / total) * 100).toFixed(1) : '0.0';
+        const estimatedArrUsd = premium * 15 + enterprise * 30;
+        const now = Date.now();
+        const in14Days = now + 14 * 24 * 60 * 60 * 1000;
+        const expiringSoon = users.filter(u => {
+            if (!u.planExpiresAt || !u.plan || u.plan === 'basic') return false;
+            const t = new Date(u.planExpiresAt).getTime();
+            return t > now && t <= in14Days;
+        }).length;
+        const onlinePct = fleetStats.total > 0 ? Math.round((fleetStats.online / fleetStats.total) * 100) : 0;
+        const recent7d = users.filter(isRecent7Days).length;
+        return { total, enterprise, premium, standard, basic, paid, conversionPct, estimatedArrUsd, expiringSoon, onlinePct, recent7d };
+    }, [users, fleetStats, isRecent7Days]);
+
+    const filteredDevices = useMemo(() => {
+        const q = deviceSearch.trim().toLowerCase();
+        return devices.filter(d => {
+            if (deviceStatusFilter === 'online' && !d.online) return false;
+            if (deviceStatusFilter === 'offline' && d.online) return false;
+            if (!q) return true;
+            return (
+                (d.name && d.name.toLowerCase().includes(q)) ||
+                (d.model && d.model.toLowerCase().includes(q)) ||
+                (d.deviceId && d.deviceId.toLowerCase().includes(q)) ||
+                (d.uuid && d.uuid.toLowerCase().includes(q))
+            );
+        });
+    }, [devices, deviceSearch, deviceStatusFilter]);
+
     const displayUsers = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
         let list = hasSearched ? searchResults : users;
@@ -726,32 +764,76 @@ export default function AdminPage() {
 
     // Main Command Dashboard
     return (
-        <div className="min-h-screen bg-base text-fg-1 selection:bg-accent/30 selection:text-white relative w-full overflow-x-hidden">
-            {/* Sticky Compact Topbar */}
-            <header className="sticky top-0 z-40 bg-[#131417]/95 backdrop-blur-md border-b border-white/5 shadow-md">
-                <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl clay-card p-1.5 flex items-center justify-center text-accent shrink-0">
-                            <ShieldCheck size={18} className="text-accent" />
+        <div className="min-h-screen bg-[#08090c] text-white selection:bg-orange-500/30 selection:text-white relative w-full overflow-x-hidden">
+            {/* Sticky Executive Topbar */}
+            <header className="sticky top-0 z-40 bg-[#08090c]/95 backdrop-blur-md border-b border-white/[0.06]">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#12141a] border border-orange-500/35 flex items-center justify-center text-orange-400 shrink-0">
+                            <ShieldCheck size={18} />
                         </div>
                         <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                                <h1 className="font-display font-bold text-xs sm:text-[16px] tracking-tight text-white truncate">
-                                    <span>Command</span> <span className="text-accent">Center</span>
+                            <div className="flex items-center gap-2">
+                                <h1 className="font-display font-bold text-sm sm:text-base tracking-tight text-white truncate">
+                                    Spynox <span className="text-orange-500">Admin</span>
                                 </h1>
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[9px] font-bold text-emerald-400 uppercase tracking-wider shrink-0">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-wider shrink-0">
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                     Live
                                 </span>
                             </div>
-                            <p className="text-[10px] text-fg-2 font-mono truncate max-w-[130px] sm:max-w-[280px]">
+                            <p className="text-[10px] text-white/40 font-mono truncate max-w-[160px] sm:max-w-[260px]">
                                 {session.user?.email}
                             </p>
                         </div>
                     </div>
 
+                    {/* Desktop Center Navigation Pills */}
+                    <nav className="hidden md:flex items-center gap-1 bg-[#0f1116] p-1 rounded-xl border border-white/[0.07]">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('users')}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                                activeTab === 'users'
+                                    ? 'bg-white/10 text-white border border-white/15'
+                                    : 'text-white/50 hover:text-white border border-transparent'
+                            }`}
+                        >
+                            <Users size={13} />
+                            <span>Accounts</span>
+                            <span className="text-[10px] text-white/45 tabular-nums">{users.length}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('devices')}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                                activeTab === 'devices'
+                                    ? 'bg-white/10 text-white border border-white/15'
+                                    : 'text-white/50 hover:text-white border border-transparent'
+                            }`}
+                        >
+                            <Smartphone size={13} />
+                            <span>Fleet</span>
+                            <span className="text-[10px] text-emerald-400 tabular-nums">{fleetStats.online}/{fleetStats.total || devices.length}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('media')}
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                                activeTab === 'media'
+                                    ? 'bg-white/10 text-white border border-white/15'
+                                    : 'text-white/50 hover:text-white border border-transparent'
+                            }`}
+                        >
+                            <HardDrive size={13} />
+                            <span>Vault</span>
+                            <span className="text-[10px] text-white/45 tabular-nums">{userFoldersList.length}</span>
+                        </button>
+                    </nav>
+
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         <button
+                            type="button"
                             onClick={() => {
                                 if (activeTab === 'users' && session?.user?.email) fetchUsers(session.user.email);
                                 else if (activeTab === 'devices' && session?.user?.email) fetchDevices(session.user.email);
@@ -759,20 +841,21 @@ export default function AdminPage() {
                             }}
                             disabled={isLoading || isFoldersLoading || devicesLoading}
                             title="Refresh Data"
-                            className="p-2 sm:px-3 sm:py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-fg-2 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 disabled:opacity-50"
+                            className="p-2 sm:px-3 sm:py-1.5 bg-[#12141a] hover:bg-[#191c24] border border-white/10 text-white/70 hover:text-white rounded-xl text-xs font-mono font-bold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                             <RefreshCw size={13} className={(isLoading || isFoldersLoading || devicesLoading) ? 'animate-spin' : ''} />
                             <span className="hidden sm:inline">Sync</span>
                         </button>
 
                         <button
+                            type="button"
                             onClick={() => {
                                 localStorage.removeItem('admin_authorized');
                                 localStorage.removeItem('admin_email');
                                 signOut({ callbackUrl: '/adminh4k3r009' });
                             }}
-                            className="p-2 sm:px-3 sm:py-1.5 bg-danger/10 hover:bg-danger/20 border border-danger/30 text-danger rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
-                            title="Exit Panel"
+                            className="p-2 sm:px-3 sm:py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 rounded-xl text-xs font-mono font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                            title="Sign Out"
                         >
                             <LogOut size={13} />
                             <span className="hidden sm:inline">Exit</span>
@@ -780,58 +863,144 @@ export default function AdminPage() {
                     </div>
                 </div>
 
-                {/* Mobile-Friendly Tabs */}
-                <div className="max-w-7xl mx-auto px-3 sm:px-6 pb-2">
-                    <div className="grid grid-cols-3 bg-[#101115] p-1 rounded-2xl border border-white/5 gap-1">
+                {/* Mobile Segmented Tabs (< md) */}
+                <div className="md:hidden px-4 pb-2.5">
+                    <div className="grid grid-cols-3 bg-[#0f1116] p-1 rounded-xl border border-white/[0.07] gap-1">
                         <button
+                            type="button"
                             onClick={() => setActiveTab('users')}
-                            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer truncate ${
-                                activeTab === 'users'
-                                    ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                                    : 'text-fg-2 hover:text-white'
+                            className={`py-2 px-1 rounded-lg text-[11px] font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                                activeTab === 'users' ? 'bg-white/10 text-white border border-white/15' : 'text-white/45'
                             }`}
                         >
-                            <Users size={14} className="shrink-0" />
-                            <span className="truncate">
-                                <span className="sm:hidden">Users</span>
-                                <span className="hidden sm:inline">Accounts</span> ({users.length})
-                            </span>
+                            <Users size={13} />
+                            <span>Users</span>
                         </button>
-
                         <button
+                            type="button"
                             onClick={() => setActiveTab('devices')}
-                            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer truncate ${
-                                activeTab === 'devices'
-                                    ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300 border border-purple-500/40 shadow-sm'
-                                    : 'text-fg-2 hover:text-white'
+                            className={`py-2 px-1 rounded-lg text-[11px] font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                                activeTab === 'devices' ? 'bg-white/10 text-white border border-white/15' : 'text-white/45'
                             }`}
                         >
-                            <Smartphone size={14} className="shrink-0" />
-                            <span className="truncate">
-                                <span className="sm:hidden">Fleet</span>
-                                <span className="hidden sm:inline">Fleet Endpoints</span> ({fleetStats.total || devices.length})
-                            </span>
+                            <Smartphone size={13} />
+                            <span>Fleet</span>
                         </button>
-
                         <button
+                            type="button"
                             onClick={() => setActiveTab('media')}
-                            className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer truncate ${
-                                activeTab === 'media'
-                                    ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                                    : 'text-fg-2 hover:text-white'
+                            className={`py-2 px-1 rounded-lg text-[11px] font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                                activeTab === 'media' ? 'bg-white/10 text-white border border-white/15' : 'text-white/45'
                             }`}
                         >
-                            <HardDrive size={14} className="shrink-0" />
-                            <span className="truncate">
-                                <span className="sm:hidden">Vault</span>
-                                <span className="hidden sm:inline">Cloud Vault</span> ({userFoldersList.length})
-                            </span>
+                            <HardDrive size={13} />
+                            <span>Vault</span>
                         </button>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6 pb-28">
+            <main className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5 pb-28">
+                {/* Executive Analytics KPI Strip */}
+                <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="rounded-2xl bg-[#0e1015] border border-white/[0.08] p-4 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-white/45">
+                            <span>Total Accounts</span>
+                            <Users size={13} className="text-sky-400" />
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                                {executiveAnalytics.total}
+                            </span>
+                            <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 rounded-md">
+                                +{executiveAnalytics.recent7d} / 7d
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#0e1015] border border-amber-500/20 p-4 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300/80">
+                            <span>Paid · Est. ARR</span>
+                            <DollarSign size={13} className="text-amber-400" />
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                                ${executiveAnalytics.estimatedArrUsd.toLocaleString()}
+                            </span>
+                            <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-1.5 py-0.5 rounded-md tabular-nums">
+                                {executiveAnalytics.paid} ({executiveAnalytics.conversionPct}%)
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#0e1015] border border-emerald-500/20 p-4 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300/80">
+                            <span>Live Fleet</span>
+                            <Activity size={13} className="text-emerald-400" />
+                        </div>
+                        <div className="space-y-1.5">
+                            <div className="flex items-baseline justify-between gap-2">
+                                <span className="font-display text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums">
+                                    {fleetStats.online}
+                                </span>
+                                <span className="text-[10px] font-mono text-white/45 tabular-nums">
+                                    / {fleetStats.total} ({executiveAnalytics.onlinePct}%)
+                                </span>
+                            </div>
+                            <div className="h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                                <div className="h-full rounded-full bg-emerald-400" style={{ width: `${Math.max(3, executiveAnalytics.onlinePct)}%` }} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#0e1015] border border-purple-500/20 p-4 flex flex-col justify-between gap-2">
+                        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-purple-300/80">
+                            <span>Plan Health</span>
+                            <TrendingUp size={13} className="text-purple-400" />
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-display text-2xl sm:text-3xl font-bold text-purple-300 tabular-nums">
+                                {executiveAnalytics.enterprise}
+                            </span>
+                            <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md border ${
+                                executiveAnalytics.expiringSoon > 0
+                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                    : 'bg-white/[0.04] text-white/55 border-white/10'
+                            }`}>
+                                {executiveAnalytics.expiringSoon > 0 ? `${executiveAnalytics.expiringSoon} exp 14d` : `${executiveAnalytics.premium} Prem`}
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Tier Distribution Bar */}
+                {executiveAnalytics.total > 0 && (
+                    <div className="rounded-2xl bg-[#0e1015] border border-white/[0.07] px-4 py-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono">
+                            <span className="text-white/50 font-bold uppercase tracking-wider">Tier Distribution</span>
+                            <div className="flex items-center gap-3 flex-wrap">
+                                <span className="flex items-center gap-1.5 text-purple-300"><span className="w-2 h-2 rounded-full bg-purple-500" />Ent {executiveAnalytics.enterprise}</span>
+                                <span className="flex items-center gap-1.5 text-amber-300"><span className="w-2 h-2 rounded-full bg-amber-400" />Prem {executiveAnalytics.premium}</span>
+                                {executiveAnalytics.standard > 0 && (
+                                    <span className="flex items-center gap-1.5 text-emerald-300"><span className="w-2 h-2 rounded-full bg-emerald-400" />Legacy {executiveAnalytics.standard}</span>
+                                )}
+                                <span className="flex items-center gap-1.5 text-zinc-400"><span className="w-2 h-2 rounded-full bg-zinc-600" />Free {executiveAnalytics.basic}</span>
+                            </div>
+                        </div>
+                        <div className="h-2 rounded-full bg-white/[0.05] overflow-hidden flex">
+                            {executiveAnalytics.enterprise > 0 && (
+                                <div className="bg-purple-500 h-full" style={{ width: `${(executiveAnalytics.enterprise / executiveAnalytics.total) * 100}%` }} />
+                            )}
+                            {executiveAnalytics.premium > 0 && (
+                                <div className="bg-amber-400 h-full" style={{ width: `${(executiveAnalytics.premium / executiveAnalytics.total) * 100}%` }} />
+                            )}
+                            {executiveAnalytics.standard > 0 && (
+                                <div className="bg-emerald-400 h-full" style={{ width: `${(executiveAnalytics.standard / executiveAnalytics.total) * 100}%` }} />
+                            )}
+                            <div className="bg-zinc-700 h-full flex-1" />
+                        </div>
+                    </div>
+                )}
                 {/* Alerts */}
                 {error && (
                     <div className="p-3.5 bg-danger/10 border border-danger/30 rounded-2xl text-danger text-xs font-semibold flex items-center justify-between gap-2 shadow-sm animate-in fade-in duration-150">
@@ -860,50 +1029,7 @@ export default function AdminPage() {
                     USERS TAB
                    ======================================================== */}
                 {activeTab === 'users' && (
-                    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-150">
-                        {/* Users Stats Pods */}
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-                            <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px]">
-                                <div className="text-[10px] font-mono font-bold text-fg-2 uppercase tracking-widest flex items-center gap-1">
-                                    <Users size={12} className="text-accent" />
-                                    <span>Total</span>
-                                </div>
-                                <div className="text-2xl sm:text-3xl font-black text-white mt-1">{users.length}</div>
-                            </div>
-
-                            <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px]">
-                                <div className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1">
-                                    <Package size={12} className="text-zinc-400" />
-                                    <span>Basic</span>
-                                </div>
-                                <div className="text-2xl sm:text-3xl font-black text-zinc-400 mt-1">{users.filter(u => (u.plan || 'basic') === 'basic').length}</div>
-                            </div>
-
-                            <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px] border-emerald-500/20">
-                                <div className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1">
-                                    <Zap size={12} className="text-emerald-400" />
-                                    <span>Standard</span>
-                                </div>
-                                <div className="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">{users.filter(u => u.plan === 'standard').length}</div>
-                            </div>
-
-                            <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px] border-amber-500/20">
-                                <div className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1">
-                                    <Crown size={12} className="text-amber-400" />
-                                    <span>Premium</span>
-                                </div>
-                                <div className="text-2xl sm:text-3xl font-black text-amber-400 mt-1">{users.filter(u => u.plan === 'premium').length}</div>
-                            </div>
-
-                            <div className="clay-card p-3 sm:p-4 rounded-2xl flex flex-col justify-between min-h-[85px] col-span-2 sm:col-span-1 border-purple-500/30">
-                                <div className="text-[10px] font-mono font-bold text-purple-300 uppercase tracking-widest flex items-center gap-1">
-                                    <Building2 size={12} className="text-purple-400" />
-                                    <span>Enterprise</span>
-                                </div>
-                                <div className="text-2xl sm:text-3xl font-black text-purple-300 mt-1">{users.filter(u => u.plan === 'enterprise').length}</div>
-                            </div>
-                        </div>
-
+                    <div className="space-y-4 animate-in fade-in duration-150">
                         {/* User Plan Filter Pills */}
                         <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar flex-nowrap sm:flex-wrap">
                             <button
@@ -1177,42 +1303,59 @@ export default function AdminPage() {
                             </div>
                         </div>
 
-                        {/* Controls */}
-                        <div className="flex items-center justify-between gap-2 clay-card p-3 rounded-2xl">
-                            <div className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5 pl-1">
-                                <Radio size={13} className="text-accent animate-pulse" />
-                                <span>Fleet Telemetry</span>
+                        {/* Controls & Search */}
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 rounded-2xl bg-[#0e1015] border border-white/[0.08] p-3">
+                            <div className="relative flex-1 min-w-0">
+                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/35" />
+                                <input
+                                    type="text"
+                                    value={deviceSearch}
+                                    onChange={(e) => setDeviceSearch(e.target.value)}
+                                    placeholder="Filter device model, ID, or user UUID..."
+                                    className="w-full pl-9 pr-8 py-2 bg-[#08090c] border border-white/10 focus:border-orange-500/60 rounded-xl text-xs font-mono text-white placeholder-white/30 outline-none"
+                                />
+                                {deviceSearch && (
+                                    <button type="button" onClick={() => setDeviceSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
+                                        <X size={13} />
+                                    </button>
+                                )}
                             </div>
-                            <button
-                                onClick={() => session?.user?.email && fetchDevices(session.user.email)}
-                                disabled={devicesLoading}
-                                className="px-3 py-1.5 rounded-xl bg-accent/20 hover:bg-accent/30 border border-accent/40 text-accent-hi text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 disabled:opacity-50"
-                            >
-                                <RefreshCw size={12} className={devicesLoading ? 'animate-spin' : ''} />
-                                <span>Refresh</span>
-                            </button>
-                        </div>
-
-                        {/* Realtime Fleet Status */}
-                        <div className="clay-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
-                            <div className="flex items-center gap-2">
-                                <span className={`w-2 h-2 rounded-full ${fleetStats.online > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500'}`} />
-                                <span className="text-white/80 font-semibold">Live Hardware Telemetry Synchronized</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                {(['all', 'online', 'offline'] as const).map(st => (
+                                    <button
+                                        key={st}
+                                        type="button"
+                                        onClick={() => setDeviceStatusFilter(st)}
+                                        className={`px-3 py-2 rounded-xl text-[11px] font-mono font-bold uppercase cursor-pointer transition-colors ${
+                                            deviceStatusFilter === st
+                                                ? 'bg-white/12 text-white border border-white/20'
+                                                : 'bg-[#08090c] text-white/45 border border-white/[0.07] hover:text-white'
+                                        }`}
+                                    >
+                                        {st}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() => session?.user?.email && fetchDevices(session.user.email)}
+                                    disabled={devicesLoading}
+                                    className="px-3 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-[11px] font-mono font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                >
+                                    <RefreshCw size={12} className={devicesLoading ? 'animate-spin' : ''} />
+                                    <span className="hidden sm:inline">Refresh</span>
+                                </button>
                             </div>
-                            <span className="text-fg-3 text-[11px]">
-                                {devicesLoading ? 'Polling endpoints...' : `${fleetStats.online} online / ${fleetStats.total} registered`}
-                            </span>
                         </div>
 
                         {/* Live & Recent Fleet Endpoints Table */}
-                        <div className="clay-card rounded-2xl overflow-hidden border border-white/10">
-                            <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
-                                <span>Live & Recent Endpoints ({devices.length} shown)</span>
-                                <span>Sorted: Online First</span>
+                        <div className="rounded-2xl bg-[#0e1015] overflow-hidden border border-white/[0.08]">
+                            <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between text-xs font-mono text-white/50">
+                                <span>Showing {Math.min(100, filteredDevices.length)} of {filteredDevices.length} matching endpoints</span>
+                                <span>Online First</span>
                             </div>
-                            <div className="divide-y divide-white/5 max-h-[420px] overflow-y-auto custom-scrollbar">
-                                {devices.slice(0, 100).map((d, idx) => (
-                                    <div key={`${d.uuid || ''}_${d.deviceId}_${idx}`} className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-mono hover:bg-white/[0.02]">
+                            <div className="divide-y divide-white/[0.05] max-h-[460px] overflow-y-auto custom-scrollbar">
+                                {filteredDevices.slice(0, 100).map((d, idx) => (
+                                    <div key={`${d.uuid || ''}_${d.deviceId}_${idx}`} className="px-4 py-3 flex items-center justify-between gap-3 text-xs font-mono hover:bg-white/[0.02]">
                                         <div className="flex items-center gap-2.5 min-w-0">
                                             <span className={`w-2 h-2 rounded-full shrink-0 ${d.online ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-zinc-600'}`} />
                                             <div className="min-w-0">
@@ -1220,11 +1363,14 @@ export default function AdminPage() {
                                                 <div className="text-[10px] text-white/40 truncate">{d.deviceId} · {d.uuid || 'no-uuid'}</div>
                                             </div>
                                         </div>
-                                        <span className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${d.online ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-500/15 text-zinc-400'}`}>
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold shrink-0 ${d.online ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-white/[0.04] text-zinc-400 border border-white/[0.07]'}`}>
                                             {d.online ? 'ONLINE' : 'OFFLINE'}
                                         </span>
                                     </div>
                                 ))}
+                                {filteredDevices.length === 0 && (
+                                    <div className="py-12 text-center text-xs font-mono text-white/40">No endpoints match this filter.</div>
+                                )}
                             </div>
                         </div>
                     </div>

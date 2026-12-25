@@ -1,120 +1,220 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Users, MessageSquare, X } from 'lucide-react';
-import VideoModal from './VideoModal';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Users, MessageSquare, X, Play, ArrowUpRight, Crown } from 'lucide-react';
 import { AnimatedModal } from '@/components/ui/MotionPrimitives';
 
 export default function WhatsAppButton() {
     const [isOpen, setIsOpen] = useState(false);
+    const [showVideo, setShowVideo] = useState(false);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     const phoneNumber = "923460257488";
     const message = "Hello, I need help with Spynox.";
     const directUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     const groupUrl = "https://chat.whatsapp.com/ENYbijMl8q99ZagqPCTaA5?s=cl&p=a&iam=2";
+    const tutorialVideoId = "yk9hTwzmV2A";
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setIsOpen(false);
+        };
+        const handleOutside = (e: MouseEvent) => {
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                setIsOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleKey);
+        document.addEventListener('mousedown', handleOutside);
+        return () => {
+            window.removeEventListener('keydown', handleKey);
+            document.removeEventListener('mousedown', handleOutside);
+        };
+    }, [isOpen]);
 
     return (
         <>
-            {/* WhatsApp Floating Action Button */}
-            <button
-                type="button"
-                onClick={() => setIsOpen(true)}
-                className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-tr from-[#128C7E] to-[#25D366] rounded-2xl sm:rounded-3xl shadow-[0_10px_35px_rgba(37,211,102,0.45)] border-2 border-emerald-300/40 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer group"
-                title="WhatsApp Support & Community"
-                aria-label="WhatsApp Support & Community"
-            >
-                <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-emerald-400/20 animate-ping pointer-events-none opacity-40 group-hover:opacity-75" />
-                <svg
-                    viewBox="0 0 24 24"
-                    className="w-7 h-7 sm:w-8 sm:h-8 transition-transform group-hover:scale-110 relative z-10"
-                    fill="white"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.008-.57-.008-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-            </button>
-
-            {/* Options Modal */}
-            <AnimatedModal
-                isOpen={isOpen}
-                onClose={() => setIsOpen(false)}
-                zIndex="z-[300]"
-                sheetOnMobile
-                backdropClassName="bg-black/80"
-                className="bg-[#0f1115] border border-white/15 w-full max-w-sm rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden"
-            >
-                        {/* Header */}
-                        <div className="p-4 sm:p-5 border-b border-white/10 bg-black/40 flex justify-between items-center">
-                            <div className="flex items-center gap-3">
-                                <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-emerald-400 border-emerald-500/40 shrink-0">
-                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.008-.57-.008-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                                    </svg>
+            <div ref={containerRef} className="fixed bottom-5 right-4 sm:bottom-7 sm:right-7 z-[120]">
+                {/* Smooth GPU-composited Quick Action Popover */}
+                <AnimatePresence>
+                    {isOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                            className="fixed bottom-[86px] left-4 right-4 sm:absolute sm:left-auto sm:right-0 sm:bottom-[72px] sm:w-[320px] rounded-3xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_rgba(0,0,0,0.92)] overflow-hidden origin-bottom-right"
+                        >
+                            {/* Header */}
+                            <div className="px-4 py-3.5 border-b border-white/[0.07] bg-white/[0.02] flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-9 h-9 rounded-xl overflow-hidden border border-emerald-500/35 bg-[#131417] shrink-0">
+                                        <img src="/icons/icon-whatsapp-orb.webp" alt="Support" className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-1.5">
+                                            <h3 className="font-display text-sm font-bold text-white leading-tight">Spynox Support</h3>
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                        </div>
+                                        <p className="text-[10px] font-mono text-white/45 truncate">Help, community &amp; guides</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 className="text-sm font-bold text-white tracking-tight">Need Assistance?</h3>
-                                    <p className="text-[10px] text-white/40 font-mono">Connect directly with our team</p>
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsOpen(false)}
+                                    className="w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/55 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                                    aria-label="Close support menu"
+                                >
+                                    <X size={14} />
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setIsOpen(false)}
-                                className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors cursor-pointer"
-                                title="Close"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
 
-                        {/* Options List */}
-                        <div className="p-3.5 sm:p-4 space-y-2.5">
-                            {/* 1. Join Group Option */}
-                            <a
-                                href={groupUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setIsOpen(false)}
-                                className="clay-capsule w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:border-emerald-500/40 transition-colors text-left cursor-pointer group"
-                            >
-                                <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-emerald-400 border-emerald-500/30 group-hover:scale-105 transition-transform shrink-0">
-                                    <Users className="w-4 h-4 text-emerald-400" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
-                                        Join Community Group
+                            {/* Action Rows */}
+                            <div className="p-2.5 space-y-1.5">
+                                <a
+                                    href={directUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#14171f] hover:bg-[#191d27] border border-white/[0.07] hover:border-emerald-500/40 transition-colors group"
+                                >
+                                    <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                                        <MessageSquare size={16} />
                                     </div>
-                                    <div className="text-[10px] text-white/40 font-mono truncate">
-                                        Get updates & chat with community
+                                    <div className="min-w-0 flex-1">
+                                        <div className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                                            Direct Support
+                                        </div>
+                                        <div className="text-[10px] font-mono text-white/45 truncate">
+                                            1-on-1 chat &amp; plan activation
+                                        </div>
                                     </div>
-                                </div>
-                            </a>
+                                    <ArrowUpRight size={14} className="text-white/30 group-hover:text-emerald-300 shrink-0" />
+                                </a>
 
-                            {/* 2. Tutorial Video Option */}
-                            <VideoModal videoId="yk9hTwzmV2A" variant="button" />
+                                <a
+                                    href={groupUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#14171f] hover:bg-[#191d27] border border-white/[0.07] hover:border-sky-500/40 transition-colors group"
+                                >
+                                    <div className="w-9 h-9 rounded-xl bg-sky-500/12 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                                        <Users size={16} />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="text-xs font-bold text-white group-hover:text-sky-300 transition-colors">
+                                            Join Community Group
+                                        </div>
+                                        <div className="text-[10px] font-mono text-white/45 truncate">
+                                            APK updates, tips &amp; group chat
+                                        </div>
+                                    </div>
+                                    <ArrowUpRight size={14} className="text-white/30 group-hover:text-sky-300 shrink-0" />
+                                </a>
 
-                            {/* 3. Direct Contact Option */}
-                            <a
-                                href={directUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setIsOpen(false)}
-                                className="clay-capsule w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:border-cyan-500/40 transition-colors text-left cursor-pointer group"
-                            >
-                                <div className="clay-icon-pod w-10 h-10 rounded-xl flex items-center justify-center text-cyan-400 border-cyan-500/30 group-hover:scale-105 transition-transform shrink-0">
-                                    <MessageSquare className="w-4 h-4 text-cyan-400" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                                        Direct Support
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setIsOpen(false);
+                                        setShowVideo(true);
+                                    }}
+                                    className="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#14171f] hover:bg-[#191d27] border border-white/[0.07] hover:border-orange-500/40 transition-colors text-left cursor-pointer group"
+                                >
+                                    <div className="w-9 h-9 rounded-xl bg-orange-500/12 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
+                                        <Play size={15} className="ml-0.5 fill-orange-400" />
                                     </div>
-                                    <div className="text-[10px] text-white/40 font-mono truncate">
-                                        Chat 1-on-1 with support team
+                                    <div className="min-w-0 flex-1">
+                                        <div className="text-xs font-bold text-white group-hover:text-orange-300 transition-colors">
+                                            How to Use Guide
+                                        </div>
+                                        <div className="text-[10px] font-mono text-white/45 truncate">
+                                            3-min setup &amp; control video
+                                        </div>
                                     </div>
-                                </div>
-                            </a>
-                        </div>
+                                    <ArrowUpRight size={14} className="text-white/30 group-hover:text-orange-300 shrink-0" />
+                                </button>
+
+                                <Link
+                                    href="/plans"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-[#14171f] hover:bg-[#191d27] border border-white/[0.07] hover:border-amber-500/40 transition-colors group"
+                                >
+                                    <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                                        <Crown size={15} />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="text-xs font-bold text-white group-hover:text-amber-300 transition-colors">
+                                            Plans &amp; Upgrades
+                                        </div>
+                                        <div className="text-[10px] font-mono text-white/45 truncate">
+                                            Compare Free, Premium &amp; Enterprise
+                                        </div>
+                                    </div>
+                                    <ArrowUpRight size={14} className="text-white/30 group-hover:text-amber-300 shrink-0" />
+                                </Link>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* Tactile 3D Obsidian + Emerald Floating Orb Button */}
+                <button
+                    type="button"
+                    onClick={() => setIsOpen(v => !v)}
+                    className={`relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-2xl overflow-hidden bg-[#131417] border transition-transform duration-150 active:scale-95 hover:scale-105 cursor-pointer shadow-[0_12px_34px_rgba(0,0,0,0.8),0_0_22px_rgba(34,197,94,0.22)] ${
+                        isOpen ? 'border-emerald-400/70' : 'border-emerald-500/35 hover:border-emerald-400/60'
+                    }`}
+                    title="Spynox Support & Community"
+                    aria-label="Spynox Support & Community"
+                    aria-expanded={isOpen}
+                >
+                    <img
+                        src="/icons/icon-whatsapp-orb.webp"
+                        alt="Support"
+                        className="w-full h-full object-cover block"
+                    />
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#131417]" />
+                </button>
+            </div>
+
+            {/* Standalone Tutorial Video Modal (never nested inside popover) */}
+            <AnimatedModal
+                isOpen={showVideo}
+                onClose={() => setShowVideo(false)}
+                usePortal
+                zIndex="z-[650]"
+                backdropClassName="bg-black/85"
+                className="relative w-full max-w-3xl bg-[#0e1015] border border-white/12 rounded-3xl overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.98)]"
+            >
+                <div className="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <Play size={15} className="text-orange-400 fill-orange-400" />
+                        <h3 className="font-display text-sm font-bold text-white">How to Use Spynox</h3>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowVideo(false)}
+                        className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center cursor-pointer"
+                    >
+                        <X size={15} />
+                    </button>
+                </div>
+                <div className="aspect-video w-full bg-black">
+                    {showVideo && (
+                        <iframe
+                            src={`https://www.youtube.com/embed/${tutorialVideoId}?autoplay=1&rel=0`}
+                            title="Spynox Tutorial"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="w-full h-full border-0"
+                        />
+                    )}
+                </div>
             </AnimatedModal>
         </>
     );
 }
-

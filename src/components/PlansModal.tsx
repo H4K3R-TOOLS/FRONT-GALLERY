@@ -37,11 +37,8 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
         fetch('/api/geo-currency', { cache: 'no-store' })
             .then(r => r.json())
             .then(data => {
-                if (data?.code && data.code !== 'USD') {
-                    setCurrency(getCurrencyByCode(data.code));
-                } else {
-                    setCurrency(detectCurrencyFromBrowserTimezone());
-                }
+                if (data?.code && data.code !== 'USD') setCurrency(getCurrencyByCode(data.code));
+                else setCurrency(detectCurrencyFromBrowserTimezone());
             })
             .catch(() => setCurrency(detectCurrencyFromBrowserTimezone()));
     }, [isOpen]);
@@ -62,64 +59,61 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
         {
             id: 'basic' as const,
             shortName: 'Free',
-            name: 'Free Starter',
-            tagline: 'Essential gallery & device utilities',
+            name: 'Starter',
+            tagline: 'Essential utilities',
             usd: PLAN_PRICES_USD.basic,
-            subtext: '1 device included',
+            subtext: '1 device · 600 photos',
             iconSrc: '/icons/icon-plan-free.webp',
-            badge: null as string | null,
-            badgeStyle: '',
+            tag: null as string | null,
+            tagStyle: '',
             isHero: false,
             isEnterprise: false,
             features: [
                 { text: '1 Connected Device', included: true },
                 { text: '600 Photos Sync Limit', included: true },
                 { text: 'Flashlight, Vibration & Wallpaper', included: true },
-                { text: 'Device Info, Accounts & SIM', included: true },
-                { text: 'Camera, Mic, Files, GPS & BYOC', included: false },
-                { text: 'Screen Mirror, Alerts, SMS & WA Voices', included: false },
+                { text: 'Camera, Mic, Files & BYOC', included: false },
+                { text: 'Screen, Alerts, SMS & WA Voices', included: false },
             ],
         },
         {
             id: 'premium' as const,
             shortName: 'Premium',
             name: 'Premium',
-            tagline: 'Full hardware suite + Custom Cloud',
+            tagline: 'Hardware + BYOC',
             usd: PLAN_PRICES_USD.premium,
-            subtext: 'Up to 10 devices · BYOC unlocked',
+            subtext: '10 devices · Unlimited media',
             iconSrc: '/icons/icon-plan-premium.webp',
-            badge: 'MOST POPULAR',
-            badgeStyle: 'bg-amber-500/20 text-amber-300 border border-amber-400/50',
+            tag: 'Popular',
+            tagStyle: 'bg-amber-500/15 text-amber-300 border border-amber-400/35',
             isHero: true,
             isEnterprise: false,
             features: [
                 { text: 'Up to 10 Connected Devices', included: true },
-                { text: 'Unlimited Photos & Videos Sync', included: true },
-                { text: 'Live Camera, Mic & GPS Location', included: true },
-                { text: 'File Manager, Contacts & Call Logs', included: true },
+                { text: 'Unlimited Photos & Videos', included: true },
+                { text: 'Camera, Mic, GPS & Files', included: true },
                 { text: 'Custom Cloud Storage (BYOC)', included: true },
-                { text: 'Screen Mirror, Alerts, SMS & WA Voices', included: false },
+                { text: 'Screen, Alerts, SMS & WA Voices', included: false },
             ],
         },
         {
             id: 'enterprise' as const,
             shortName: 'Enterprise',
             name: 'Enterprise',
-            tagline: 'Complete command suite for 40 devices',
+            tagline: 'Full 40-device suite',
             usd: PLAN_PRICES_USD.enterprise,
-            subtext: 'Up to 40 devices · Everything unlocked',
+            subtext: '40 devices · All tools unlocked',
             iconSrc: '/icons/icon-plan-enterprise.webp',
-            badge: 'FULL SUITE',
-            badgeStyle: 'bg-purple-500/20 text-purple-300 border border-purple-400/50',
+            tag: 'Full Suite',
+            tagStyle: 'bg-purple-500/15 text-purple-300 border border-purple-400/35',
             isHero: false,
             isEnterprise: true,
             features: [
                 { text: 'Up to 40 Connected Devices', included: true },
                 { text: 'Everything in Premium + BYOC', included: true },
-                { text: 'Screen Mirror & Live Capture', included: true },
-                { text: 'Alerts (Notification Listener)', included: true },
-                { text: 'SMS & Texts Interceptor', included: true },
-                { text: 'WA Voices Grabber Included', included: true },
+                { text: 'Screen Mirror & Capture', included: true },
+                { text: 'Alerts & SMS Interceptor', included: true },
+                { text: 'WA Voices Grabber', included: true },
             ],
         },
     ];
@@ -135,33 +129,37 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
         return (
             <div
                 key={plan.id}
-                className={`relative rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 ${
+                className={`relative rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all duration-200 overflow-hidden ${
                     isActive
-                        ? 'bg-[#151821] border-2 border-orange-500/80 shadow-[0_0_28px_rgba(249,115,22,0.18)]'
+                        ? 'bg-[#141720] border-2 border-orange-500/75'
                         : plan.isHero
-                            ? 'bg-[#15130f] border border-amber-500/45 shadow-[0_12px_36px_rgba(245,158,11,0.16)] hover:border-amber-400/70'
+                            ? 'bg-[#13110d] border border-amber-500/40 hover:border-amber-400/65'
                             : plan.isEnterprise
-                                ? 'bg-[#13101a] border border-purple-500/40 hover:border-purple-400/65'
-                                : 'bg-[#12141a] border border-white/10 hover:border-white/20'
+                                ? 'bg-[#120f19] border border-purple-500/40 hover:border-purple-400/65'
+                                : 'bg-[#101217] border border-white/[0.08] hover:border-white/[0.16]'
                 }`}
             >
-                {plan.badge && (
-                    <div className="absolute -top-2.5 right-4 z-10">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-mono font-black uppercase tracking-wider ${plan.badgeStyle}`}>
-                            {plan.badge}
-                        </span>
-                    </div>
-                )}
-
                 <div>
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden border border-white/10 shrink-0 bg-[#131417]">
-                            <img src={plan.iconSrc} alt={plan.name} className="w-full h-full object-cover" />
+                    {/* Header with badge cleanly INSIDE card */}
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-11 h-11 rounded-xl overflow-hidden border border-white/10 shrink-0 bg-[#131417]">
+                                <img src={plan.iconSrc} alt={plan.name} className="w-full h-full object-cover" />
+                            </div>
+                            <div className="min-w-0">
+                                <h3 className="font-display text-base font-bold text-white truncate">{plan.name}</h3>
+                                <p className="text-[11px] text-zinc-400 truncate">{plan.tagline}</p>
+                            </div>
                         </div>
-                        <div className="min-w-0">
-                            <h3 className="font-display text-[16px] font-bold text-white truncate">{plan.name}</h3>
-                            <p className="text-[11px] text-zinc-400 truncate">{plan.tagline}</p>
-                        </div>
+                        {isActive ? (
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/35 shrink-0">
+                                Active
+                            </span>
+                        ) : plan.tag ? (
+                            <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider shrink-0 ${plan.tagStyle}`}>
+                                {plan.tag}
+                            </span>
+                        ) : null}
                     </div>
 
                     <div className="my-3.5 pb-3.5 border-b border-white/[0.07]">
@@ -170,7 +168,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                                 {plan.usd === 0 ? 'Free' : (currency.code === 'USD' ? `$${plan.usd}` : `~${localStr}`)}
                             </span>
                             {plan.usd > 0 && (
-                                <span className="text-xs font-mono font-semibold text-zinc-400">/ year</span>
+                                <span className="text-xs font-mono font-semibold text-zinc-400">/ yr</span>
                             )}
                         </div>
                         <div className="text-[11px] font-mono text-zinc-400 mt-1">
@@ -178,23 +176,17 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                         </div>
                     </div>
 
-                    {isActive && (
-                        <div className="mb-3.5 py-1.5 px-3 rounded-lg text-center text-[10px] font-mono font-bold uppercase tracking-wider bg-orange-500/15 border border-orange-500/40 text-orange-300">
-                            Active Plan
-                        </div>
-                    )}
-
-                    <div className="space-y-2.5 mb-5">
+                    <div className="space-y-2 mb-5">
                         {plan.features.map((f, i) => (
-                            <div key={i} className="flex items-start gap-2.5">
-                                <div className={`w-4 h-4 mt-0.5 rounded-full flex items-center justify-center shrink-0 ${
+                            <div key={i} className="flex items-center gap-2">
+                                <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                                     f.included
-                                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                        : 'bg-white/5 text-white/20 border border-white/5'
+                                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                        : 'bg-white/[0.04] text-white/20 border border-white/5'
                                 }`}>
-                                    {f.included ? <Check size={10} strokeWidth={3} /> : <X size={9} strokeWidth={2} />}
+                                    {f.included ? <Check size={9} strokeWidth={3} /> : <X size={8} strokeWidth={2} />}
                                 </div>
-                                <span className={`text-xs leading-snug ${f.included ? 'text-zinc-200 font-medium' : 'text-zinc-500 line-through'}`}>
+                                <span className={`text-xs leading-snug ${f.included ? 'text-zinc-200' : 'text-zinc-500 line-through'}`}>
                                     {f.text}
                                 </span>
                             </div>
@@ -210,12 +202,12 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                             rel="noopener noreferrer"
                             className={`w-full py-2.5 rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 ${
                                 plan.isHero
-                                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-[0_4px_18px_rgba(245,158,11,0.4)]'
-                                    : 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_4px_18px_rgba(168,85,247,0.35)]'
+                                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black'
+                                    : 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white'
                             }`}
                         >
-                            <span>Upgrade to {plan.name}</span>
-                            <ArrowRight size={14} />
+                            <span>Upgrade</span>
+                            <ArrowRight size={13} />
                         </a>
                     ) : isActive ? (
                         <div className="py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-center text-[10px] font-mono font-bold uppercase tracking-wider text-white/45">
@@ -239,21 +231,16 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
             onClose={onClose}
             zIndex="z-[600]"
             backdropClassName="bg-black/80"
-            className="relative w-full max-w-5xl bg-[#0c0e13] p-4 sm:p-7 rounded-3xl sm:rounded-[2rem] border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.98)] max-h-[92vh] flex flex-col overflow-hidden"
+            className="relative w-full max-w-5xl bg-[#0b0d12] p-4 sm:p-6 rounded-3xl border border-white/10 shadow-[0_30px_100px_rgba(0,0,0,0.98)] max-h-[92vh] flex flex-col overflow-hidden"
         >
-            <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-white/[0.07] pr-10">
+            <div className="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-white/[0.07] pr-10">
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className="clay-icon-pod w-10 h-10 rounded-xl overflow-hidden border border-white/10 shrink-0 hidden sm:block">
-                        <ClayIconArt src="/icons/icon-tier.webp" alt="Subscription Plans" />
+                    <div className="clay-icon-pod w-9 h-9 rounded-xl overflow-hidden border border-white/10 shrink-0 hidden sm:block">
+                        <ClayIconArt src="/icons/icon-tier.webp" alt="Plans" />
                     </div>
-                    <div className="min-w-0">
-                        <h2 className="font-display text-[16px] sm:text-xl font-bold text-white tracking-tight truncate">
-                            Subscription Plans
-                        </h2>
-                        <p className="text-[11px] sm:text-xs text-white/45 mt-0.5 truncate">
-                            3 simple tiers · Instant WhatsApp activation
-                        </p>
-                    </div>
+                    <h2 className="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                        Subscription Plans
+                    </h2>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -275,7 +262,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                         onClick={onClose}
                         className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-[11px] font-mono font-bold text-white/75 hover:text-white transition-all"
                     >
-                        <span>Full Page</span>
+                        <span>Compare</span>
                         <ExternalLink size={11} />
                     </Link>
                 </div>
@@ -283,7 +270,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                 <button
                     type="button"
                     onClick={onClose}
-                    className="clay-button-sm absolute top-3.5 right-3.5 sm:top-6 sm:right-6 w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer z-20"
+                    className="clay-button-sm absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-8 h-8 rounded-xl flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer z-20"
                     title="Close"
                 >
                     <X size={15} />
@@ -291,7 +278,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
             </div>
 
             {/* Mobile Tabs */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/50 border border-white/10 mb-4 sm:hidden shrink-0">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/50 border border-white/10 mb-3.5 sm:hidden shrink-0">
                 {plans.map((p) => (
                     <button
                         key={p.id}
@@ -299,7 +286,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                         onClick={() => setMobileTab(p.id)}
                         className={`py-2 px-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer truncate ${
                             mobileTab === p.id
-                                ? 'bg-white/15 text-white border border-white/20 shadow-sm'
+                                ? 'bg-white/15 text-white border border-white/20'
                                 : 'text-white/45 hover:text-white/75'
                         }`}
                     >
@@ -308,19 +295,19 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                 ))}
             </div>
 
-            <div className="sm:hidden overflow-y-auto pt-3 pb-2 space-y-3">
+            <div className="sm:hidden overflow-y-auto pb-1 space-y-3">
                 {renderPlanCard(activeMobilePlan)}
                 <Link
                     href="/plans"
                     onClick={onClose}
                     className="w-full py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-center text-[11px] font-mono font-bold text-white/70 flex items-center justify-center gap-1.5"
                 >
-                    <span>Compare All Features</span>
+                    <span>Full Comparison</span>
                     <ExternalLink size={12} />
                 </Link>
             </div>
 
-            <div className="hidden sm:grid sm:grid-cols-3 gap-4 overflow-y-auto pt-3 pb-1 pr-0.5 custom-scrollbar">
+            <div className="hidden sm:grid sm:grid-cols-3 gap-4 overflow-y-auto pb-1 custom-scrollbar">
                 {plans.map(renderPlanCard)}
             </div>
         </AnimatedModal>
