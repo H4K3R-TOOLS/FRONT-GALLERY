@@ -10,7 +10,7 @@ import {
     Image as ImageIcon, MessageSquare, Users, Flashlight, Vibrate, Camera, 
     Bell, Mic, Settings, LogOut, Smartphone, Download, Menu, X, ChevronDown, 
     Check, Play, Square, Video, RefreshCw, Search, Trash2, CheckSquare, Folder, Maximize, Minimize, Settings2, Package, Activity, Crown, Zap, Building2, MapPin,
-    Monitor, MessageCircle, Wallpaper, PhoneCall
+    Monitor, MessageCircle, Wallpaper, PhoneCall, Loader2
 } from 'lucide-react';
 import AppNavigation from "@/components/AppNavigation";
 import GalleryView from "@/components/views/GalleryView";
@@ -74,9 +74,9 @@ interface PlanLimits {
 // Compute plan limits from plan name — used as the source of truth
 const getPlanLimits = (plan: string): PlanLimits => {
     const p = (plan || '').toLowerCase();
-    if (p === 'enterprise') return { photos: -1, videos: -1, sms: true, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: -1, fileManager: true, screenCapture: true, waVoice: true, camera: true, microphone: true, notifications: true, wallpaper: true };
-    if (p === 'premium') return { photos: -1, videos: -1, sms: true, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 10, fileManager: true, screenCapture: true, waVoice: true, camera: true, microphone: true, notifications: true, wallpaper: true };
-    if (p === 'standard') return { photos: 1000, videos: 1000, sms: true, contacts: true, torch: true, vibration: true, location: false, hideApp: false, bulkDownload: false, maxDevices: 5, fileManager: false, screenCapture: false, waVoice: false, camera: false, microphone: false, notifications: true, wallpaper: true };
+    if (p === 'enterprise') return { photos: -1, videos: -1, sms: true, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 40, fileManager: true, screenCapture: true, waVoice: true, camera: true, microphone: true, notifications: true, wallpaper: true };
+    if (p === 'premium') return { photos: -1, videos: -1, sms: false, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 10, fileManager: true, screenCapture: false, waVoice: false, camera: true, microphone: true, notifications: false, wallpaper: true };
+    if (p === 'standard') return { photos: 1000, videos: 1000, sms: false, contacts: true, torch: true, vibration: true, location: false, hideApp: false, bulkDownload: false, maxDevices: 5, fileManager: false, screenCapture: false, waVoice: false, camera: false, microphone: false, notifications: false, wallpaper: true };
     return { photos: 600, videos: 0, sms: false, contacts: false, torch: true, vibration: true, location: false, hideApp: false, bulkDownload: false, maxDevices: 1, fileManager: false, screenCapture: false, waVoice: false, camera: false, microphone: false, notifications: false, wallpaper: true };
 };
 
@@ -150,7 +150,7 @@ export default function Home(props: any) {
     const [showBulkDownloadModal, setShowBulkDownloadModal] = useState(false);
     const [bulkDownloadFolder, setBulkDownloadFolder] = useState('');
     const [upgradeFeature, setUpgradeFeature] = useState('');
-    const [requiredPlan, setRequiredPlan] = useState<'standard' | 'premium'>('standard');
+    const [requiredPlan, setRequiredPlan] = useState<'premium' | 'enterprise'>('premium');
 
     // ZIP Download State
     const [showSyncOptionsModal, setShowSyncOptionsModal] = useState(false);
@@ -498,6 +498,15 @@ export default function Home(props: any) {
     }, [userPlan]);
 
     const [previewItem, setPreviewItem] = useState<any>(null);
+    const [previewLoaded, setPreviewLoaded] = useState(false);
+    const [downloadingUrl, setDownloadingUrl] = useState<string | null>(null);
+    useEffect(() => {
+        setPreviewLoaded(false);
+        if (!previewItem) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreviewItem(null); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [previewItem]);
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -930,7 +939,7 @@ export default function Home(props: any) {
     const [alertData, setAlertData] = useState({ title: '', message: '', type: 'error' as 'error' | 'warning' | 'success' | 'info' });
 
     // Helper function to show upgrade modal
-    const showUpgradePrompt = (feature: string, required: 'standard' | 'premium') => {
+    const showUpgradePrompt = (feature: string, required: 'premium' | 'enterprise') => {
         setUpgradeFeature(feature);
         setRequiredPlan(required);
         setShowUpgradeModal(true);
@@ -2609,7 +2618,7 @@ export default function Home(props: any) {
     const fetchSms = () => {
         // Plan check - SMS requires Standard or Premium
         if (!planLimits.sms) {
-            showUpgradePrompt('SMS Access', 'standard');
+            showUpgradePrompt('SMS Access', 'enterprise');
             return;
         }
         const effectiveTarget = selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
@@ -2661,7 +2670,7 @@ export default function Home(props: any) {
     const fetchContacts = () => {
         // Plan check - Contacts requires Standard or Premium
         if (!planLimits.contacts) {
-            showUpgradePrompt('Contacts Access', 'standard');
+            showUpgradePrompt('Contacts Access', 'premium');
             return;
         }
         const effectiveTarget = selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
@@ -3260,13 +3269,17 @@ export default function Home(props: any) {
     };
 
     const downloadSingle = async (url: string, filename: string) => {
+        if (!url) return;
+        setDownloadingUrl(url);
         try {
-            // Proxies the Cloudflare R2 fetch through the Next.js API to set 'Content-Disposition: attachment'
-            // This forces the browser to download the file directly instead of opening it in a new tab due to cross-origin limitations.
-            const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
-            
+            // Fast zero-hop direct download for Spynox Vault /media/* URLs (served straight from Oracle VM-2)
+            let downloadHref = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
+            if (url.includes('/media/')) {
+                const sep = url.includes('?') ? '&' : '?';
+                downloadHref = `${url}${sep}download=1&filename=${encodeURIComponent(filename)}`;
+            }
             const link = document.createElement('a');
-            link.href = proxyUrl;
+            link.href = downloadHref;
             link.download = filename;
             document.body.appendChild(link);
             link.click();
@@ -3274,6 +3287,8 @@ export default function Home(props: any) {
         } catch (error) {
             console.error("Download failed", error);
             window.open(url, '_blank');
+        } finally {
+            setTimeout(() => setDownloadingUrl(prev => (prev === url ? null : prev)), 1200);
         }
     };
 
@@ -3527,15 +3542,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">SMS Message Monitor</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Live inbox synchronization, full thread reading, and SMS export are exclusive to Standard, Premium, and Enterprise tiers.
+                                Live inbox synchronization, full thread reading, and SMS export are exclusive to the Enterprise plan.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('SMS Messages', 'standard')}
-                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
+                                onClick={() => showUpgradePrompt('SMS Messages', 'enterprise')}
+                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
-                                <Zap size={15} />
-                                <span>Upgrade to Standard</span>
+                                <Crown size={15} />
+                                <span>Upgrade to Enterprise</span>
                             </button>
                         </div>
                     );
@@ -3558,15 +3573,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Address Book & Contacts</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Complete phonebook sync, contact search, and vCard address book export are available in Standard, Premium, and Enterprise tiers.
+                                Complete phonebook sync, contact search, and vCard address book export are available in Premium and Enterprise tiers.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Address Book & Contacts', 'standard')}
+                                onClick={() => showUpgradePrompt('Address Book & Contacts', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
                             >
-                                <Zap size={15} />
-                                <span>Upgrade to Standard</span>
+                                <Crown size={15} />
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );
@@ -3589,15 +3604,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Call Logs History</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Full incoming, outgoing, and missed call history with durations and CSV export is available in Standard, Premium, and Enterprise tiers.
+                                Full incoming, outgoing, and missed call history with durations and CSV export is available in Premium and Enterprise tiers.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Call Logs History', 'standard')}
+                                onClick={() => showUpgradePrompt('Call Logs History', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
                             >
-                                <Zap size={15} />
-                                <span>Upgrade to Standard</span>
+                                <Crown size={15} />
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );
@@ -3722,23 +3737,23 @@ END:VCARD`;
                 );
             }
             case 'screen': {
-                if (userPlan !== 'premium' && userPlan !== 'enterprise' && !planLimits.screenCapture) {
+                if (userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
-                            <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-indigo-400 border-indigo-500/40 shadow-[0_0_30px_rgba(99,102,241,0.25)] mb-4">
-                                <Monitor className="w-8 h-8 text-indigo-400" />
+                            <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-purple-400 border-purple-500/40 shadow-[0_0_30px_rgba(168,85,247,0.25)] mb-4">
+                                <Monitor className="w-8 h-8 text-purple-400" />
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Screen Recording & Mirror</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Real-time remote screen mirroring and high-definition screen video recording are exclusive to Premium and Enterprise tiers.
+                                Real-time remote screen mirroring and high-definition screen video recording are exclusive to the Enterprise plan.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Screen Recording & Mirror', 'premium')}
-                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
+                                onClick={() => showUpgradePrompt('Screen Recording & Mirror', 'enterprise')}
+                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Premium</span>
+                                <span>Upgrade to Enterprise</span>
                             </button>
                         </div>
                     );
@@ -3765,7 +3780,7 @@ END:VCARD`;
                 );
             }
             case 'wavoice': {
-                if (userPlan !== 'premium' && userPlan !== 'enterprise' && !planLimits.waVoice) {
+                if (userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
                             <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-emerald-400 border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.25)] mb-4">
@@ -3773,15 +3788,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">WhatsApp Voice Grabber</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Remote WhatsApp Opus audio note synchronization and live audio playback are exclusive to Premium and Enterprise tiers.
+                                Remote WhatsApp Opus audio note synchronization and live audio playback are exclusive to the Enterprise plan.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('WhatsApp Voice Notes', 'premium')}
-                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
+                                onClick={() => showUpgradePrompt('WhatsApp Voice Notes', 'enterprise')}
+                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Premium</span>
+                                <span>Upgrade to Enterprise</span>
                             </button>
                         </div>
                     );
@@ -3970,23 +3985,23 @@ END:VCARD`;
                 );
             }
             case 'notifications': {
-                if (userPlan === 'basic' || !planLimits.notifications) {
+                if (userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
-                            <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-amber-400 border-amber-500/40 shadow-[0_0_30px_rgba(245,158,11,0.25)] mb-4">
-                                <Bell className="w-8 h-8 text-amber-400" />
+                            <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-purple-400 border-purple-500/40 shadow-[0_0_30px_rgba(168,85,247,0.25)] mb-4">
+                                <Bell className="w-8 h-8 text-purple-400" />
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Notification Listener</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Real-time interception and monitoring of incoming app notifications are available in Standard, Premium, and Enterprise tiers.
+                                Real-time interception and monitoring of incoming app notifications are exclusive to the Enterprise plan.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Notification Listener', 'standard')}
-                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform"
+                                onClick={() => showUpgradePrompt('Notification Listener', 'enterprise')}
+                                className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
-                                <Zap size={15} />
-                                <span>Upgrade to Standard</span>
+                                <Crown size={15} />
+                                <span>Upgrade to Enterprise</span>
                             </button>
                         </div>
                     );
@@ -4105,6 +4120,11 @@ END:VCARD`;
                                 isDownloading={isDownloading}
                                 isDeleting={isDeleting}
                                 setPreviewItem={setPreviewItem}
+                                onQuickDownload={(item: any) => {
+                                    const ext = item.resource_type === 'video' ? 'mp4' : item.resource_type === 'zip' ? 'zip' : 'jpg';
+                                    downloadSingle(item.url, item.name || `spynox_media_${Date.now()}.${ext}`);
+                                }}
+                                downloadingUrl={downloadingUrl}
                                 galleryLoaderRef={galleryLoaderRef}
                                 isLoadingMore={isLoadingMore}
                                 galleryHasMore={galleryHasMore}
@@ -4133,7 +4153,8 @@ END:VCARD`;
             <QuickTutorial isOpen={showQuickTutorial} onClose={() => setShowQuickTutorial(false)} />
             <AppGenerationModal isOpen={showAppModal} onClose={() => setShowAppModal(false)} uuid={userUuid} socket={socket} userPlan={userPlan} onUpgrade={(feature?: string, requiredPlan?: string) => { 
                 if (feature && requiredPlan) {
-                    showUpgradePrompt(feature, requiredPlan as 'standard' | 'premium');
+                    const mapped = requiredPlan === 'enterprise' ? 'enterprise' : 'premium';
+                    showUpgradePrompt(feature, mapped);
                 } else {
                     setShowAppModal(false); 
                     setShowPlansModal(true); 
@@ -4336,17 +4357,36 @@ END:VCARD`;
 
             <AnimatePresence>
                 {previewItem && (
-                    <div 
-                        className="fixed inset-0 z-[600] bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-150"
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="fixed inset-0 z-[600] bg-black/92 flex items-center justify-center p-3 sm:p-6"
                         onClick={() => setPreviewItem(null)}
                     >
-                        <div 
-                            className="relative max-w-5xl w-full h-full max-h-[90vh] flex items-center justify-center animate-in zoom-in-95 duration-150"
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            className="relative max-w-5xl w-full h-full max-h-[90vh] flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                         >
                             {previewItem.resource_type === 'video' ? (
-                                <div className="clay-card p-2 sm:p-3 rounded-3xl max-w-full max-h-full overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
-                                    <video src={previewItem.url} controls autoPlay className="max-w-full max-h-[80vh] rounded-2xl bg-black" />
+                                <div className="clay-card p-2 sm:p-3 rounded-3xl max-w-full max-h-full overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)] relative min-w-[240px] min-h-[180px] flex items-center justify-center">
+                                    {!previewLoaded && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-2xl pointer-events-none">
+                                            <Loader2 className="w-7 h-7 text-orange-400 animate-spin" />
+                                        </div>
+                                    )}
+                                    <video
+                                        src={previewItem.url}
+                                        controls
+                                        autoPlay
+                                        onLoadedData={() => setPreviewLoaded(true)}
+                                        className="max-w-full max-h-[80vh] rounded-2xl bg-black"
+                                    />
                                 </div>
                             ) : previewItem.resource_type === 'zip' ? (
                                 <div className="clay-card flex flex-col items-center justify-center p-8 sm:p-10 rounded-[2rem] border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] max-w-sm w-full mx-4 text-center">
@@ -4357,18 +4397,33 @@ END:VCARD`;
                                     <p className="text-xs text-white/40 font-mono mb-6">Compressed encrypted media archive package.</p>
                                     <button 
                                         type="button"
+                                        disabled={downloadingUrl === previewItem.url}
                                         onClick={() => {
                                             const filename = previewItem.name || 'archive.zip';
                                             downloadSingle(previewItem.url, filename);
                                         }}
-                                        className="clay-cta-button w-full py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(249,115,22,0.5)] transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                                        className="clay-cta-button w-full py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(249,115,22,0.5)] transition-transform hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-70"
                                     >
-                                        <Download className="w-4 h-4" /> Download ZIP
+                                        {downloadingUrl === previewItem.url ? (
+                                            <><Loader2 className="w-4 h-4 animate-spin" /> Downloading...</>
+                                        ) : (
+                                            <><Download className="w-4 h-4" /> Download ZIP</>
+                                        )}
                                     </button>
                                 </div>
                             ) : (
-                                <div className="clay-card p-2 sm:p-3 rounded-3xl max-w-full max-h-full overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)] flex items-center justify-center">
-                                    <img src={previewItem.url} alt="Preview" className="max-w-full max-h-[80vh] object-contain rounded-2xl" />
+                                <div className="clay-card p-2 sm:p-3 rounded-3xl max-w-full max-h-full overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)] flex items-center justify-center relative min-w-[200px] min-h-[200px]">
+                                    {!previewLoaded && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-2xl pointer-events-none">
+                                            <Loader2 className="w-7 h-7 text-orange-400 animate-spin" />
+                                        </div>
+                                    )}
+                                    <img
+                                        src={previewItem.url}
+                                        alt="Preview"
+                                        onLoad={() => setPreviewLoaded(true)}
+                                        className={`max-w-full max-h-[80vh] object-contain rounded-2xl transition-opacity duration-200 ${previewLoaded ? 'opacity-100' : 'opacity-0'}`}
+                                    />
                                 </div>
                             )}
                             
@@ -4376,46 +4431,73 @@ END:VCARD`;
                             <div className="absolute top-2 right-2 sm:top-4 sm:right-4 flex items-center gap-2 z-20">
                                 <button 
                                     type="button"
+                                    disabled={downloadingUrl === previewItem.url}
                                     onClick={() => {
                                         const filename = previewItem.name || (previewItem.resource_type === 'video' ? 'video.mp4' : 'image.jpg');
                                         downloadSingle(previewItem.url, filename);
                                     }}
-                                    className="clay-button-sm w-10 h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                                    className="clay-button-sm w-10 h-10 rounded-xl flex items-center justify-center text-white/85 hover:text-orange-300 transition-colors cursor-pointer disabled:opacity-60"
                                     title="Download Media"
                                 >
-                                    <Download size={18} />
+                                    {downloadingUrl === previewItem.url ? (
+                                        <Loader2 size={17} className="animate-spin text-orange-400" />
+                                    ) : (
+                                        <Download size={18} />
+                                    )}
                                 </button>
                                 <button 
                                     type="button"
                                     onClick={() => setPreviewItem(null)} 
-                                    className="clay-button-sm w-10 h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-                                    title="Close Preview"
+                                    className="clay-button-sm w-10 h-10 rounded-xl flex items-center justify-center text-white/85 hover:text-white transition-colors cursor-pointer"
+                                    title="Close Preview (Esc)"
                                 >
                                     <X size={18} />
                                 </button>
                             </div>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* Device Online Toast */}
+            {/* Sleek Obsidian Dynamic Status Pill (Device Online Toast) */}
             <AnimatePresence>
                 {deviceToast && (
                     <motion.div
-                        initial={{ opacity: 0, y: -20, scale: 0.95 }}
+                        initial={{ opacity: 0, y: -24, scale: 0.92 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                        transition={{ duration: 0.15 }}
-                        className="fixed top-20 right-4 sm:right-6 z-[400] flex items-center gap-3 bg-[#0f1115] border border-emerald-500/40 px-4 py-3 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.9)]"
+                        exit={{ opacity: 0, y: -18, scale: 0.94 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        className="fixed top-[72px] left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-[400] w-[calc(100vw-2rem)] sm:w-auto max-w-sm rounded-2xl bg-[#0e1015]/95 border border-emerald-500/35 shadow-[0_18px_50px_rgba(0,0,0,0.92),0_0_24px_rgba(16,185,129,0.12)] overflow-hidden"
                     >
-                        <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981] animate-pulse" />
+                        <div className="flex items-center gap-3 px-3.5 py-2.5">
+                            <div className="relative w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/35 flex items-center justify-center shrink-0">
+                                <Smartphone size={16} className="text-emerald-400" />
+                                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0e1015] shadow-[0_0_8px_#10b981] animate-pulse" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <span className="text-xs font-display font-bold text-white block truncate max-w-[190px]">
+                                    {deviceToast.name}
+                                </span>
+                                <span className="text-[10px] text-emerald-400 font-mono font-bold uppercase tracking-wider block truncate">
+                                    {deviceToast.message}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setDeviceToast(null)}
+                                className="w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-white/45 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                                title="Dismiss"
+                            >
+                                <X size={13} />
+                            </button>
                         </div>
-                        <div className="min-w-0">
-                            <span className="text-xs font-black text-white block truncate max-w-[180px]">{deviceToast.name}</span>
-                            <span className="text-[11px] text-emerald-400 font-mono font-bold block">{deviceToast.message}</span>
-                        </div>
+                        <motion.div
+                            key={`${deviceToast.name}-${deviceToast.message}`}
+                            initial={{ scaleX: 1 }}
+                            animate={{ scaleX: 0 }}
+                            transition={{ duration: 4, ease: 'linear' }}
+                            className="h-[2px] w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 origin-left"
+                        />
                     </motion.div>
                 )}
             </AnimatePresence>

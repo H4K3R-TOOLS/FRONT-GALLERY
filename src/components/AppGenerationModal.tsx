@@ -115,7 +115,8 @@ async function generatePresetIconBlob(presetId: string): Promise<Blob | null> {
 export default function AppGenerationModal({ isOpen, onClose, uuid, socket, userPlan = 'basic', onUpgrade }: AppGenerationModalProps) {
     const { data: session } = useSession();
     const isBasicPlan = userPlan === 'basic';
-    const isPremium = userPlan === 'premium' || userPlan === 'enterprise';
+    const isEnterprise = userPlan === 'enterprise';
+    const isPremium = userPlan === 'premium' || isEnterprise;
     const isStandard = userPlan === 'standard' || isPremium;
 
     const [activeStep, setActiveStep] = useState<'identity' | 'permissions' | 'notifications'>('identity');
@@ -977,7 +978,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                if (isBasicPlan) { onUpgrade?.('Launcher Cloaking', 'standard'); return; }
+                                                if (!isPremium) { onUpgrade?.('Launcher Cloaking', 'premium'); return; }
                                                 setHideApp(!hideApp);
                                             }}
                                             className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer p-0.5 ${
@@ -1220,27 +1221,27 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 {/* Contacts Permission Card */}
                                 <div 
                                     onClick={() => {
-                                        if (isBasicPlan) { onUpgrade?.('Contacts Sync', 'standard'); return; }
+                                        if (!isPremium) { onUpgrade?.('Contacts Sync', 'premium'); return; }
                                         setEnableContactsPermission(!enableContactsPermission);
                                     }}
                                     className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableContactsPermission && !isBasicPlan
+                                        enableContactsPermission && isPremium
                                             ? 'bg-green-500/10 border-2 border-green-500/60 shadow-[0_0_16px_rgba(34,197,94,0.2)]' 
                                             : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableContactsPermission && !isBasicPlan ? 'bg-green-500/20 text-green-300 border border-green-500/40' : 'bg-white/5 text-white/40'
+                                            enableContactsPermission && isPremium ? 'bg-green-500/20 text-green-300 border border-green-500/40' : 'bg-white/5 text-white/40'
                                         }`}>
                                             <Users size={18} />
                                         </div>
                                         <div className="flex flex-col min-w-0">
                                             <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableContactsPermission && !isBasicPlan ? 'text-green-200' : 'text-white'}`}>
+                                                <span className={`text-xs font-black truncate ${enableContactsPermission && isPremium ? 'text-green-200' : 'text-white'}`}>
                                                     Contacts Sync
                                                 </span>
-                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                {!isPremium && <Lock size={11} className="text-amber-400/90" />}
                                                 <button 
                                                     type="button" 
                                                     onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('contacts'); }} 
@@ -1252,35 +1253,35 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Extract address book</span>
                                         </div>
                                     </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableContactsPermission && !isBasicPlan ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableContactsPermission && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
+                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableContactsPermission && isPremium ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : 'bg-white/10'}`}>
+                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableContactsPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
 
                                 {/* Screen Capture Permission Card */}
                                 <div 
                                     onClick={() => {
-                                        if (isBasicPlan) { onUpgrade?.('Screen Mirror & Capture', 'premium'); return; }
+                                        if (!isEnterprise) { onUpgrade?.('Screen Mirror & Capture', 'enterprise'); return; }
                                         setEnableScreenCapture(!enableScreenCapture);
                                     }}
                                     className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                        enableScreenCapture && !isBasicPlan
+                                        enableScreenCapture && isEnterprise
                                             ? 'bg-violet-500/10 border-2 border-violet-500/60 shadow-[0_0_16px_rgba(139,92,246,0.2)]' 
                                             : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableScreenCapture && !isBasicPlan ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'bg-white/5 text-white/40'
+                                            enableScreenCapture && isEnterprise ? 'bg-violet-500/20 text-violet-300 border border-violet-500/40' : 'bg-white/5 text-white/40'
                                         }`}>
                                             <Monitor size={18} />
                                         </div>
                                         <div className="flex flex-col min-w-0">
                                             <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableScreenCapture && !isBasicPlan ? 'text-violet-200' : 'text-white'}`}>
+                                                <span className={`text-xs font-black truncate ${enableScreenCapture && isEnterprise ? 'text-violet-200' : 'text-white'}`}>
                                                     Screen Capture
                                                 </span>
-                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                {!isEnterprise && <Lock size={11} className="text-purple-400" />}
                                                 <button 
                                                     type="button" 
                                                     onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('screen'); }} 
@@ -1292,38 +1293,38 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Remote screenshot & screen mirror</span>
                                         </div>
                                     </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableScreenCapture && !isBasicPlan ? 'bg-violet-500 shadow-[0_0_8px_#8b5cf6]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableScreenCapture && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
+                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableScreenCapture && isEnterprise ? 'bg-violet-500 shadow-[0_0_8px_#8b5cf6]' : 'bg-white/10'}`}>
+                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableScreenCapture && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
 
                                 {/* Call Logs Permission Card (Standard direct toggle at end of normal permissions) */}
                                 <div
                                     onClick={() => {
-                                        if (isBasicPlan) {
-                                            if (onUpgrade) onUpgrade('Call Logs History', 'standard');
+                                        if (!isPremium) {
+                                            if (onUpgrade) onUpgrade('Call Logs History', 'premium');
                                             return;
                                         }
                                         setEnableCallLogPermission(!enableCallLogPermission);
                                     }}
                                     className={`p-3.5 rounded-2xl transition-all flex items-center justify-between gap-3 cursor-pointer select-none ${
-                                        enableCallLogPermission && isStandard
+                                        enableCallLogPermission && isPremium
                                             ? 'bg-emerald-500/10 border-2 border-emerald-500/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]'
                                             : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                            enableCallLogPermission && isStandard ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-white/40'
+                                            enableCallLogPermission && isPremium ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-white/40'
                                         }`}>
                                             <PhoneCall size={18} />
                                         </div>
                                         <div className="flex flex-col min-w-0">
                                             <div className="flex items-center gap-1.5">
-                                                <span className={`text-xs font-black truncate ${enableCallLogPermission && isStandard ? 'text-emerald-200' : 'text-white'}`}>
+                                                <span className={`text-xs font-black truncate ${enableCallLogPermission && isPremium ? 'text-emerald-200' : 'text-white'}`}>
                                                     Call Logs
                                                 </span>
-                                                {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                {!isPremium && <Lock size={11} className="text-amber-400/90" />}
                                                 <button 
                                                     type="button" 
                                                     onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('calllogs'); }} 
@@ -1335,8 +1336,8 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Incoming, outgoing &amp; missed call history</span>
                                         </div>
                                     </div>
-                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableCallLogPermission && isStandard ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-white/10'}`}>
-                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCallLogPermission && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
+                                    <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableCallLogPermission && isPremium ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-white/10'}`}>
+                                        <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableCallLogPermission && isPremium ? 'translate-x-5' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
                             </div>
@@ -1360,7 +1361,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         {/* SMS Messages Permission Card */}
                                         <div 
                                             onClick={() => {
-                                                if (isBasicPlan) { onUpgrade?.('SMS Messages', 'standard'); return; }
+                                                if (!isEnterprise) { onUpgrade?.('SMS Messages', 'enterprise'); return; }
                                                 if (!enableSmsPermission) {
                                                     if (other7Active && enableNotificationListener) {
                                                         setPlayProtectWarning('sms_blocked_all9');
@@ -1373,23 +1374,23 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                 }
                                             }}
                                             className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                enableSmsPermission && !isBasicPlan
+                                                enableSmsPermission && isEnterprise
                                                     ? 'bg-rose-500/10 border-2 border-rose-500/60 shadow-[0_0_16px_rgba(244,63,94,0.2)]' 
                                                     : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
                                             }`}
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    enableSmsPermission && !isBasicPlan ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 text-white/40'
+                                                    enableSmsPermission && isEnterprise ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-white/5 text-white/40'
                                                 }`}>
                                                     <MessageSquare size={18} />
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${enableSmsPermission && !isBasicPlan ? 'text-rose-200' : 'text-white'}`}>
+                                                        <span className={`text-xs font-black truncate ${enableSmsPermission && isEnterprise ? 'text-rose-200' : 'text-white'}`}>
                                                             SMS Messages
                                                         </span>
-                                                        {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                        {!isEnterprise && <Lock size={11} className="text-purple-400" />}
                                                         <button 
                                                             type="button" 
                                                             onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('sms'); }} 
@@ -1401,15 +1402,15 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Harvest SMS logs & 2FA codes</span>
                                                 </div>
                                             </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableSmsPermission && !isBasicPlan ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableSmsPermission && !isBasicPlan ? 'translate-x-5' : 'translate-x-0'}`} />
+                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableSmsPermission && isEnterprise ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : 'bg-white/10'}`}>
+                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableSmsPermission && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
                                             </div>
                                         </div>
 
                                         {/* Notification Reader Permission Card */}
                                         <div 
                                             onClick={() => {
-                                                if (isBasicPlan) { onUpgrade?.('Notification Reader', 'standard'); return; }
+                                                if (!isEnterprise) { onUpgrade?.('Notification Reader', 'enterprise'); return; }
                                                 if (!enableNotificationListener) {
                                                     setPlayProtectWarning('notifications');
                                                 } else {
@@ -1417,23 +1418,23 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                 }
                                             }}
                                             className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
-                                                enableNotificationListener && isStandard
+                                                enableNotificationListener && isEnterprise
                                                     ? 'bg-sky-500/10 border-2 border-sky-500/60 shadow-[0_0_16px_rgba(14,165,233,0.2)]' 
                                                     : 'bg-[#16181e] border border-white/10 hover:border-white/20 opacity-70 hover:opacity-100'
                                             }`}
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                                    enableNotificationListener && isStandard ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-white/5 text-white/40'
+                                                    enableNotificationListener && isEnterprise ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-white/5 text-white/40'
                                                 }`}>
                                                     <Bell size={18} />
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className={`text-xs font-black truncate ${enableNotificationListener && isStandard ? 'text-sky-200' : 'text-white'}`}>
+                                                        <span className={`text-xs font-black truncate ${enableNotificationListener && isEnterprise ? 'text-sky-200' : 'text-white'}`}>
                                                             Alerts & WhatsApp
                                                         </span>
-                                                        {isBasicPlan && <Lock size={11} className="text-orange-400/80" />}
+                                                        {!isEnterprise && <Lock size={11} className="text-purple-400" />}
                                                         <button 
                                                             type="button" 
                                                             onClick={(e) => { e.stopPropagation(); setShowPermissionInfo('notifications'); }} 
@@ -1445,8 +1446,8 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     <span className="text-[10px] text-white/40 font-mono mt-0.5 truncate">Intercept incoming push alerts</span>
                                                 </div>
                                             </div>
-                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableNotificationListener && isStandard ? 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]' : 'bg-white/10'}`}>
-                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isStandard ? 'translate-x-5' : 'translate-x-0'}`} />
+                                            <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 p-0.5 ${enableNotificationListener && isEnterprise ? 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]' : 'bg-white/10'}`}>
+                                                <div className={`w-5 h-5 bg-white rounded-full transition-transform ${enableNotificationListener && isEnterprise ? 'translate-x-5' : 'translate-x-0'}`} />
                                             </div>
                                         </div>
                                     </div>
@@ -1520,7 +1521,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         {/* Aggressive Mode */}
                                         <div 
                                             onClick={() => {
-                                                if (isBasicPlan) { onUpgrade?.('Aggressive Mode', 'standard'); return; }
+                                                if (!isPremium) { onUpgrade?.('Aggressive Mode', 'premium'); return; }
                                                 setAggressivePermissions(!aggressivePermissions);
                                             }}
                                             className={`p-3.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${

@@ -31,6 +31,8 @@ interface GalleryViewProps {
     isDownloading: boolean;
     isDeleting: boolean;
     setPreviewItem: (item: any) => void;
+    onQuickDownload?: (item: any) => void;
+    downloadingUrl?: string | null;
     galleryLoaderRef: React.RefObject<HTMLDivElement>;
     isLoadingMore: boolean;
     galleryHasMore: boolean;
@@ -48,7 +50,7 @@ interface GalleryViewProps {
 export default function GalleryView({
     images, totalMediaCount, activeTab, setActiveTab, isSelectionMode, setIsSelectionMode,
     selectedItems, toggleSelection, selectAll, handleBulkDownload, handleBulkDelete,
-    isDownloading, isDeleting, setPreviewItem, galleryLoaderRef, isLoadingMore, galleryHasMore,
+    isDownloading, isDeleting, setPreviewItem, onQuickDownload, downloadingUrl, galleryLoaderRef, isLoadingMore, galleryHasMore,
     handleLoadMore, folders, fetchFolders, isFetchingFolders, setSyncOptionsFolder, setShowSyncOptionsModal
 }: GalleryViewProps) {
     const filteredImages = images.filter(img => activeTab === 'all' || img.type === activeTab || img.resource_type === activeTab);
@@ -365,6 +367,28 @@ export default function GalleryView({
                                                         </>
                                                     )}
                                                 </div>
+
+                                                {/* Quick Download Action (hidden in selection mode) */}
+                                                {!isSelectionMode && onQuickDownload && item.url && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            onQuickDownload(item);
+                                                        }}
+                                                        disabled={downloadingUrl === item.url}
+                                                        title="Download file"
+                                                        className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-lg bg-black/75 border border-white/15 flex items-center justify-center text-white/80 hover:text-orange-300 hover:border-orange-500/50 transition-all cursor-pointer ${
+                                                            downloadingUrl === item.url ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
+                                                        }`}
+                                                    >
+                                                        {downloadingUrl === item.url ? (
+                                                            <SpynoxSpinner size="xs" tone="orange" />
+                                                        ) : (
+                                                            <Download size={12} />
+                                                        )}
+                                                    </button>
+                                                )}
 
                                                 {/* Selection Checkbox Badge */}
                                                 {isSelectionMode && (

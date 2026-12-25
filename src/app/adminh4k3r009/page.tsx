@@ -1824,8 +1824,8 @@ export default function AdminPage() {
                         <div className="space-y-3.5">
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-2 mb-2">Select Tier</label>
-                                <div className="grid grid-cols-2 gap-2">
-                                    {(['basic', 'standard', 'premium', 'enterprise'] as const).map(plan => (
+                                <div className="grid grid-cols-3 gap-2">
+                                    {(['basic', 'premium', 'enterprise'] as const).map(plan => (
                                         <button
                                             key={plan}
                                             onClick={() => setNewPlan(plan)}
@@ -1835,17 +1835,14 @@ export default function AdminPage() {
                                                         ? 'bg-purple-600/30 text-purple-200 border-2 border-purple-500'
                                                         : plan === 'premium'
                                                             ? 'bg-amber-500/30 text-amber-200 border-2 border-amber-500'
-                                                            : plan === 'standard'
-                                                                ? 'bg-emerald-500/30 text-emerald-200 border-2 border-emerald-500'
-                                                                : 'bg-white/10 text-white border-2 border-white/40'
+                                                            : 'bg-white/10 text-white border-2 border-white/40'
                                                     : 'bg-surface text-fg-2 border border-white/5 hover:bg-white/5'
                                             }`}
                                         >
                                             {plan === 'enterprise' && <Building2 size={12} />}
                                             {plan === 'premium' && <Crown size={12} />}
-                                            {plan === 'standard' && <Zap size={12} />}
                                             {plan === 'basic' && <Package size={12} />}
-                                            <span>{plan}</span>
+                                            <span>{plan === 'enterprise' ? 'Ent. (40)' : plan}</span>
                                         </button>
                                     ))}
                                 </div>

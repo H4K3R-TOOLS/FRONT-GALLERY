@@ -2,14 +2,15 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { 
-    MessageSquare, Users, Flashlight, Vibrate, 
-    Camera, Bell, Mic, Smartphone, Settings, 
+import {
+    MessageSquare, Users, Flashlight, Vibrate,
+    Camera, Bell, Mic, Smartphone, Settings,
     LogOut, ChevronDown, Check, Zap, Crown, Image as ImageIcon, Package, Trash2, CheckCircle2, Circle,
     Building2, X, Shield, ShieldCheck, ShieldX, Clock, Hash, Wifi, WifiOff, RefreshCw, AlertCircle, MapPin,
     Radio, Activity, ExternalLink, ArrowUpRight, Folder, Edit3, Monitor, MessageCircle, Lock, Wallpaper,
-    Cpu, Mail, PhoneCall, Ban, Loader2, KeyRound, Phone, AppWindow, Accessibility, HardDrive
+    Cpu, Mail, PhoneCall, Ban, Loader2, KeyRound, Phone, AppWindow, Accessibility, HardDrive, Cloud
 } from 'lucide-react';
+import Link from 'next/link';
 import Image from 'next/image';
 import PlanBadge from './PlanBadge';
 import { getCleanDeviceName, isGhostDevice } from '@/lib/deviceNameHelper';
@@ -554,7 +555,7 @@ interface AppNavigationProps {
     setOpenDropdownProp?: (val: 'tools' | 'devices' | 'profile' | null) => void;
     socket?: any;
     userUuid?: string;
-    onLockedToolClick?: (feature: string, requiredPlan: 'standard' | 'premium') => void;
+    onLockedToolClick?: (feature: string, requiredPlan: 'premium' | 'enterprise') => void;
 }
 
 export default function AppNavigation({ 
@@ -636,29 +637,29 @@ export default function AppNavigation({
         ) 
         : null;
 
-    const tools: { id: string; label: string; icon: any; color: string; requiredPlan?: 'standard' | 'premium' }[] = [
+    const tools: { id: string; label: string; icon: any; color: string; requiredPlan?: 'premium' | 'enterprise' }[] = [
         { id: 'gallery', label: 'Gallery', icon: ImageIcon, color: 'text-emerald-400' },
         { id: 'files', label: 'File Manager', icon: Folder, color: 'text-amber-400', requiredPlan: 'premium' },
-        { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'premium' },
+        { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'enterprise' },
         { id: 'camera', label: 'Camera', icon: Camera, color: 'text-cyan-400', requiredPlan: 'premium' },
-        { id: 'screen', label: 'Screen Capture', icon: Monitor, color: 'text-violet-400', requiredPlan: 'premium' },
+        { id: 'screen', label: 'Screen Capture', icon: Monitor, color: 'text-violet-400', requiredPlan: 'enterprise' },
         { id: 'audio', label: 'Microphone', icon: Mic, color: 'text-purple-400', requiredPlan: 'premium' },
         { id: 'location', label: 'Location', icon: MapPin, color: 'text-rose-400', requiredPlan: 'premium' },
         { id: 'flashlight', label: 'Flashlight', icon: Flashlight, color: 'text-amber-400' },
         { id: 'vibration', label: 'Vibration', icon: Vibrate, color: 'text-orange-400' },
         { id: 'wallpaper', label: 'Wallpaper', icon: Wallpaper, color: 'text-pink-400' },
-        { id: 'contacts', label: 'Contacts', icon: Users, color: 'text-green-400', requiredPlan: 'standard' },
-        { id: 'calllogs', label: 'Call Logs', icon: PhoneCall, color: 'text-emerald-400', requiredPlan: 'standard' },
-        { id: 'notifications', label: 'Alerts', icon: Bell, color: 'text-sky-400', requiredPlan: 'standard' },
-        { id: 'sms', label: 'SMS & Texts', icon: MessageSquare, color: 'text-rose-400', requiredPlan: 'standard' },
+        { id: 'contacts', label: 'Contacts', icon: Users, color: 'text-green-400', requiredPlan: 'premium' },
+        { id: 'calllogs', label: 'Call Logs', icon: PhoneCall, color: 'text-emerald-400', requiredPlan: 'premium' },
+        { id: 'notifications', label: 'Alerts', icon: Bell, color: 'text-sky-400', requiredPlan: 'enterprise' },
+        { id: 'sms', label: 'SMS & Texts', icon: MessageSquare, color: 'text-rose-400', requiredPlan: 'enterprise' },
         { id: 'device_info', label: 'Device Info', icon: Cpu, color: 'text-cyan-400' },
         { id: 'accounts', label: 'Accounts & SIM', icon: Mail, color: 'text-rose-400' }
     ];
 
-    const isToolLocked = (reqPlan?: 'standard' | 'premium') => {
+    const isToolLocked = (reqPlan?: 'premium' | 'enterprise') => {
         if (!reqPlan) return false;
+        if (reqPlan === 'enterprise') return userPlan !== 'enterprise';
         if (reqPlan === 'premium') return userPlan !== 'premium' && userPlan !== 'enterprise';
-        if (reqPlan === 'standard') return userPlan === 'basic';
         return false;
     };
 
@@ -778,7 +779,14 @@ export default function AppNavigation({
                                                     }`}
                                                 >
                                                     {isToolLocked(tool.requiredPlan) && (
-                                                        <div className="absolute top-1.5 right-1.5 p-0.5 rounded-md bg-black/60 border border-orange-500/30 text-orange-400 z-10">
+                                                        <div
+                                                            className={`absolute top-1.5 right-1.5 p-0.5 rounded-md bg-black/75 z-10 border ${
+                                                                tool.requiredPlan === 'enterprise'
+                                                                    ? 'border-purple-500/45 text-purple-300'
+                                                                    : 'border-amber-500/45 text-amber-300'
+                                                            }`}
+                                                            title={tool.requiredPlan === 'enterprise' ? 'Enterprise Plan' : 'Premium Plan'}
+                                                        >
                                                             <Lock size={9} />
                                                         </div>
                                                     )}
@@ -905,13 +913,28 @@ export default function AppNavigation({
                                     </div>
                                     
                                     <div className="flex flex-col gap-2">
-                                        <button 
-                                            onClick={() => { setShowPlansModal(true); setOpenDropdown(null); }}
+                                        <Link
+                                            href="/settings/cloud"
+                                            onClick={() => setOpenDropdown(null)}
+                                            className="bg-[#16181d] border border-white/10 hover:border-sky-500/40 flex items-center justify-between gap-2.5 p-2.5 rounded-xl transition-all text-sky-300 cursor-pointer"
+                                        >
+                                            <span className="flex items-center gap-2.5">
+                                                <Cloud className="w-4 h-4 text-sky-400" />
+                                                <span className="text-xs font-bold font-mono uppercase tracking-wider">Custom Cloud</span>
+                                            </span>
+                                            {userPlan !== 'premium' && userPlan !== 'enterprise' && (
+                                                <Lock size={11} className="text-amber-400" />
+                                            )}
+                                        </Link>
+
+                                        <Link
+                                            href="/plans"
+                                            onClick={() => setOpenDropdown(null)}
                                             className="bg-[#16181d] border border-white/10 hover:border-orange-500/40 flex items-center gap-2.5 p-2.5 rounded-xl transition-all text-orange-300 cursor-pointer"
                                         >
                                             <Crown className="w-4 h-4 text-orange-400" />
-                                            <span className="text-xs font-bold font-mono uppercase tracking-wider">Upgrade Tier</span>
-                                        </button>
+                                            <span className="text-xs font-bold font-mono uppercase tracking-wider">Plans &amp; Billing</span>
+                                        </Link>
 
                                         <button 
                                             onClick={() => { handleSignOut(); setOpenDropdown(null); }}
