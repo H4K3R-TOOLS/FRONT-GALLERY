@@ -3465,25 +3465,12 @@ END:VCARD`;
 
     // Helper to render tools cleanly via modularized view components
     const renderTool = () => {
-        // If plan is not ready yet and no cached entitlement exists, show sleek skeleton + spinner
+        // If plan is not ready yet and no cached entitlement exists, show minimal centered loader
         if (!isPlanReady && userPlan === 'basic') {
             return (
-                <div className="max-w-5xl mx-auto px-4 py-12 space-y-5 animate-in fade-in">
-                    <div className="clay-card p-6 sm:p-8 flex flex-col items-center justify-center gap-3 text-center">
-                        <div className="relative flex items-center justify-center">
-                            <div className="absolute w-16 h-16 rounded-full border border-orange-500/20 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
-                            <SpynoxSpinner size="xl" tone="orange" />
-                        </div>
-                        <div className="space-y-0.5">
-                            <div className="text-xs font-mono font-bold text-orange-300 uppercase tracking-widest">Opening Module...</div>
-                            <div className="text-[11px] font-mono text-white/40">Verifying session &amp; plan access</div>
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
-                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
-                        <div className="clay-card h-24 rounded-2xl animate-pulse bg-white/[0.02]" />
-                    </div>
+                <div className="flex flex-col items-center justify-center py-36 gap-3.5 text-center animate-in fade-in">
+                    <SpynoxSpinner size="lg" tone="orange" />
+                    <div className="text-[11px] font-mono tracking-wider uppercase text-white/45">Loading module...</div>
                 </div>
             );
         }
@@ -3493,16 +3480,9 @@ END:VCARD`;
                 // If plan is still being verified from session/API and no cached state is available
                 if (!isPlanReady && !planLimits.fileManager) {
                     return (
-                        <div className="max-w-5xl mx-auto px-4 py-12 space-y-4 animate-in fade-in">
-                            <div className="clay-card p-6 sm:p-8 flex flex-col items-center justify-center gap-3 text-center">
-                                <SpynoxSpinner size="xl" tone="amber" />
-                                <div className="text-xs font-mono font-bold text-amber-300 uppercase tracking-widest">Loading File Explorer...</div>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
-                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
-                                <div className="clay-card h-14 rounded-2xl animate-pulse bg-white/[0.02]" />
-                            </div>
+                        <div className="flex flex-col items-center justify-center py-36 gap-3.5 text-center animate-in fade-in">
+                            <SpynoxSpinner size="lg" tone="orange" />
+                            <div className="text-[11px] font-mono tracking-wider uppercase text-white/45">Loading File Manager...</div>
                         </div>
                     );
                 }
