@@ -6,13 +6,13 @@ import { useSession } from 'next-auth/react';
 import {
     ArrowLeft, Cloud, ShieldCheck, Lock, CheckCircle2, AlertTriangle,
     Eye, EyeOff, Loader2, ExternalLink, Power, Trash2, RefreshCw,
-    Crown, Server, ChevronDown
+    Crown, Server, ChevronDown, Sparkles, Check, KeyRound, Zap
 } from 'lucide-react';
 import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
 
 type ProviderId = 'cloudinary' | 'cloudflare_r2' | 'backblaze_b2' | 'supabase';
 
-/* Authentic official brand vector logos for each BYOC cloud provider */
+/* Authentic official brand vector logos */
 function ProviderLogo({ id, className = 'w-5 h-5' }: { id: ProviderId; className?: string }) {
     switch (id) {
         case 'cloudinary':
@@ -22,10 +22,7 @@ function ProviderLogo({ id, className = 'w-5 h-5' }: { id: ProviderId; className
                         d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
                         fill="#3448C5"
                     />
-                    <path
-                        d="M12 8.5l-3.2 3.2h2.1v3.8h2.2v-3.8h2.1L12 8.5z"
-                        fill="#FFCC33"
-                    />
+                    <path d="M12 8.5l-3.2 3.2h2.1v3.8h2.2v-3.8h2.1L12 8.5z" fill="#FFCC33" />
                 </svg>
             );
         case 'cloudflare_r2':
@@ -73,10 +70,11 @@ function ProviderLogo({ id, className = 'w-5 h-5' }: { id: ProviderId; className
 interface ProviderMeta {
     id: ProviderId;
     name: string;
+    subtitle: string;
     freeQuota: string;
     accent: string;
+    glowBg: string;
     borderActive: string;
-    badgeBg: string;
     consoleUrl: string;
     steps: string[];
     fields: Array<{ key: string; label: string; placeholder: string; secret?: boolean }>;
@@ -86,15 +84,16 @@ const PROVIDERS: ProviderMeta[] = [
     {
         id: 'cloudinary',
         name: 'Cloudinary',
-        freeQuota: '25 GB',
+        subtitle: 'FAST IMAGE & VIDEO CDN',
+        freeQuota: '25 GB Free',
         accent: 'text-sky-400',
-        borderActive: 'border-sky-500/60 bg-sky-500/12',
-        badgeBg: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        glowBg: 'bg-sky-500/15',
+        borderActive: 'border-sky-400/55 bg-[#161922] shadow-[0_0_24px_rgba(56,189,248,0.18),6px_6px_18px_rgba(0,0,0,0.75)]',
         consoleUrl: 'https://console.cloudinary.com/settings/api-keys',
         steps: [
-            'Open Cloudinary Settings → API Keys.',
-            'Copy Cloud Name, API Key & API Secret.',
-            'Test connection & activate.',
+            'Open Cloudinary Dashboard → Settings → API Keys.',
+            'Copy your Cloud Name, API Key & API Secret.',
+            'Click Test to verify, then Activate to route uploads.',
         ],
         fields: [
             { key: 'cloudName', label: 'Cloud Name', placeholder: 'dxyz123ab' },
@@ -105,15 +104,16 @@ const PROVIDERS: ProviderMeta[] = [
     {
         id: 'cloudflare_r2',
         name: 'Cloudflare R2',
-        freeQuota: '10 GB',
+        subtitle: 'ZERO EGRESS S3 STORAGE',
+        freeQuota: '10 GB Free',
         accent: 'text-orange-400',
-        borderActive: 'border-orange-500/60 bg-orange-500/12',
-        badgeBg: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+        glowBg: 'bg-orange-500/15',
+        borderActive: 'border-orange-500/60 bg-[#161922] shadow-[0_0_24px_rgba(249,115,22,0.2),6px_6px_18px_rgba(0,0,0,0.75)]',
         consoleUrl: 'https://dash.cloudflare.com/',
         steps: [
             'Create an R2 bucket & enable Public R2.dev URL.',
             'Create an Object Read & Write API Token.',
-            'Paste Account ID, Bucket, URL & S3 keys.',
+            'Paste Account ID, Bucket, Public URL & S3 keys.',
         ],
         fields: [
             { key: 'accountId', label: 'Account ID', placeholder: '32-char hex ID' },
@@ -126,15 +126,16 @@ const PROVIDERS: ProviderMeta[] = [
     {
         id: 'backblaze_b2',
         name: 'Backblaze B2',
-        freeQuota: '10 GB',
+        subtitle: 'S3-COMPATIBLE OBJECT VAULT',
+        freeQuota: '10 GB Free',
         accent: 'text-rose-400',
-        borderActive: 'border-rose-500/60 bg-rose-500/12',
-        badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        glowBg: 'bg-rose-500/15',
+        borderActive: 'border-rose-500/55 bg-[#161922] shadow-[0_0_24px_rgba(244,63,94,0.18),6px_6px_18px_rgba(0,0,0,0.75)]',
         consoleUrl: 'https://secure.backblaze.com/b2_buckets.htm',
         steps: [
-            'Create a Public B2 bucket & copy S3 Endpoint.',
-            'Generate a Read/Write App Key for that bucket.',
-            'Paste Endpoint, Bucket, keyID & App Key.',
+            'Create a Public B2 bucket & copy the S3 Endpoint.',
+            'Generate a Read/Write Application Key for that bucket.',
+            'Paste Endpoint, Bucket, Key ID & Application Key.',
         ],
         fields: [
             { key: 'endpoint', label: 'S3 Endpoint', placeholder: 'https://s3.us-west-004.backblazeb2.com' },
@@ -147,15 +148,16 @@ const PROVIDERS: ProviderMeta[] = [
     {
         id: 'supabase',
         name: 'Supabase',
-        freeQuota: '1 GB',
+        subtitle: 'MANAGED S3 STORAGE BUCKET',
+        freeQuota: '1 GB Free',
         accent: 'text-emerald-400',
-        borderActive: 'border-emerald-500/60 bg-emerald-500/12',
-        badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        glowBg: 'bg-emerald-500/15',
+        borderActive: 'border-emerald-500/55 bg-[#161922] shadow-[0_0_24px_rgba(16,185,129,0.18),6px_6px_18px_rgba(0,0,0,0.75)]',
         consoleUrl: 'https://supabase.com/dashboard',
         steps: [
             'Create a Public Storage bucket in Supabase.',
-            'Generate S3 Access Keys in Storage Settings.',
-            'Enter Project Ref, Region, Bucket & keys.',
+            'Generate S3 Access Keys inside Storage Settings.',
+            'Enter Project Ref, Region, Bucket & S3 keys.',
         ],
         fields: [
             { key: 'projectRef', label: 'Project Ref', placeholder: 'abcdefghijklmnop' },
@@ -317,34 +319,44 @@ export default function CustomCloudSettingsPage() {
     const configuredMeta = PROVIDERS.find(p => p.id === cloudStatus.provider);
 
     return (
-        <div className="min-h-screen bg-[#131417] text-[#f1f3f5] font-sans pb-16">
-            {/* Compact Topbar (High-Contrast Warm Charcoal) */}
-            <header className="sticky top-0 z-40 bg-[#17181d]/95 backdrop-blur-md border-b border-white/[0.1]">
+        <div className="min-h-screen bg-[#0d0f14] text-white font-sans pb-20 relative overflow-x-hidden">
+            {/* Soft Ambient Page Backdrop Glow */}
+            <div className="pointer-events-none fixed top-0 right-0 w-[420px] h-[420px] bg-orange-500/[0.06] blur-[120px] rounded-full" />
+
+            {/* Sticky Sculpted Header */}
+            <header className="sticky top-0 z-40 bg-[#111319]/90 backdrop-blur-xl border-b border-white/[0.08]">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <Link
                             href="/"
-                            className="w-9 h-9 rounded-xl bg-[#202229] border border-white/[0.12] hover:border-orange-500/40 flex items-center justify-center text-white/80 hover:text-white transition-colors shrink-0"
+                            className="w-9 h-9 rounded-full bg-[#191c24] border border-white/10 hover:border-orange-500/40 shadow-[4px_4px_10px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] flex items-center justify-center text-white/80 hover:text-white transition-all shrink-0"
                             title="Dashboard"
                         >
-                            <ArrowLeft size={16} />
+                            <ArrowLeft size={15} />
                         </Link>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
-                                <Cloud size={16} />
+                            <div className="w-9 h-9 rounded-xl bg-[#191c24] border border-orange-500/30 shadow-[4px_4px_10px_rgba(0,0,0,0.6),inset_1px_1px_2px_rgba(255,255,255,0.08)] flex items-center justify-center text-orange-400 shrink-0">
+                                <Cloud size={17} />
                             </div>
-                            <h1 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
-                                Custom Cloud
-                            </h1>
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-orange-500/15 text-orange-300 border border-orange-500/35 shrink-0">
-                                BYOC
-                            </span>
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                    <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                                        Custom Cloud
+                                    </h1>
+                                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 border border-orange-500/30 shrink-0">
+                                        BYOC
+                                    </span>
+                                </div>
+                                <p className="text-[10px] font-mono uppercase tracking-wider text-orange-400/80 hidden sm:block">
+                                    Private Media Storage Routing
+                                </p>
+                            </div>
                         </div>
                     </div>
 
                     <Link
                         href="/plans"
-                        className="px-3 py-1.5 rounded-xl bg-[#202229] hover:bg-[#282b34] border border-white/[0.12] text-xs font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-colors"
+                        className="px-3.5 py-2 rounded-xl bg-[#191c24] hover:bg-[#20242f] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.55),-2px_-2px_6px_rgba(255,255,255,0.03)] text-xs font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-all"
                     >
                         <Crown size={13} className="text-amber-400" />
                         <span>Plans</span>
@@ -352,26 +364,43 @@ export default function CustomCloudSettingsPage() {
                 </div>
             </header>
 
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5 relative z-10">
                 {loading ? (
-                    <div className="py-24 flex flex-col items-center justify-center gap-3">
-                        <SpynoxSpinner size="lg" />
+                    <div className="py-28 flex flex-col items-center justify-center gap-3">
+                        <SpynoxSpinner size="lg" tone="orange" />
                     </div>
                 ) : !canUseByoc ? (
-                    /* Compact Lock Card */
-                    <div className="rounded-3xl bg-[#0e1015] border border-amber-500/30 p-7 sm:p-10 text-center max-w-md mx-auto space-y-5 mt-6">
-                        <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                            <Lock size={24} />
+                    /* Sculpted Popup-Style Lock Card */
+                    <div className="bg-[#13151b] border border-white/10 rounded-3xl p-6 sm:p-8 max-w-md mx-auto mt-8 space-y-5 relative overflow-hidden shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
+                        <div className="absolute -top-12 -right-12 w-36 h-36 bg-orange-500/15 rounded-full blur-2xl pointer-events-none" />
+                        <div className="flex items-center gap-3.5 relative z-10">
+                            <div className="w-12 h-12 rounded-2xl bg-[#1a1d26] border border-orange-500/30 shadow-[4px_4px_12px_rgba(0,0,0,0.6)] flex items-center justify-center text-orange-400 shrink-0">
+                                <Lock size={20} />
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-extrabold text-white">Custom Cloud Storage</h2>
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-orange-400">
+                                    Premium &amp; Enterprise Feature
+                                </span>
+                            </div>
                         </div>
-                        <div className="space-y-1.5">
-                            <h2 className="font-display text-xl font-bold text-white">Premium Feature</h2>
-                            <p className="text-xs text-white/50">
-                                Connect Cloudinary, Cloudflare R2, Backblaze B2, or Supabase to store uploads in your own bucket.
+
+                        <div className="p-4 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)] space-y-2.5 relative z-10">
+                            <p className="text-xs text-white/80 leading-relaxed">
+                                Connect your own Cloudinary, Cloudflare R2, Backblaze B2, or Supabase bucket so synced photos, videos, and audio stream directly to your private storage.
                             </p>
+                            <div className="flex items-center gap-2 pt-1">
+                                {PROVIDERS.map(p => (
+                                    <div key={p.id} className="w-8 h-8 rounded-xl bg-[#161922] border border-white/10 flex items-center justify-center">
+                                        <ProviderLogo id={p.id} className="w-4 h-4" />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
+
                         <Link
                             href="/plans"
-                            className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 transition-all"
+                            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(249,115,22,0.4)] transition-all active:scale-[0.98] relative z-10"
                         >
                             <Crown size={14} />
                             <span>Upgrade to Premium</span>
@@ -379,141 +408,188 @@ export default function CustomCloudSettingsPage() {
                     </div>
                 ) : (
                     <>
-                        {/* Compact Status Strip */}
-                        <div className={`rounded-2xl px-4 py-3.5 border flex items-center justify-between gap-3 flex-wrap ${
-                            cloudStatus.configured && cloudStatus.enabled
-                                ? 'bg-emerald-500/[0.06] border-emerald-500/30'
-                                : 'bg-[#0e1015] border-white/[0.08]'
-                        }`}>
-                            <div className="flex items-center gap-3 min-w-0">
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
-                                    cloudStatus.configured && cloudStatus.enabled
-                                        ? 'bg-emerald-500/12 border-emerald-500/35'
-                                        : 'bg-[#202229] border-white/10 text-white/55'
-                                }`}>
-                                    {cloudStatus.configured && cloudStatus.provider ? (
-                                        <ProviderLogo id={cloudStatus.provider} className="w-5 h-5" />
-                                    ) : (
-                                        <Server size={17} />
-                                    )}
-                                </div>
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-display text-sm font-bold text-white truncate">
-                                            {cloudStatus.configured ? (configuredMeta?.name || cloudStatus.provider) : 'Spynox Vault'}
-                                        </span>
-                                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase border ${
-                                            cloudStatus.configured && cloudStatus.enabled
-                                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                                : 'bg-white/[0.05] text-white/45 border-white/10'
-                                        }`}>
-                                            {cloudStatus.configured ? (cloudStatus.enabled ? 'Active' : 'Paused') : 'Default'}
-                                        </span>
+                        {/* Active Storage Hero Card (Sculpted #13151b + Warm Glow) */}
+                        <div className="bg-[#13151b] border border-white/10 rounded-3xl p-4 sm:p-5 relative overflow-hidden shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
+                            <div className={`absolute -top-14 -right-14 w-44 h-44 rounded-full blur-3xl pointer-events-none ${
+                                cloudStatus.configured && cloudStatus.enabled ? 'bg-emerald-500/15' : 'bg-orange-500/15'
+                            }`} />
+
+                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0 shadow-[4px_4px_12px_rgba(0,0,0,0.65),inset_1px_1px_2px_rgba(255,255,255,0.08)] ${
+                                        cloudStatus.configured && cloudStatus.enabled
+                                            ? 'bg-emerald-500/10 border-emerald-500/35'
+                                            : 'bg-[#1a1d26] border-white/10 text-orange-400'
+                                    }`}>
+                                        {cloudStatus.configured && cloudStatus.provider ? (
+                                            <ProviderLogo id={cloudStatus.provider} className="w-6 h-6" />
+                                        ) : (
+                                            <Server size={20} />
+                                        )}
                                     </div>
-                                    <span className="text-[11px] font-mono text-white/40">
-                                        {cloudStatus.configured ? `${cloudStatus.fileCount || 0} files synced` : 'No custom bucket connected'}
-                                    </span>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="text-base sm:text-lg font-extrabold text-white truncate">
+                                                {cloudStatus.configured ? (configuredMeta?.name || cloudStatus.provider) : 'Spynox Default Vault'}
+                                            </span>
+                                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                                cloudStatus.configured && cloudStatus.enabled
+                                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                                                    : 'bg-orange-500/15 text-orange-300 border-orange-500/30'
+                                            }`}>
+                                                {cloudStatus.configured ? (cloudStatus.enabled ? 'Live Routing' : 'Paused') : 'Default'}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs font-mono text-white/50 mt-0.5">
+                                            {cloudStatus.configured
+                                                ? `${cloudStatus.fileCount || 0} media files stored in your custom bucket`
+                                                : 'Select a provider below to route uploads to your own cloud'}
+                                        </p>
+                                    </div>
                                 </div>
+
+                                {cloudStatus.configured ? (
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <button
+                                            type="button"
+                                            disabled={isToggling}
+                                            onClick={handleToggle}
+                                            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.5)] text-xs font-mono font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
+                                        >
+                                            {isToggling ? <Loader2 size={13} className="animate-spin" /> : <Power size={13} className={cloudStatus.enabled ? 'text-amber-400' : 'text-emerald-400'} />}
+                                            <span>{cloudStatus.enabled ? 'Pause' : 'Enable'}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={isDeleting}
+                                            onClick={handleDisconnect}
+                                            className="px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 cursor-pointer disabled:opacity-50 transition-all"
+                                            title="Disconnect Custom Cloud"
+                                        >
+                                            {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.7)] text-[11px] font-mono text-white/60 shrink-0">
+                                        <ShieldCheck size={14} className="text-emerald-400" />
+                                        <span>AES-256-GCM Encrypted</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Provider Selector Cards: 2x2 Mobile, 4-Col Desktop */}
+                        <div className="space-y-2.5">
+                            <div className="flex items-center justify-between px-1">
+                                <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-orange-400">
+                                    1. Choose Cloud Provider
+                                </span>
+                                <span className="text-[10px] font-mono text-white/40 hidden sm:inline">
+                                    All providers include generous free tiers
+                                </span>
                             </div>
 
-                            {cloudStatus.configured && (
-                                <div className="flex items-center gap-2 shrink-0">
-                                    <button
-                                        type="button"
-                                        disabled={isToggling}
-                                        onClick={handleToggle}
-                                        className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-mono font-bold text-white/80 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                                    >
-                                        {isToggling ? <Loader2 size={12} className="animate-spin" /> : <Power size={12} />}
-                                        <span>{cloudStatus.enabled ? 'Pause' : 'Enable'}</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        disabled={isDeleting}
-                                        onClick={handleDisconnect}
-                                        className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 cursor-pointer disabled:opacity-50"
-                                        title="Disconnect"
-                                    >
-                                        {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Provider Selector: 2x2 compact on Mobile, 4-col strip on Desktop */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-                            {PROVIDERS.map((p) => {
-                                const selected = selectedProvider === p.id;
-                                const isSaved = cloudStatus.configured && cloudStatus.provider === p.id;
-                                return (
-                                    <button
-                                        key={p.id}
-                                        type="button"
-                                        onClick={() => handleSelectProvider(p.id)}
-                                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                                            selected
-                                                ? p.borderActive
-                                                : 'bg-[#1a1c22] border-white/[0.09] hover:border-white/20 hover:bg-[#1f2128]'
-                                        }`}
-                                    >
-                                        <div className="flex items-center gap-2.5 min-w-0">
-                                            <div className="w-10 h-10 rounded-xl bg-[#111216] border border-white/10 flex items-center justify-center shrink-0 shadow-inner">
-                                                <ProviderLogo id={p.id} className="w-5 h-5" />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-1">
-                                                    <span className="font-display text-xs sm:text-sm font-bold text-white truncate">{p.name}</span>
-                                                    {isSaved && <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />}
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                {PROVIDERS.map((p) => {
+                                    const selected = selectedProvider === p.id;
+                                    const isSaved = cloudStatus.configured && cloudStatus.provider === p.id;
+                                    return (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => handleSelectProvider(p.id)}
+                                            className={`relative p-3.5 sm:p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer overflow-hidden group ${
+                                                selected
+                                                    ? p.borderActive
+                                                    : 'bg-[#13151b] border-white/[0.08] hover:border-white/20 shadow-[6px_6px_16px_rgba(0,0,0,0.65),-3px_-3px_10px_rgba(255,255,255,0.02)]'
+                                            }`}
+                                        >
+                                            {selected && (
+                                                <div className={`absolute -top-8 -right-8 w-20 h-20 rounded-full blur-2xl pointer-events-none ${p.glowBg}`} />
+                                            )}
+                                            <div className="relative z-10 flex flex-col gap-2.5">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <div className="w-10 h-10 rounded-xl bg-[#0c0e13] border border-white/[0.08] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.8)] flex items-center justify-center shrink-0">
+                                                        <ProviderLogo id={p.id} className="w-5 h-5" />
+                                                    </div>
+                                                    {isSaved ? (
+                                                        <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+                                                            <Check size={11} strokeWidth={3} />
+                                                        </span>
+                                                    ) : selected ? (
+                                                        <span className="w-5 h-5 rounded-full bg-orange-500 text-black flex items-center justify-center shadow-[0_0_10px_rgba(249,115,22,0.5)]">
+                                                            <Check size={11} strokeWidth={3} />
+                                                        </span>
+                                                    ) : null}
                                                 </div>
-                                                <span className={`inline-block mt-0.5 text-[10px] font-mono font-bold ${p.accent}`}>
-                                                    {p.freeQuota} Free
-                                                </span>
+                                                <div className="min-w-0">
+                                                    <div className="text-xs sm:text-sm font-extrabold text-white truncate">
+                                                        {p.name}
+                                                    </div>
+                                                    <div className={`text-[10px] font-mono font-bold mt-0.5 ${p.accent}`}>
+                                                        {p.freeQuota}
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </button>
-                                );
-                            })}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
 
-                        {/* Workspace Grid: Stacked on Mobile (collapsible steps), 2-Column on Desktop */}
+                        {/* Main 2-Column Sculpted Workspace */}
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                            {/* Credentials Form */}
+                            {/* LEFT: Credentials Sculpted Popup-Style Card */}
                             <form
                                 onSubmit={handleSave}
-                                className="lg:col-span-7 rounded-3xl bg-[#1a1c22] border border-white/[0.09] p-5 sm:p-6 space-y-4"
+                                className="lg:col-span-7 bg-[#13151b] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-5 relative overflow-hidden shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]"
                             >
-                                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-8 h-8 rounded-lg bg-[#111216] border border-white/10 flex items-center justify-center shrink-0">
-                                            <ProviderLogo id={activeMeta.id} className="w-4 h-4" />
+                                {/* Signature Top-Right Warm Glow */}
+                                <div className="absolute -top-14 -right-14 w-44 h-44 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                                {/* Card Header */}
+                                <div className="relative z-10 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <div className="w-11 h-11 rounded-2xl bg-[#1a1d26] border border-white/10 shadow-[4px_4px_12px_rgba(0,0,0,0.65)] flex items-center justify-center shrink-0">
+                                            <ProviderLogo id={activeMeta.id} className="w-6 h-6" />
                                         </div>
-                                        <h2 className="font-display text-sm sm:text-base font-bold text-white">
-                                            {activeMeta.name} Credentials
-                                        </h2>
+                                        <div className="min-w-0">
+                                            <div className="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
+                                                {activeMeta.name}
+                                            </div>
+                                            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400 truncate">
+                                                {activeMeta.subtitle}
+                                            </div>
+                                        </div>
                                     </div>
                                     <a
                                         href={activeMeta.consoleUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[10px] font-mono font-bold text-white/75 flex items-center gap-1"
+                                        className="px-3 py-1.5 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/10 shadow-[3px_3px_8px_rgba(0,0,0,0.5)] text-[11px] font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-all"
                                     >
                                         <span>Console</span>
-                                        <ExternalLink size={10} />
+                                        <ExternalLink size={11} className="text-orange-400" />
                                     </a>
                                 </div>
 
-                                <div className="space-y-3">
+                                {/* Sculpted Recessed Well (Exact Image 1 Inner Container) */}
+                                <div className="relative z-10 p-4 sm:p-5 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_10px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.02)] space-y-3.5">
                                     {activeMeta.fields.map((field) => {
                                         const isSecret = Boolean(field.secret);
                                         const visible = Boolean(showSecrets[field.key]);
                                         const hint = cloudStatus.provider === selectedProvider ? cloudStatus.secretHints?.[field.key] : undefined;
                                         return (
-                                            <div key={field.key} className="space-y-1">
+                                            <div key={field.key} className="space-y-1.5">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <label className="text-[11px] font-mono font-semibold text-white/65">
+                                                    <label className="text-[11px] font-mono font-bold text-white/75">
                                                         {field.label}
                                                     </label>
-                                                    {hint && <span className="text-[10px] font-mono text-emerald-400/80">{hint}</span>}
+                                                    {hint && (
+                                                        <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                                                            <KeyRound size={10} /> {hint}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <div className="relative">
                                                     <input
@@ -522,16 +598,16 @@ export default function CustomCloudSettingsPage() {
                                                         onChange={(e) => setFormValues(prev => ({ ...prev, [field.key]: e.target.value }))}
                                                         placeholder={field.placeholder}
                                                         autoComplete="off"
-                                                        className="w-full bg-[#08090c] border border-white/10 focus:border-orange-500/60 rounded-xl px-3.5 py-2.5 pr-10 text-xs font-mono text-white placeholder-white/25 outline-none transition-colors"
+                                                        className="w-full bg-[#141720] border border-white/10 focus:border-orange-500/65 rounded-xl px-3.5 py-2.5 pr-10 text-xs font-mono text-white placeholder-white/30 outline-none shadow-[inset_2px_2px_6px_rgba(0,0,0,0.5)] transition-colors"
                                                     />
                                                     {isSecret && (
                                                         <button
                                                             type="button"
                                                             onClick={() => setShowSecrets(prev => ({ ...prev, [field.key]: !prev[field.key] }))}
-                                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/35 hover:text-white/80 cursor-pointer"
+                                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-orange-400 cursor-pointer transition-colors"
                                                             tabIndex={-1}
                                                         >
-                                                            {visible ? <EyeOff size={14} /> : <Eye size={14} />}
+                                                            {visible ? <EyeOff size={15} /> : <Eye size={15} />}
                                                         </button>
                                                     )}
                                                 </div>
@@ -540,70 +616,95 @@ export default function CustomCloudSettingsPage() {
                                     })}
                                 </div>
 
+                                {/* Inline Feedback */}
                                 {feedback && (
-                                    <div className={`px-3.5 py-2.5 rounded-xl border flex items-center gap-2 text-xs ${
+                                    <div className={`relative z-10 px-4 py-3 rounded-2xl border flex items-center gap-2.5 text-xs font-medium ${
                                         feedback.type === 'ok'
                                             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
                                             : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
                                     }`}>
                                         {feedback.type === 'ok'
-                                            ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
-                                            : <AlertTriangle size={14} className="text-rose-400 shrink-0" />}
-                                        <span className="truncate">{feedback.text}</span>
+                                            ? <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                                            : <AlertTriangle size={15} className="text-rose-400 shrink-0" />}
+                                        <span className="break-words">{feedback.text}</span>
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                                {/* Glowing Action Buttons */}
+                                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                     <button
                                         type="button"
                                         disabled={isTesting || isSaving}
                                         onClick={handleTest}
-                                        className="py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                        className="py-3 px-4 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/12 shadow-[4px_4px_12px_rgba(0,0,0,0.6),-2px_-2px_6px_rgba(255,255,255,0.03)] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-all active:scale-[0.98]"
                                     >
-                                        {isTesting ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
-                                        <span>{isTesting ? 'Testing' : 'Test'}</span>
+                                        {isTesting ? <Loader2 size={14} className="animate-spin text-orange-400" /> : <RefreshCw size={14} className="text-orange-400" />}
+                                        <span>{isTesting ? 'Testing...' : 'Test Connection'}</span>
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={isTesting || isSaving}
-                                        className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-mono font-black text-xs uppercase tracking-wider hover:brightness-110 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                        className="py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(249,115,22,0.4)] cursor-pointer disabled:opacity-50 transition-all active:scale-[0.98]"
                                     >
-                                        {isSaving ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
-                                        <span>{isSaving ? 'Saving' : 'Activate'}</span>
+                                        {isSaving ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={15} />}
+                                        <span>{isSaving ? 'Activating...' : 'Save & Activate'}</span>
                                     </button>
-                                </div>
-
-                                <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[10px] font-mono text-white/35">
-                                    <span className="flex items-center gap-1.5">
-                                        <ShieldCheck size={12} className="text-emerald-400" />
-                                        AES-256-GCM Encrypted
-                                    </span>
-                                    <span>HTTPS Probe Verified</span>
                                 </div>
                             </form>
 
-                            {/* Setup Steps — Collapsible on Mobile, Always Open on Desktop */}
-                            <div className="lg:col-span-5 rounded-3xl bg-[#0e1015] border border-white/[0.08] overflow-hidden">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowMobileGuide(v => !v)}
-                                    className="w-full lg:pointer-events-none px-5 py-4 flex items-center justify-between border-b border-white/[0.06] cursor-pointer"
-                                >
-                                    <span className="font-display text-sm font-bold text-white">Quick Setup</span>
-                                    <ChevronDown size={15} className={`lg:hidden text-white/45 transition-transform ${showMobileGuide ? 'rotate-180' : ''}`} />
-                                </button>
+                            {/* RIGHT: Quick Setup + Security Guarantees (Balanced Desktop Column, Collapsible on Mobile) */}
+                            <div className="lg:col-span-5 space-y-4">
+                                {/* Quick Setup Card */}
+                                <div className="bg-[#13151b] border border-white/10 rounded-3xl overflow-hidden relative shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
+                                    <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/12 rounded-full blur-2xl pointer-events-none" />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowMobileGuide(v => !v)}
+                                        className="relative z-10 w-full lg:pointer-events-none px-5 py-4 flex items-center justify-between cursor-pointer"
+                                    >
+                                        <div className="text-left">
+                                            <div className="text-sm font-extrabold text-white">Quick Setup Guide</div>
+                                            <div className="text-[10px] font-mono uppercase tracking-wider text-orange-400 mt-0.5">
+                                                {activeMeta.name} • 3 Steps
+                                            </div>
+                                        </div>
+                                        <ChevronDown size={16} className={`lg:hidden text-white/55 transition-transform ${showMobileGuide ? 'rotate-180 text-orange-400' : ''}`} />
+                                    </button>
 
-                                <div className={`${showMobileGuide ? 'block' : 'hidden'} lg:block p-5 space-y-3.5`}>
-                                    <ol className="space-y-3">
-                                        {activeMeta.steps.map((step, i) => (
-                                            <li key={i} className="flex items-center gap-3">
-                                                <span className="w-6 h-6 rounded-lg bg-white/[0.05] border border-white/10 text-[11px] font-mono font-bold text-white/75 flex items-center justify-center shrink-0">
-                                                    {i + 1}
-                                                </span>
-                                                <span className="text-xs text-white/65">{step}</span>
-                                            </li>
-                                        ))}
-                                    </ol>
+                                    <div className={`${showMobileGuide ? 'block' : 'hidden'} lg:block px-5 pb-5 relative z-10`}>
+                                        <div className="p-4 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)] space-y-3.5">
+                                            {activeMeta.steps.map((step, i) => (
+                                                <div key={i} className="flex items-start gap-3">
+                                                    <span className="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/35 text-[11px] font-mono font-black text-orange-300 flex items-center justify-center shrink-0 mt-0.5">
+                                                        {i + 1}
+                                                    </span>
+                                                    <span className="text-xs text-white/80 leading-relaxed">{step}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Security & Zero-Vendor-Lock Card */}
+                                <div className="bg-[#13151b] border border-white/10 rounded-3xl p-5 space-y-3 shadow-[8px_8px_24px_rgba(0,0,0,0.8),-4px_-4px_16px_rgba(255,255,255,0.03)]">
+                                    <div className="flex items-center gap-2 text-xs font-extrabold text-white">
+                                        <Sparkles size={14} className="text-orange-400" />
+                                        <span>Security &amp; Privacy</span>
+                                    </div>
+                                    <div className="p-3.5 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_2px_2px_8px_rgba(0,0,0,0.75)] space-y-2.5 text-[11px] text-white/70">
+                                        <div className="flex items-center gap-2.5">
+                                            <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+                                            <span>API secrets are encrypted with AES-256-GCM before saving.</span>
+                                        </div>
+                                        <div className="flex items-center gap-2.5">
+                                            <Zap size={14} className="text-orange-400 shrink-0" />
+                                            <span>Uploads stream directly to your bucket once activated.</span>
+                                        </div>
+                                        <div className="flex items-center gap-2.5">
+                                            <Lock size={14} className="text-sky-400 shrink-0" />
+                                            <span>Disconnect anytime — all files stay safely in your account.</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

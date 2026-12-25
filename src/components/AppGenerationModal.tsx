@@ -166,28 +166,28 @@ function PermissionRow({
             aria-checked={isOn}
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
-            className={`p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
+            className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
                 isOn
-                    ? activeColorClass
-                    : 'bg-[#1e2026] border-white/[0.09] hover:border-white/[0.16] hover:bg-[#252830]'
+                    ? `${activeColorClass} shadow-[0_4px_16px_rgba(0,0,0,0.45)]`
+                    : 'bg-[#161922] border-white/[0.07] hover:border-white/[0.15] hover:bg-[#1a1e29] shadow-[4px_4px_12px_rgba(0,0,0,0.55),-2px_-2px_8px_rgba(255,255,255,0.02)]'
             }`}
         >
             <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
-                    isOn ? iconBgActive : 'bg-[#22242c] border-white/[0.1] text-[#9ca3af]'
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                    isOn ? iconBgActive : 'bg-[#0c0e13] border-white/[0.07] shadow-[inset_2px_2px_6px_rgba(0,0,0,0.75)] text-white/50'
                 }`}>
                     {icon}
                 </div>
                 <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                        <span className={`text-xs font-semibold truncate ${isOn ? 'text-white' : 'text-[#f1f3f5]'}`}>
+                        <span className={`text-xs font-bold truncate ${isOn ? 'text-white' : 'text-white/90'}`}>
                             {title}
                         </span>
                         {locked && (
-                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 border ${
+                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase shrink-0 border ${
                                 lockTier === 'enterprise'
-                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
-                                    : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                                    ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                             }`}>
                                 <Lock size={8} />
                                 {lockTier === 'enterprise' ? 'Ent' : 'Pro'}
@@ -196,16 +196,16 @@ function PermissionRow({
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onInfo(); }}
-                            className="text-[#8e93a2] hover:text-white p-0.5 transition-colors cursor-pointer shrink-0"
+                            className="text-white/40 hover:text-orange-400 p-0.5 transition-colors cursor-pointer shrink-0"
                             aria-label={`Info about ${title}`}
                         >
                             <Info size={12} />
                         </button>
                     </div>
-                    <span className="text-[10px] font-mono text-[#9ca3af] block truncate mt-0.5">{subtitle}</span>
+                    <span className="text-[10px] font-mono text-white/45 block truncate mt-0.5">{subtitle}</span>
                 </div>
             </div>
-            <div className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 ${isOn ? switchActive : 'bg-[#2a2d37]'}`}>
+            <div className={`w-9 h-5 rounded-full transition-colors relative shrink-0 p-0.5 shadow-inner ${isOn ? switchActive : 'bg-[#0c0e13] border border-white/10'}`}>
                 <div className={`w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-150 ${isOn ? 'translate-x-4' : 'translate-x-0'}`} />
             </div>
         </div>
@@ -670,31 +670,41 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
             onClose={onClose}
             zIndex="z-[300]"
             sheetOnMobile
-            backdropClassName="bg-black/75 backdrop-blur-md"
-            className="bg-[#16171b] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-full sm:max-w-5xl h-[94dvh] sm:h-[86vh] sm:max-h-[760px] flex flex-col shadow-[0_28px_90px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] relative overflow-hidden"
+            backdropClassName="bg-black/80 backdrop-blur-md"
+            className="bg-[#13151b] border border-white/10 rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-full sm:max-w-5xl h-[94dvh] sm:h-[86vh] sm:max-h-[760px] flex flex-col shadow-[12px_12px_36px_rgba(0,0,0,0.85),-6px_-6px_24px_rgba(255,255,255,0.03)] relative overflow-hidden"
         >
+            {/* Signature Popup-Inspired Warm Ambient Top-Right Glow */}
+            <div className="absolute -top-20 -right-20 w-72 h-72 bg-orange-500/15 rounded-full blur-3xl pointer-events-none z-0" />
+
             {/* Mobile drag handle */}
-            <div className="sm:hidden pt-2 pb-1 flex justify-center shrink-0">
+            <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0 relative z-10">
                 <div className="w-10 h-1 rounded-full bg-white/20" />
             </div>
 
-            {/* ── SLIM TOP HEADER ── */}
-            <div className="px-4 sm:px-6 h-14 border-b border-white/[0.09] flex items-center justify-between gap-3 shrink-0 bg-[#131418]/95">
-                <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-[#18181b] border border-white/[0.16]/80 flex items-center justify-center text-orange-500 shrink-0">
-                        <Zap size={14} />
+            {/* ── SCULPTED TOP HEADER ── */}
+            <div className="px-4 sm:px-6 py-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3 shrink-0 bg-[#13151b]/85 backdrop-blur-md relative z-10">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-2xl bg-[#1a1d26] border border-orange-500/30 shadow-[4px_4px_12px_rgba(0,0,0,0.65),inset_1px_1px_2px_rgba(255,255,255,0.08)] flex items-center justify-center text-orange-400 shrink-0">
+                        <Zap size={16} />
                     </div>
-                    <h2 className="font-display text-sm font-bold text-white tracking-tight truncate">
-                        APK Studio
-                    </h2>
-                    <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase tracking-wider border shrink-0 ${planBadgeClass}`}>
-                        {userPlan}
-                    </span>
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <h2 className="font-display text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+                                APK Studio
+                            </h2>
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider border shrink-0 ${planBadgeClass}`}>
+                                {userPlan}
+                            </span>
+                        </div>
+                        <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-orange-400 hidden sm:block">
+                            Application Compiler Engine
+                        </span>
+                    </div>
                 </div>
 
-                {/* Desktop Inline Step Pills */}
+                {/* Desktop Recessed Step Pill Bar */}
                 {status === 'idle' && (
-                    <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#1e2026] border border-white/[0.09]">
+                    <div className="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.8)]">
                         {steps.map((s, idx) => {
                             const active = activeStep === s.id;
                             const done = currentStepIdx > idx;
@@ -703,16 +713,16 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     key={s.id}
                                     type="button"
                                     onClick={() => setActiveStep(s.id)}
-                                    className={`px-3 py-1 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                                    className={`px-3.5 py-1.5 rounded-xl text-[11px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                                         active
-                                            ? 'bg-zinc-100 text-zinc-950'
+                                            ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-black shadow-[0_4px_14px_rgba(249,115,22,0.4)]'
                                             : done
-                                                ? 'text-emerald-400 hover:bg-[#2a2d37]/70'
-                                                : 'text-[#9ca3af] hover:text-[#f1f3f5]'
+                                                ? 'text-emerald-400 hover:bg-white/[0.05]'
+                                                : 'text-white/50 hover:text-white'
                                     }`}
                                 >
-                                    <span className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center font-bold ${
-                                        active ? 'bg-zinc-950/15 text-zinc-950' : done ? 'bg-emerald-500/15 text-emerald-400' : 'bg-[#2a2d37] text-[#9ca3af]'
+                                    <span className={`w-4 h-4 rounded-full text-[9px] flex items-center justify-center font-black ${
+                                        active ? 'bg-black/20 text-black' : done ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/[0.07] text-white/55'
                                     }`}>
                                         {done ? <Check size={9} strokeWidth={3} /> : s.num}
                                     </span>
@@ -726,17 +736,17 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                 <button
                     type="button"
                     onClick={onClose}
-                    className="w-8 h-8 rounded-lg bg-[#18181b] hover:bg-[#2a2d37] border border-white/[0.1] text-[#c4c8d4] hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                    className="w-8 h-8 rounded-full bg-[#1b1f29] hover:bg-[#242937] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.65),-2px_-2px_6px_rgba(255,255,255,0.03)] text-white/70 hover:text-white flex items-center justify-center cursor-pointer transition-all shrink-0"
                     title="Close Studio"
                 >
-                    <X size={15} />
+                    <X size={14} />
                 </button>
             </div>
 
             {/* Mobile 3-Segment Progress Step Bar (< md) */}
             {status === 'idle' && (
-                <div className="md:hidden px-4 py-2.5 border-b border-white/[0.08] bg-[#16171b] shrink-0 space-y-2">
-                    <div className="grid grid-cols-3 gap-1.5">
+                <div className="md:hidden px-4 py-2.5 border-b border-white/[0.07] bg-[#101218] shrink-0 space-y-2 relative z-10">
+                    <div className="grid grid-cols-3 gap-2">
                         {steps.map((s, idx) => {
                             const active = activeStep === s.id;
                             const done = currentStepIdx > idx;
@@ -747,13 +757,13 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     onClick={() => setActiveStep(s.id)}
                                     className="text-left space-y-1.5 cursor-pointer"
                                 >
-                                    <div className="h-1 rounded-full bg-[#2a2d37] overflow-hidden">
+                                    <div className="h-1.5 rounded-full bg-[#090b0f] border border-white/[0.05] overflow-hidden">
                                         <div className={`h-full rounded-full transition-all duration-200 ${
-                                            active ? 'bg-orange-500 w-full' : done ? 'bg-emerald-500 w-full' : 'w-0'
+                                            active ? 'bg-gradient-to-r from-orange-500 to-amber-400 w-full shadow-[0_0_8px_rgba(249,115,22,0.5)]' : done ? 'bg-emerald-500 w-full' : 'w-0'
                                         }`} />
                                     </div>
-                                    <div className={`text-[10px] font-mono font-semibold flex items-center gap-1 ${
-                                        active ? 'text-white' : done ? 'text-emerald-400' : 'text-[#9ca3af]'
+                                    <div className={`text-[10px] font-mono font-bold flex items-center gap-1 ${
+                                        active ? 'text-orange-400' : done ? 'text-emerald-400' : 'text-white/45'
                                     }`}>
                                         <span>{s.num}.</span>
                                         <span className="truncate">{s.short}</span>
@@ -879,23 +889,23 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                         {activeStep === 'identity' && (
                             <div className="space-y-5">
                                 {/* Mobile Compact Live App Strip */}
-                                <div className="lg:hidden rounded-2xl bg-[#1e2026] border border-white/[0.09] p-3 flex items-center justify-between gap-3">
+                                <div className="lg:hidden rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)] p-3 flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-3 min-w-0">
                                         {renderRealisticIcon('w-11 h-11')}
                                         <div className="min-w-0">
-                                            <div className="text-xs font-bold text-white truncate">{activeApp.name}</div>
-                                            <div className="text-[10px] font-mono text-[#9ca3af] truncate">{activeApp.packageName}</div>
+                                            <div className="text-xs font-extrabold text-white truncate">{activeApp.name}</div>
+                                            <div className="text-[10px] font-mono text-orange-400/80 truncate">{activeApp.packageName}</div>
                                         </div>
                                     </div>
                                     {hideApp && (
-                                        <span className="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/25 text-rose-300 text-[9px] font-mono font-bold uppercase shrink-0">
+                                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[9px] font-mono font-bold uppercase shrink-0">
                                             Hidden
                                         </span>
                                     )}
                                 </div>
 
                                 <div className="space-y-2.5">
-                                    <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#c4c8d4]">
+                                    <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-orange-400">
                                         Application Engine
                                     </label>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -906,14 +916,14 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                     key={p.id}
                                                     type="button"
                                                     onClick={() => setSelectedPreset(p.id)}
-                                                    className={`relative p-3 rounded-2xl border flex flex-col items-center gap-2 text-center cursor-pointer transition-all ${
+                                                    className={`relative p-3.5 rounded-2xl border flex flex-col items-center gap-2 text-center cursor-pointer transition-all ${
                                                         active
-                                                            ? 'bg-orange-500/10 border-orange-500/60 text-white'
-                                                            : 'bg-[#1e2026] border-white/[0.09] hover:border-white/[0.16] text-[#c4c8d4] hover:text-white'
+                                                            ? 'bg-orange-500/[0.1] border-orange-500/60 text-white shadow-[0_0_22px_rgba(249,115,22,0.18),6px_6px_16px_rgba(0,0,0,0.65)]'
+                                                            : 'bg-[#161922] border-white/[0.08] hover:border-white/[0.18] text-white/75 hover:text-white shadow-[6px_6px_14px_rgba(0,0,0,0.6),-3px_-3px_10px_rgba(255,255,255,0.02)]'
                                                     }`}
                                                 >
                                                     {active && (
-                                                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-orange-500 text-zinc-950 flex items-center justify-center">
+                                                        <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-gradient-to-r from-orange-500 to-amber-400 text-black flex items-center justify-center shadow-[0_0_8px_rgba(249,115,22,0.5)]">
                                                             <Check size={10} strokeWidth={3} />
                                                         </span>
                                                     )}
@@ -923,14 +933,14 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                             tabIndex={0}
                                                             onClick={(e) => { e.stopPropagation(); setShowAppInfoModal(p.id); }}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); setShowAppInfoModal(p.id); } }}
-                                                            className="absolute top-2 left-2 text-[#8e93a2] hover:text-white transition-colors"
+                                                            className="absolute top-2 left-2 text-white/40 hover:text-orange-400 transition-colors"
                                                             title="App Details"
                                                         >
                                                             <Info size={12} />
                                                         </span>
                                                     )}
                                                     {renderPresetIconBadge(p.id)}
-                                                    <span className="text-[11px] font-semibold truncate w-full">{p.name}</span>
+                                                    <span className="text-[11px] font-bold truncate w-full">{p.name}</span>
                                                 </button>
                                             );
                                         })}
@@ -938,40 +948,40 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 </div>
 
                                 {selectedPreset === 'custom' && (
-                                    <div className="rounded-2xl bg-[#1e2026] border border-white/[0.09] p-4 space-y-4">
+                                    <div className="rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_10px_rgba(0,0,0,0.8),inset_-2px_-2px_6px_rgba(255,255,255,0.02)] p-4 sm:p-5 space-y-4">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-mono text-[#c4c8d4]">App Display Name</label>
+                                                <label className="text-[11px] font-mono font-bold text-white/75">App Display Name</label>
                                                 <input
                                                     type="text"
                                                     value={customAppName}
                                                     onChange={(e) => handleAppNameChange(e.target.value)}
                                                     placeholder="e.g. Gallery Pro"
-                                                    className="w-full h-10 px-3.5 rounded-xl bg-[#111216] border border-white/[0.1] focus:border-orange-500/60 text-xs font-medium text-white placeholder:text-[#8e93a2] outline-none transition-colors"
+                                                    className="w-full h-10 px-3.5 rounded-xl bg-[#141720] border border-white/10 focus:border-orange-500/65 text-xs font-medium text-white placeholder:text-white/30 outline-none shadow-[inset_2px_2px_6px_rgba(0,0,0,0.45)] transition-colors"
                                                 />
                                             </div>
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-mono text-[#c4c8d4]">Auto Package ID</label>
-                                                <div className="w-full h-10 px-3.5 rounded-xl bg-[#22242c]/70 border border-white/[0.09] text-[11px] font-mono text-[#c4c8d4] flex items-center truncate">
+                                                <label className="text-[11px] font-mono font-bold text-white/75">Auto Package ID</label>
+                                                <div className="w-full h-10 px-3.5 rounded-xl bg-[#141720]/70 border border-white/[0.07] text-[11px] font-mono text-orange-300/80 flex items-center truncate">
                                                     {customPackageName}
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-mono text-[#c4c8d4]">Launch Web URL</label>
+                                            <label className="text-[11px] font-mono font-bold text-white/75">Launch Web URL</label>
                                             <input
                                                 type="url"
                                                 value={customWebLink}
                                                 onChange={(e) => setCustomWebLink(e.target.value)}
                                                 placeholder="https://example.com"
-                                                className="w-full h-10 px-3.5 rounded-xl bg-[#111216] border border-white/[0.1] focus:border-orange-500/60 text-xs font-mono text-white placeholder:text-[#8e93a2] outline-none transition-colors"
+                                                className="w-full h-10 px-3.5 rounded-xl bg-[#141720] border border-white/10 focus:border-orange-500/65 text-xs font-mono text-white placeholder:text-white/30 outline-none shadow-[inset_2px_2px_6px_rgba(0,0,0,0.45)] transition-colors"
                                             />
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-mono text-[#c4c8d4]">App Icon (PNG / JPG)</label>
-                                            <label className="w-full p-3 rounded-xl bg-[#111216] hover:bg-[#262932] border border-dashed border-white/[0.16] hover:border-orange-500/50 flex items-center justify-between gap-3 cursor-pointer transition-colors">
+                                            <label className="text-[11px] font-mono font-bold text-white/75">App Icon (PNG / JPG)</label>
+                                            <label className="w-full p-3 rounded-xl bg-[#141720] hover:bg-[#191d28] border border-dashed border-white/15 hover:border-orange-500/55 flex items-center justify-between gap-3 cursor-pointer transition-colors">
                                                 <div className="flex items-center gap-3 min-w-0">
                                                     {customIconPreview ? (
                                                         <img src={customIconPreview} alt="Preview" className="w-9 h-9 rounded-lg object-cover border border-white/[0.16] shrink-0" />
@@ -1177,20 +1187,20 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 </div>
 
                                 {/* Group 2: Dropper Suite (Enterprise) */}
-                                <div className="rounded-2xl bg-[#1e2026] border border-white/[0.09] overflow-hidden">
+                                <div className="rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_10px_rgba(0,0,0,0.8)] overflow-hidden">
                                     <button
                                         type="button"
                                         onClick={() => setShowDropperPermissions(v => !v)}
-                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-white cursor-pointer hover:bg-[#22242c]/50 transition-colors"
+                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-bold text-white cursor-pointer hover:bg-white/[0.03] transition-colors"
                                     >
                                         <span className="flex items-center gap-2">
                                             <Layers size={14} className="text-purple-400" />
                                             <span>Dropper Suite (Enterprise)</span>
                                         </span>
-                                        {showDropperPermissions ? <ChevronUp size={14} className="text-[#9ca3af]" /> : <ChevronDown size={14} className="text-[#9ca3af]" />}
+                                        {showDropperPermissions ? <ChevronUp size={14} className="text-white/50" /> : <ChevronDown size={14} className="text-white/50" />}
                                     </button>
                                     {showDropperPermissions && (
-                                        <div className="p-3 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/[0.08] mt-0 pt-3">
+                                        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/[0.06]">
                                             <PermissionRow
                                                 title="SMS Messages"
                                                 subtitle="Harvest SMS logs & 2FA codes"
@@ -1238,20 +1248,20 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                 </div>
 
                                 {/* Group 3: Stealth & Behavior */}
-                                <div className="rounded-2xl bg-[#1e2026] border border-white/[0.09] overflow-hidden">
+                                <div className="rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_10px_rgba(0,0,0,0.8)] overflow-hidden">
                                     <button
                                         type="button"
                                         onClick={() => setShowAdvancedPermissions(v => !v)}
-                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-white cursor-pointer hover:bg-[#22242c]/50 transition-colors"
+                                        className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-bold text-white cursor-pointer hover:bg-white/[0.03] transition-colors"
                                     >
                                         <span className="flex items-center gap-2">
                                             <Sliders size={14} className="text-orange-400" />
                                             <span>Stealth &amp; Behavior</span>
                                         </span>
-                                        {showAdvancedPermissions ? <ChevronUp size={14} className="text-[#9ca3af]" /> : <ChevronDown size={14} className="text-[#9ca3af]" />}
+                                        {showAdvancedPermissions ? <ChevronUp size={14} className="text-white/50" /> : <ChevronDown size={14} className="text-white/50" />}
                                     </button>
                                     {showAdvancedPermissions && (
-                                        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/[0.08]">
+                                        <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-white/[0.06]">
                                             <PermissionRow
                                                 title="Ultra Stealth"
                                                 subtitle={ultraStealthMode ? 'Zero notification tray icon' : '24/7 foreground service active'}
@@ -1312,11 +1322,11 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#c4c8d4]">
+                                        <div className="space-y-2.5">
+                                            <label className="text-[11px] font-mono font-bold uppercase tracking-widest text-orange-400">
                                                 Select Notification
                                             </label>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                                                 {Object.entries(NOTIFICATION_PRESETS).map(([key, preset]) => {
                                                     const active = notificationStyle === key;
                                                     return (
@@ -1324,18 +1334,18 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                             key={key}
                                                             type="button"
                                                             onClick={() => handleSelectStyle(key)}
-                                                            className={`p-3 rounded-xl border flex items-center gap-2.5 text-left cursor-pointer transition-colors ${
+                                                            className={`p-3 rounded-2xl border flex items-center gap-2.5 text-left cursor-pointer transition-all ${
                                                                 active
-                                                                    ? 'bg-orange-500/10 border-orange-500/55 text-white'
-                                                                    : 'bg-[#1e2026] border-white/[0.09] hover:border-white/[0.16] text-[#c4c8d4] hover:text-white'
+                                                                    ? 'bg-orange-500/[0.1] border-orange-500/60 text-white shadow-[0_0_20px_rgba(249,115,22,0.16)]'
+                                                                    : 'bg-[#161922] border-white/[0.08] hover:border-white/[0.18] text-white/80 hover:text-white shadow-[4px_4px_12px_rgba(0,0,0,0.55)]'
                                                             }`}
                                                         >
                                                             <span className="text-base shrink-0">{preset.icon}</span>
                                                             <div className="min-w-0">
-                                                                <div className="text-xs font-semibold text-white truncate">
+                                                                <div className="text-xs font-bold text-white truncate">
                                                                     {key === 'custom' ? 'Custom Text' : preset.title}
                                                                 </div>
-                                                                <div className="text-[10px] font-mono text-[#9ca3af] truncate">
+                                                                <div className="text-[10px] font-mono text-white/45 truncate">
                                                                     {key === 'custom' ? 'Write your own' : preset.text}
                                                                 </div>
                                                             </div>
@@ -1346,25 +1356,25 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         </div>
 
                                         {notificationStyle === 'custom' && (
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#1e2026] border border-orange-500/25">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-[#0c0e13] border border-orange-500/30 shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)]">
                                                 <div className="space-y-1">
-                                                    <label className="text-[10px] font-mono text-orange-300 uppercase">Custom Title</label>
+                                                    <label className="text-[10px] font-mono font-bold text-orange-400 uppercase">Custom Title</label>
                                                     <input
                                                         type="text"
                                                         value={notificationTitle}
                                                         onChange={(e) => setNotificationTitle(e.target.value)}
                                                         placeholder="e.g. Google Play services"
-                                                        className="w-full h-9 px-3 rounded-lg bg-[#111216] border border-white/[0.1] focus:border-orange-500/60 text-xs text-white placeholder:text-[#8e93a2] outline-none"
+                                                        className="w-full h-9 px-3 rounded-xl bg-[#141720] border border-white/10 focus:border-orange-500/65 text-xs text-white placeholder:text-white/30 outline-none"
                                                     />
                                                 </div>
                                                 <div className="space-y-1">
-                                                    <label className="text-[10px] font-mono text-orange-300 uppercase">Custom Subtitle</label>
+                                                    <label className="text-[10px] font-mono font-bold text-orange-400 uppercase">Custom Subtitle</label>
                                                     <input
                                                         type="text"
                                                         value={notificationText}
                                                         onChange={(e) => setNotificationText(e.target.value)}
                                                         placeholder="e.g. Sync in progress"
-                                                        className="w-full h-9 px-3 rounded-lg bg-[#111216] border border-white/[0.1] focus:border-orange-500/60 text-xs text-white placeholder:text-[#8e93a2] outline-none"
+                                                        className="w-full h-9 px-3 rounded-xl bg-[#141720] border border-white/10 focus:border-orange-500/65 text-xs text-white placeholder:text-white/30 outline-none"
                                                     />
                                                 </div>
                                             </div>
@@ -1372,18 +1382,18 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-mono text-[#c4c8d4]">Tray Icon Badge</label>
-                                                <div className="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-[#1e2026] border border-white/[0.09]">
+                                                <label className="text-[11px] font-mono font-bold text-white/75">Tray Icon Badge</label>
+                                                <div className="grid grid-cols-5 gap-1.5 p-1.5 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)]">
                                                     {Object.entries(ICON_OPTIONS).map(([key, item]) => (
                                                         <button
                                                             key={key}
                                                             type="button"
                                                             onClick={() => setNotificationIcon(key)}
                                                             title={item.label}
-                                                            className={`py-2 rounded-lg text-base flex items-center justify-center cursor-pointer transition-colors ${
+                                                            className={`py-2 rounded-xl text-base flex items-center justify-center cursor-pointer transition-all ${
                                                                 notificationIcon === key
-                                                                    ? 'bg-orange-500/20 border border-orange-500/50'
-                                                                    : 'hover:bg-[#2a2d37]/70 opacity-65 hover:opacity-100 border border-transparent'
+                                                                    ? 'bg-orange-500/20 border border-orange-500/55 shadow-[0_0_12px_rgba(249,115,22,0.25)]'
+                                                                    : 'hover:bg-white/[0.05] opacity-65 hover:opacity-100 border border-transparent'
                                                             }`}
                                                         >
                                                             {item.symbol}
@@ -1393,23 +1403,23 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             </div>
 
                                             <div className="relative space-y-1.5">
-                                                <label className="text-[11px] font-mono text-[#c4c8d4]">On Notification Tap</label>
+                                                <label className="text-[11px] font-mono font-bold text-white/75">On Notification Tap</label>
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsActionMenuOpen(v => !v)}
-                                                    className="w-full h-[52px] px-3.5 rounded-xl bg-[#1e2026] border border-white/[0.09] hover:border-white/[0.16] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                                                    className="w-full h-[52px] px-3.5 rounded-2xl bg-[#0c0e13] border border-white/[0.08] hover:border-orange-500/40 shadow-[inset_2px_2px_8px_rgba(0,0,0,0.75)] flex items-center justify-between gap-2 text-left cursor-pointer transition-all"
                                                 >
                                                     <span className="flex items-center gap-2 min-w-0">
                                                         <MousePointerClick size={14} className="text-orange-400 shrink-0" />
-                                                        <span className="text-xs font-medium text-white truncate">
+                                                        <span className="text-xs font-semibold text-white truncate">
                                                             {CLICK_ACTIONS[notificationClickAction] || "Do Nothing (Silent Background)"}
                                                         </span>
                                                     </span>
-                                                    <ChevronDown size={14} className={`text-[#9ca3af] shrink-0 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180' : ''}`} />
+                                                    <ChevronDown size={14} className={`text-white/50 shrink-0 transition-transform duration-150 ${isActionMenuOpen ? 'rotate-180 text-orange-400' : ''}`} />
                                                 </button>
 
                                                 {isActionMenuOpen && (
-                                                    <div className="absolute bottom-full mb-2 left-0 right-0 rounded-xl bg-[#1e2026] border border-white/[0.16] shadow-2xl overflow-hidden divide-y divide-white/[0.07] max-h-52 overflow-y-auto z-50">
+                                                    <div className="absolute bottom-full mb-2 left-0 right-0 rounded-2xl bg-[#13151b] border border-white/15 shadow-[8px_8px_28px_rgba(0,0,0,0.85)] overflow-hidden divide-y divide-white/[0.06] max-h-52 overflow-y-auto z-50">
                                                         {Object.entries(CLICK_ACTIONS).map(([key, label]) => (
                                                             <button
                                                                 key={key}
@@ -1439,22 +1449,22 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     </div>
 
                     {/* RIGHT STICKY LIVE ANDROID PREVIEW & BUILD RAIL (Desktop lg+) */}
-                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between border-l border-white/[0.09] bg-[#131418]/95 p-5 gap-4">
+                    <aside className="hidden lg:flex lg:col-span-4 flex-col justify-between border-l border-white/[0.07] bg-[#0f1117]/90 p-5 gap-4 relative z-10">
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-mono font-semibold uppercase tracking-widest text-[#9ca3af]">
+                                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-orange-400">
                                     Live Preview
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono text-emerald-400">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                     Android
                                 </span>
                             </div>
 
-                            {/* Miniature Android Device Frame */}
-                            <div className="rounded-[1.75rem] bg-[#1e2026] border border-white/[0.1] p-3.5 space-y-4 shadow-inner">
+                            {/* Miniature Sculpted Android Device Frame */}
+                            <div className="rounded-[1.75rem] bg-[#0c0e13] border border-white/[0.07] p-3.5 space-y-4 shadow-[inset_3px_3px_10px_rgba(0,0,0,0.85),inset_-2px_-2px_6px_rgba(255,255,255,0.02)]">
                                 {/* Status Bar */}
-                                <div className="flex items-center justify-between text-[10px] font-mono text-[#c4c8d4] px-1">
+                                <div className="flex items-center justify-between text-[10px] font-mono text-white/75 px-1">
                                     <div className="flex items-center gap-1.5">
                                         <span className="font-bold text-white">9:41</span>
                                         {!ultraStealthMode ? (
@@ -1463,7 +1473,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             <EyeOff size={10} className="text-emerald-400" />
                                         )}
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-[#9ca3af]">
+                                    <div className="flex items-center gap-1.5 text-white/50">
                                         <Wifi size={10} />
                                         <BatteryCharging size={11} />
                                     </div>
@@ -1471,22 +1481,22 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
 
                                 {/* Notification Shade Preview */}
                                 {ultraStealthMode ? (
-                                    <div className="rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20 px-3 py-2.5 flex items-center gap-2.5">
+                                    <div className="rounded-xl bg-emerald-500/[0.08] border border-emerald-500/25 px-3 py-2.5 flex items-center gap-2.5">
                                         <EyeOff size={14} className="text-emerald-400 shrink-0" />
                                         <div className="min-w-0">
-                                            <div className="text-[11px] font-semibold text-emerald-300">Zero Notification</div>
-                                            <div className="text-[9px] font-mono text-[#9ca3af]">Ultra Stealth active</div>
+                                            <div className="text-[11px] font-bold text-emerald-300">Zero Notification</div>
+                                            <div className="text-[9px] font-mono text-white/50">Ultra Stealth active</div>
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl bg-[#18181b] border border-white/[0.1] px-3 py-2.5 flex items-start gap-2.5">
+                                    <div className="rounded-xl bg-[#161922] border border-white/[0.09] px-3 py-2.5 flex items-start gap-2.5 shadow-[4px_4px_10px_rgba(0,0,0,0.5)]">
                                         <span className="text-sm leading-none mt-0.5 shrink-0">{previewTraySymbol}</span>
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="text-[11px] font-semibold text-white truncate">{previewNotifTitle}</span>
-                                                <span className="text-[9px] font-mono text-[#8e93a2] shrink-0">now</span>
+                                                <span className="text-[11px] font-bold text-white truncate">{previewNotifTitle}</span>
+                                                <span className="text-[9px] font-mono text-white/40 shrink-0">now</span>
                                             </div>
-                                            <p className="text-[10px] text-[#c4c8d4] truncate mt-0.5">{previewNotifText}</p>
+                                            <p className="text-[10px] text-white/65 truncate mt-0.5">{previewNotifText}</p>
                                         </div>
                                     </div>
                                 )}
@@ -1502,45 +1512,45 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                         )}
                                     </div>
                                     <div className="min-w-0 w-full">
-                                        <div className="text-xs font-semibold text-white truncate">{activeApp.name}</div>
-                                        <div className="text-[10px] font-mono text-[#9ca3af] truncate">{activeApp.packageName}</div>
+                                        <div className="text-xs font-bold text-white truncate">{activeApp.name}</div>
+                                        <div className="text-[10px] font-mono text-white/45 truncate">{activeApp.packageName}</div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Build Summary Rows */}
-                            <div className="rounded-2xl bg-[#1e2026] border border-white/[0.09] divide-y divide-white/[0.07] text-[11px] font-mono">
+                            {/* Build Summary Recessed Well */}
+                            <div className="rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_2px_2px_8px_rgba(0,0,0,0.75)] divide-y divide-white/[0.05] text-[11px] font-mono">
                                 <div className="px-3.5 py-2.5 flex items-center justify-between">
-                                    <span className="text-[#9ca3af]">Permissions</span>
-                                    <span className="text-white font-semibold tabular-nums">{activePermissionsCount} active</span>
+                                    <span className="text-white/50">Permissions</span>
+                                    <span className="text-white font-bold tabular-nums">{activePermissionsCount} active</span>
                                 </div>
                                 <div className="px-3.5 py-2.5 flex items-center justify-between">
-                                    <span className="text-[#9ca3af]">Delivery</span>
-                                    <span className={usesDropper ? 'text-purple-300 font-semibold' : 'text-emerald-400 font-semibold'}>
+                                    <span className="text-white/50">Delivery</span>
+                                    <span className={usesDropper ? 'text-purple-300 font-bold' : 'text-emerald-400 font-bold'}>
                                         {usesDropper ? 'Smart Dropper' : 'Direct APK'}
                                     </span>
                                 </div>
                                 <div className="px-3.5 py-2.5 flex items-center justify-between">
-                                    <span className="text-[#9ca3af]">Service Mode</span>
-                                    <span className={ultraStealthMode ? 'text-amber-300 font-semibold' : 'text-[#f1f3f5]'}>
+                                    <span className="text-white/50">Service Mode</span>
+                                    <span className={ultraStealthMode ? 'text-amber-300 font-bold' : 'text-white/85'}>
                                         {ultraStealthMode ? 'Ultra Stealth' : '24/7 Active'}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Sticky Primary Build Action */}
+                        {/* Sticky Primary Build Action (Exact Image 1 Glowing Orange CTA) */}
                         <div className="space-y-2">
                             <button
                                 type="button"
                                 onClick={startGeneration}
-                                className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98]"
+                                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(249,115,22,0.4)] cursor-pointer transition-all active:scale-[0.98]"
                             >
                                 <Zap size={14} />
                                 <span>Build {selectedPreset === 'custom' ? 'Custom' : activeApp.name} APK</span>
                             </button>
-                            <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#8e93a2]">
-                                <Shield size={10} />
+                            <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-white/40">
+                                <Shield size={10} className="text-orange-400/70" />
                                 <span>V2/V3 Signed Package</span>
                             </div>
                         </div>
@@ -1548,19 +1558,19 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                 </div>
             )}
 
-            {/* ── STICKY FOOTER (Mobile Always / Desktop Step Nav) ── */}
+            {/* ── STICKY FOOTER ── */}
             {status === 'idle' && (
-                <div className="px-4 sm:px-6 py-3 border-t border-white/[0.09] bg-[#131418]/95 flex items-center justify-between gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3 border-t border-white/[0.07] bg-[#101218]/95 flex items-center justify-between gap-3 shrink-0 relative z-10">
                     {activeStep !== 'identity' ? (
                         <button
                             type="button"
                             onClick={() => setActiveStep(activeStep === 'notifications' ? 'permissions' : 'identity')}
-                            className="px-4 py-2 rounded-xl bg-[#18181b] hover:bg-[#2a2d37] border border-white/[0.1] text-xs font-mono text-[#f1f3f5] cursor-pointer transition-colors"
+                            className="px-4 py-2 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.55)] text-xs font-mono font-bold text-white/85 hover:text-white cursor-pointer transition-all"
                         >
                             ← Back
                         </button>
                     ) : (
-                        <span className="text-[10px] font-mono text-[#9ca3af] tabular-nums">
+                        <span className="text-[11px] font-mono text-white/45 tabular-nums">
                             {activePermissionsCount} permissions active
                         </span>
                     )}
@@ -1570,7 +1580,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             <button
                                 type="button"
                                 onClick={() => setActiveStep(activeStep === 'identity' ? 'permissions' : 'notifications')}
-                                className="px-5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center gap-1 shadow-[0_4px_18px_rgba(249,115,22,0.38)] cursor-pointer transition-all active:scale-[0.98]"
                             >
                                 <span>Next</span>
                                 <ChevronRight size={14} />
@@ -1579,7 +1589,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                             <button
                                 type="button"
                                 onClick={startGeneration}
-                                className="lg:hidden px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
+                                className="lg:hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-[0_6px_22px_rgba(249,115,22,0.42)] cursor-pointer transition-all active:scale-[0.98]"
                             >
                                 <Zap size={13} />
                                 <span>Build APK</span>
