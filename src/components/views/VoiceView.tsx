@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
-import { 
-    Mic, RefreshCw, Trash2, Radio, Square, 
-    Volume2, Download, Disc
+import {
+    Mic, RefreshCw, Trash2, Square,
+    Volume2, Download, Radio, Clock
 } from 'lucide-react';
 
 interface VoiceViewProps {
@@ -44,285 +44,322 @@ export default function VoiceView({
     onDismissAudioError
 }: VoiceViewProps) {
     const [voiceMode, setVoiceMode] = useState<'live' | 'record'>('live');
+    const recPercent = voiceRecDuration > 0
+        ? Math.min(100, (voiceRecProgress.current / voiceRecDuration) * 100)
+        : 0;
 
     return (
-        <div className="max-w-6xl mx-auto space-y-4 sm:space-y-5 animate-in fade-in zoom-in-95 duration-400 pb-16">
+        <div className="max-w-7xl mx-auto space-y-3.5 sm:space-y-4 animate-in fade-in duration-300 pb-20 sm:pb-12">
             {audioError && (
-                <div className="clay-card-error px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border border-rose-500/30 bg-rose-500/10">
-                    <p className="text-xs sm:text-sm font-semibold text-rose-200 font-mono">{audioError}</p>
+                <div className="px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border border-rose-500/30 bg-rose-500/10">
+                    <p className="text-xs sm:text-sm font-medium text-rose-200 font-mono">{audioError}</p>
                     {onDismissAudioError && (
                         <button
                             type="button"
                             onClick={onDismissAudioError}
-                            className="text-xs font-bold text-rose-300 hover:text-white px-2 py-1 rounded-lg bg-white/5 cursor-pointer shrink-0"
+                            className="text-xs font-semibold text-rose-300 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-900/70 border border-rose-500/25 cursor-pointer shrink-0"
                         >
                             Dismiss
                         </button>
                     )}
                 </div>
             )}
-            
-            {/* ── Clean Top Segment Switcher ── */}
-            <div className="clay-card p-3 sm:p-4 flex items-center justify-between gap-3">
-                {/* Mode Selector */}
-                <div className="flex items-center bg-[#0c0e12] p-1.5 rounded-2xl border border-white/5 shadow-inner w-full sm:w-auto">
-                    <button 
+
+            {/* ── Top Mode Switcher & Status Pill ── */}
+            <div className="bg-[#111114] border border-zinc-800/80 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3">
+                <div className="grid grid-cols-2 bg-zinc-950 p-1 rounded-xl border border-zinc-800/80 w-full sm:w-auto sm:min-w-[260px]">
+                    <button
                         type="button"
-                        onClick={() => setVoiceMode('live')} 
-                        className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                            voiceMode === 'live' 
-                                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-[0_4px_16px_rgba(249,115,22,0.45)]' 
-                                : 'bg-transparent text-white/40 hover:text-white/80'
+                        onClick={() => setVoiceMode('live')}
+                        className={`px-4 sm:px-5 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
+                            voiceMode === 'live'
+                                ? 'bg-orange-500 text-zinc-950 shadow-[0_0_16px_rgba(249,115,22,0.3)]'
+                                : 'text-zinc-400 hover:text-zinc-100'
                         }`}
                     >
                         Live Stream
                     </button>
-                    <button 
+                    <button
                         type="button"
-                        onClick={() => setVoiceMode('record')} 
-                        className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                            voiceMode === 'record' 
-                                ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-[0_4px_16px_rgba(249,115,22,0.45)]' 
-                                : 'bg-transparent text-white/40 hover:text-white/80'
+                        onClick={() => setVoiceMode('record')}
+                        className={`px-4 sm:px-5 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer ${
+                            voiceMode === 'record'
+                                ? 'bg-orange-500 text-zinc-950 shadow-[0_0_16px_rgba(249,115,22,0.3)]'
+                                : 'text-zinc-400 hover:text-zinc-100'
                         }`}
                     >
                         Recorder
                     </button>
                 </div>
 
-                {/* Status Indicator Pill (Desktop / Tablet only) */}
-                <div className="hidden md:flex items-center gap-2">
+                {/* Status Indicator */}
+                <div className="hidden sm:flex items-center gap-2 shrink-0">
                     {isLiveAudio ? (
-                        <div className="clay-pill px-3.5 py-1.5 clay-pill-emerald text-emerald-300 flex items-center gap-2">
+                        <div className="px-3 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-                            <span className="text-[11px] font-mono font-black uppercase tracking-wider">MIC ACTIVE</span>
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider">Mic Active</span>
                         </div>
                     ) : isVoiceRecording ? (
-                        <div className="clay-pill px-3.5 py-1.5 bg-red-500/15 border border-red-500/40 text-red-300 flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-                            <span className="text-[11px] font-mono font-black uppercase tracking-wider">
-                                REC ({voiceRecProgress.current}s / {voiceRecDuration}s)
+                        <div className="px-3 py-1.5 rounded-full bg-rose-500/12 border border-rose-500/30 text-rose-300 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider">
+                                REC {voiceRecProgress.current}s / {voiceRecDuration}s
                             </span>
                         </div>
-                    ) : null}
+                    ) : (
+                        <div className="px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 flex items-center gap-2">
+                            <Radio className="w-3.5 h-3.5 text-orange-400/80" />
+                            <span className="text-[11px] font-mono font-medium uppercase tracking-wider">Standby</span>
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* ── Main Audio Deck & Recordings Layout ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-                
-                {/* Main Acoustic Stage (Live & Recording) */}
-                <div className="lg:col-span-2 space-y-4">
-                    <div className="clay-card p-6 sm:p-8 min-h-[380px] sm:min-h-[440px] flex flex-col justify-center items-center relative overflow-hidden">
-                        
-                        {/* Ambient Glow */}
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-orange-500/10 blur-[100px] rounded-full pointer-events-none" />
+            {/* ── Main Acoustic Stage & Reel Layout ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+
+                {/* Main Stage */}
+                <div className="lg:col-span-8">
+                    <div className="bg-[#111114] border border-zinc-800/80 rounded-2xl p-6 sm:p-10 min-h-[360px] sm:min-h-[470px] flex flex-col justify-center items-center relative overflow-hidden">
+                        {/* Subtle radial backdrop */}
+                        <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 blur-[110px] rounded-full pointer-events-none transition-colors duration-500 ${
+                            isVoiceRecording ? 'bg-rose-500/15' : isLiveAudio ? 'bg-orange-500/18' : 'bg-orange-500/[0.06]'
+                        }`} />
 
                         {voiceMode === 'live' ? (
-                            <>
-                                {/* ── Live Microphone Stream Stage ── */}
-                                <div className="w-full flex flex-col items-center justify-center relative z-10 gap-6 my-auto">
-                                    <div className="relative">
-                                        {/* Pinging Acoustic Wavefronts */}
-                                        {isLiveAudio && (
-                                            <>
-                                                <div className="absolute inset-[-32px] rounded-full border-2 border-orange-500/20 animate-ping pointer-events-none" style={{ animationDuration: '2.4s' }} />
-                                                <div className="absolute inset-[-16px] rounded-full border-2 border-orange-400/35 animate-ping pointer-events-none" style={{ animationDuration: '1.6s', animationDelay: '0.3s' }} />
-                                            </>
-                                        )}
+                            <div className="w-full flex flex-col items-center justify-center relative z-10 gap-6 my-auto">
+                                {/* Status Text */}
+                                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/90 border border-zinc-800/90">
+                                    <span className={`w-1.5 h-1.5 rounded-full ${isLiveAudio ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-600'}`} />
+                                    <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                                        {isLiveAudio ? 'Live Microphone Streaming' : 'Ambient Mic Ready'}
+                                    </span>
+                                </div>
 
-                                        {/* Master 3D Clay Mic Trigger */}
-                                        <button 
-                                            type="button"
-                                            onClick={isLiveAudio ? stopLiveAudio : startLiveAudio}
-                                            className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full flex flex-col items-center justify-center transition-all duration-200 cursor-pointer relative z-20 ${
-                                                isLiveAudio 
-                                                    ? 'clay-target-pin shadow-[0_0_45px_rgba(249,115,22,0.6)] scale-105' 
-                                                    : 'clay-icon-pod hover:scale-105 active:scale-95 border-2 border-white/10'
-                                            }`}
-                                            title={isLiveAudio ? "Stop Live Audio" : "Start Live Audio Streaming"}
-                                        >
-                                            <Mic className={`w-12 h-12 sm:w-14 sm:h-14 transition-transform drop-shadow-md ${
-                                                isLiveAudio ? 'text-white animate-pulse' : 'text-orange-400/80'
-                                            }`} />
-                                            <span className={`text-[10px] font-black uppercase font-mono tracking-widest mt-1.5 ${
-                                                isLiveAudio ? 'text-white' : 'text-white/40'
+                                {/* Mic Trigger */}
+                                <div className="relative">
+                                    {isLiveAudio && (
+                                        <>
+                                            <div className="absolute inset-[-28px] rounded-full border border-orange-500/20 animate-ping pointer-events-none" style={{ animationDuration: '2.4s' }} />
+                                            <div className="absolute inset-[-14px] rounded-full border border-orange-400/35 animate-ping pointer-events-none" style={{ animationDuration: '1.6s', animationDelay: '0.25s' }} />
+                                        </>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={isLiveAudio ? stopLiveAudio : startLiveAudio}
+                                        className={`w-36 h-36 sm:w-44 sm:h-44 rounded-full p-2 transition-all duration-200 cursor-pointer relative z-20 border-2 ${
+                                            isLiveAudio
+                                                ? 'border-orange-400/60 shadow-[0_0_50px_rgba(249,115,22,0.38)] scale-[1.03]'
+                                                : 'border-zinc-800 hover:border-orange-500/40 hover:scale-[1.02] active:scale-95'
+                                        }`}
+                                        title={isLiveAudio ? "Stop Live Audio" : "Start Live Audio Streaming"}
+                                    >
+                                        <div className={`w-full h-full rounded-full flex flex-col items-center justify-center transition-colors ${
+                                            isLiveAudio
+                                                ? 'bg-gradient-to-br from-orange-500 to-amber-500 text-zinc-950'
+                                                : 'bg-zinc-900 border border-zinc-800 text-orange-400'
+                                        }`}>
+                                            <Mic className={`w-11 h-11 sm:w-13 sm:h-13 ${isLiveAudio ? 'animate-pulse' : ''}`} strokeWidth={1.8} />
+                                            <span className={`text-[10px] font-semibold uppercase font-mono tracking-widest mt-1.5 ${
+                                                isLiveAudio ? 'text-zinc-950' : 'text-zinc-400'
                                             }`}>
-                                                {isLiveAudio ? 'Tap to Mute' : 'Tap to Listen'}
+                                                {isLiveAudio ? 'Tap to Stop' : 'Tap to Listen'}
                                             </span>
-                                        </button>
-                                    </div>
+                                        </div>
+                                    </button>
+                                </div>
 
-                                    {/* 28-Bar Live Waveform Equalizer */}
-                                    <div className="w-full max-w-sm px-2">
-                                        {isLiveAudio && (
-                                            <div className="clay-coords-badge p-3.5 rounded-2xl flex items-center justify-center gap-1.5 h-14 w-full">
-                                                {Array.from({ length: 28 }).map((_, i) => {
-                                                    const barMultiplier = Math.sin((i / 28) * Math.PI);
-                                                    const heightPercent = Math.max(14, Math.min(100, Math.round((audioLevel || 0.4) * 100 * (0.4 + 0.6 * barMultiplier) * (0.6 + 0.8 * Math.random()))));
-                                                    return (
-                                                        <div 
-                                                            key={i} 
-                                                            className="w-1.5 bg-gradient-to-t from-orange-500 via-amber-400 to-yellow-300 rounded-full transition-all duration-75"
-                                                            style={{ height: `${heightPercent}%` }}
-                                                        />
-                                                    );
-                                                })}
-                                            </div>
-                                        )}
+                                {/* 28-Bar Equalizer */}
+                                <div className="w-full max-w-sm">
+                                    <div className={`bg-zinc-950 border rounded-2xl px-3.5 py-3 flex items-center justify-center gap-1 h-14 transition-colors ${
+                                        isLiveAudio ? 'border-orange-500/25' : 'border-zinc-800/70'
+                                    }`}>
+                                        {Array.from({ length: 28 }).map((_, i) => {
+                                            const barMultiplier = Math.sin((i / 28) * Math.PI);
+                                            const heightPercent = isLiveAudio
+                                                ? Math.max(14, Math.min(100, Math.round((audioLevel || 0.4) * 100 * (0.4 + 0.6 * barMultiplier) * (0.6 + 0.8 * Math.random()))))
+                                                : Math.round(12 + 16 * barMultiplier);
+                                            return (
+                                                <div
+                                                    key={i}
+                                                    className={`flex-1 rounded-full transition-all duration-100 ${
+                                                        isLiveAudio
+                                                            ? 'bg-gradient-to-t from-orange-500 via-amber-400 to-yellow-300'
+                                                            : 'bg-zinc-800'
+                                                    }`}
+                                                    style={{ height: `${heightPercent}%` }}
+                                                />
+                                            );
+                                        })}
                                     </div>
                                 </div>
-                            </>
+                            </div>
                         ) : (
-                            <>
-                                {/* ── Voice Recording Studio Stage ── */}
-                                <div className="w-full max-w-sm flex flex-col items-center justify-center relative z-10 gap-5 my-auto">
-                                    
-                                    {/* Duration Selector Pods */}
-                                    {!isVoiceRecording ? (
-                                        <div className="grid grid-cols-3 gap-2 w-full">
+                            <div className="w-full max-w-sm flex flex-col items-center justify-center relative z-10 gap-6 my-auto">
+                                {/* Duration Selector or Recording Progress */}
+                                {!isVoiceRecording ? (
+                                    <div className="w-full space-y-2">
+                                        <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 flex items-center justify-center gap-1.5">
+                                            <Clock className="w-3 h-3 text-orange-400" /> Recording Duration
+                                        </span>
+                                        <div className="grid grid-cols-3 gap-1.5 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800/80">
                                             {[60, 120, 300].map((dur) => (
                                                 <button
                                                     key={dur}
                                                     type="button"
                                                     onClick={() => setVoiceRecDuration(dur)}
-                                                    className={`clay-capsule py-2.5 rounded-xl font-mono text-xs font-black tracking-wider transition-all cursor-pointer text-center ${
-                                                        voiceRecDuration === dur 
-                                                            ? 'border-orange-500/60 text-orange-300 shadow-[0_0_15px_rgba(249,115,22,0.3)] bg-orange-500/15' 
-                                                            : 'text-white/40 hover:text-white'
+                                                    className={`py-2.5 rounded-lg font-mono text-xs font-semibold tracking-wider transition-all cursor-pointer text-center ${
+                                                        voiceRecDuration === dur
+                                                            ? 'bg-orange-500 text-zinc-950 shadow-sm'
+                                                            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900'
                                                     }`}
                                                 >
                                                     {dur === 60 ? '1 Min' : dur === 120 ? '2 Mins' : '5 Mins'}
                                                 </button>
                                             ))}
                                         </div>
-                                    ) : (
-                                        <div className="clay-coords-badge p-3 rounded-xl w-full flex flex-col gap-2">
-                                            <div className="flex justify-between items-center text-[11px] font-bold font-mono tracking-widest">
-                                                <span className="text-red-400 flex items-center gap-1.5">
-                                                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" /> RECORDING
-                                                </span>
-                                                <span className="text-white font-mono text-xs">{voiceRecProgress.current}s / {voiceRecDuration}s</span>
-                                            </div>
-                                            <div className="w-full h-2 bg-black/60 rounded-full overflow-hidden border border-white/5">
-                                                <div 
-                                                    className="h-full bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 transition-all duration-1000"
-                                                    style={{ width: `${Math.min(100, (voiceRecProgress.current / voiceRecDuration) * 100)}%` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* 3D Master Recording Shutter Button */}
-                                    <div className="relative my-1">
-                                        {isVoiceRecording && (
-                                            <div className="absolute inset-[-20px] rounded-full border-2 border-red-500/30 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
-                                        )}
-                                        <button 
-                                            type="button"
-                                            onClick={() => {
-                                                if (isVoiceUploading) return;
-                                                if (isVoiceRecording) {
-                                                    stopVoiceRecording();
-                                                } else {
-                                                    startVoiceRecording();
-                                                }
-                                            }}
-                                            className={`w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center transition-all cursor-pointer ${
-                                                isVoiceUploading 
-                                                    ? 'clay-capsule opacity-80 cursor-not-allowed' 
-                                                    : isVoiceRecording 
-                                                    ? 'clay-target-pin shadow-[0_0_45px_rgba(239,68,68,0.5)] border-red-500 scale-105' 
-                                                    : 'clay-target-pin hover:scale-105 active:scale-95 shadow-[0_10px_30px_rgba(249,115,22,0.4)]'
-                                            }`}
-                                            title={isVoiceRecording ? "Stop Recording" : "Start Voice Recording"}
-                                        >
-                                            {isVoiceUploading ? (
-                                                <RefreshCw className="w-10 h-10 text-orange-400 animate-spin" />
-                                            ) : isVoiceRecording ? (
-                                                <Square className="w-10 h-10 text-white animate-pulse" />
-                                            ) : (
-                                                <Mic className="w-10 h-10 text-white drop-shadow-md" />
-                                            )}
-                                            <span className="text-[10px] font-black uppercase font-mono tracking-widest text-white mt-1">
-                                                {isVoiceUploading ? 'Saving...' : isVoiceRecording ? 'Stop REC' : 'Record Now'}
-                                            </span>
-                                        </button>
                                     </div>
+                                ) : (
+                                    <div className="bg-zinc-950 border border-rose-500/30 p-3.5 rounded-2xl w-full flex flex-col gap-2">
+                                        <div className="flex justify-between items-center text-[11px] font-semibold font-mono tracking-wider">
+                                            <span className="text-rose-400 flex items-center gap-1.5">
+                                                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" /> RECORDING
+                                            </span>
+                                            <span className="text-zinc-100 tabular-nums">{voiceRecProgress.current}s / {voiceRecDuration}s</span>
+                                        </div>
+                                        <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-700"
+                                                style={{ width: `${recPercent}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Record Trigger */}
+                                <div className="relative">
+                                    {isVoiceRecording && (
+                                        <div className="absolute inset-[-18px] rounded-full border border-rose-500/35 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (isVoiceUploading) return;
+                                            if (isVoiceRecording) stopVoiceRecording();
+                                            else startVoiceRecording();
+                                        }}
+                                        className={`w-36 h-36 sm:w-40 sm:h-40 rounded-full p-2 transition-all cursor-pointer border-2 ${
+                                            isVoiceUploading
+                                                ? 'border-zinc-700 opacity-80 cursor-not-allowed'
+                                                : isVoiceRecording
+                                                ? 'border-rose-500/60 shadow-[0_0_45px_rgba(244,63,94,0.35)] scale-[1.03]'
+                                                : 'border-orange-400/50 hover:border-orange-400 hover:scale-[1.02] active:scale-95 shadow-[0_0_32px_rgba(249,115,22,0.22)]'
+                                        }`}
+                                        title={isVoiceRecording ? "Stop Recording" : "Start Voice Recording"}
+                                    >
+                                        <div className={`w-full h-full rounded-full flex flex-col items-center justify-center ${
+                                            isVoiceUploading
+                                                ? 'bg-zinc-900 text-orange-400'
+                                                : isVoiceRecording
+                                                ? 'bg-rose-500 text-white'
+                                                : 'bg-gradient-to-br from-orange-500 to-amber-500 text-zinc-950'
+                                        }`}>
+                                            {isVoiceUploading ? (
+                                                <RefreshCw className="w-9 h-9 animate-spin" />
+                                            ) : isVoiceRecording ? (
+                                                <Square className="w-9 h-9 fill-white/20 animate-pulse" />
+                                            ) : (
+                                                <Mic className="w-10 h-10" strokeWidth={2} />
+                                            )}
+                                            <span className="text-[10px] font-semibold uppercase font-mono tracking-widest mt-1.5">
+                                                {isVoiceUploading ? 'Saving...' : isVoiceRecording ? 'Stop REC' : 'Record'}
+                                            </span>
+                                        </div>
+                                    </button>
                                 </div>
-                            </>
+                            </div>
                         )}
                     </div>
                 </div>
 
-                {/* ── Side Panel: Recent Audio Notes Reel ── */}
-                <div className="clay-card p-4 sm:p-5 flex flex-col h-[440px] sm:h-[480px]">
-                    <div className="flex items-center justify-between mb-3 border-b border-white/5 pb-2.5">
+                {/* ── Right Panel: Audio Notes Reel ── */}
+                <div className="lg:col-span-4 bg-[#111114] border border-zinc-800/80 rounded-2xl p-3.5 sm:p-4 flex flex-col h-[420px] lg:h-[470px]">
+                    <div className="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-3">
                         <div className="flex items-center gap-2.5">
-                            <div className="clay-icon-pod w-8 h-8 rounded-lg flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-xl bg-orange-500/12 border border-orange-500/25 flex items-center justify-center">
                                 <Volume2 className="w-4 h-4 text-orange-400" />
                             </div>
-                            <h3 className="font-black text-xs uppercase tracking-wider text-white">Audio Reel ({capturedVoice.length})</h3>
+                            <div>
+                                <h3 className="font-semibold text-xs sm:text-sm text-zinc-100">Audio Reel</h3>
+                                <p className="text-[10px] text-zinc-500 font-mono">{capturedVoice.length} clips</p>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-2.5">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar pr-0.5 space-y-2.5">
                         {capturedVoice.length === 0 && (
-                            <div className="w-full flex flex-col items-center justify-center text-white/30 text-center gap-2 p-6 min-h-[220px] rounded-2xl border border-white/5 border-dashed">
-                                <Mic size={32} strokeWidth={1.5} className="text-orange-400/40" />
-                                <p className="text-xs font-mono font-medium text-white/40">
-                                    {!selectedDeviceId ? 'Select a device.' : 'No audio notes recorded.'}
+                            <div className="w-full flex flex-col items-center justify-center text-center gap-2.5 p-6 min-h-[220px] rounded-xl border border-zinc-800/80 border-dashed bg-zinc-950/50">
+                                <Mic size={28} strokeWidth={1.5} className="text-zinc-600" />
+                                <p className="text-xs font-mono text-zinc-500">
+                                    {!selectedDeviceId ? 'Select a device.' : 'No audio notes recorded yet.'}
                                 </p>
                             </div>
                         )}
+
                         {capturedVoice.map((audio: any, idx: number) => (
-                            <div 
-                                key={audio.id || idx} 
-                                className="clay-capsule p-3 rounded-xl flex flex-col gap-2 transition-all hover:border-orange-500/30 group"
+                            <div
+                                key={audio.id || idx}
+                                className="bg-zinc-950 border border-zinc-800/80 hover:border-zinc-700 p-3 rounded-xl flex flex-col gap-2.5 transition-colors"
                             >
                                 {audio.isTemp ? (
                                     <div className="w-full flex items-center justify-center py-3 text-orange-300 gap-2">
                                         <RefreshCw className="w-4 h-4 animate-spin text-orange-400" />
-                                        <span className="text-xs font-mono font-bold uppercase tracking-widest">Processing...</span>
+                                        <span className="text-xs font-mono font-semibold uppercase tracking-widest">Processing...</span>
                                     </div>
                                 ) : (
                                     <>
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/20 flex items-center justify-center text-orange-400">
-                                                    <Volume2 size={12} />
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                <div className="w-7 h-7 rounded-lg bg-orange-500/12 border border-orange-500/25 flex items-center justify-center text-orange-400 shrink-0">
+                                                    <Volume2 size={13} />
                                                 </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-xs font-black text-white/90 font-mono">Note #{capturedVoice.length - idx}</span>
-                                                    <span className="text-[9px] text-white/40 font-mono">{new Date(audio.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                <div className="flex flex-col min-w-0">
+                                                    <span className="text-xs font-semibold text-zinc-100 font-mono truncate">
+                                                        Note #{capturedVoice.length - idx}
+                                                    </span>
+                                                    <span className="text-[10px] text-zinc-500 font-mono">
+                                                        {new Date(audio.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    </span>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-1">
-                                                <a 
-                                                    href={audio.url} 
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <a
+                                                    href={audio.url}
                                                     download={`audio_note_${audio.id}.mp3`}
-                                                    className="clay-button-sm p-1.5 rounded-lg text-white/70 hover:text-white transition-colors"
+                                                    className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors"
                                                     title="Download"
                                                 >
-                                                    <Download size={11} />
+                                                    <Download size={12} />
                                                 </a>
-                                                <button 
+                                                <button
                                                     type="button"
                                                     onClick={() => setDeleteConfirmation({ isOpen: true, ids: [audio.id] })}
-                                                    className="clay-card-error p-1.5 rounded-lg text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                                                    className="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
                                                     title="Delete"
                                                 >
-                                                    <Trash2 size={11} />
+                                                    <Trash2 size={12} />
                                                 </button>
                                             </div>
                                         </div>
 
-                                        {/* Audio Player Container */}
-                                        <div className="w-full rounded-lg bg-black/40 p-1 border border-white/5">
-                                            <audio 
-                                                src={audio.url} 
-                                                controls 
-                                                className="w-full h-6 outline-none opacity-80 hover:opacity-100 transition-opacity" 
+                                        <div className="w-full rounded-lg bg-[#111114] p-1 border border-zinc-800/80">
+                                            <audio
+                                                src={audio.url}
+                                                controls
+                                                preload="metadata"
+                                                playsInline
+                                                className="w-full h-8 outline-none opacity-90 hover:opacity-100 transition-opacity"
                                             />
                                         </div>
                                     </>

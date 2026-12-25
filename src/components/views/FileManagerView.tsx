@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { 
     Folder, FileText, Image as ImageIcon, Video, Music, Archive, 
     FileCode, Package, File as FileIcon, ArrowUp, RefreshCw, 
@@ -41,6 +42,23 @@ interface FileManagerViewProps {
     selectedDeviceId: string | null;
     isOnline: boolean;
     onTriggerOffline?: () => void;
+}
+
+const MIME_MAP: Record<string, string> = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+    gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', heic: 'image/heic',
+    mp4: 'video/mp4', webm: 'video/webm', ogg: 'video/ogg', mov: 'video/quicktime',
+    mkv: 'video/x-matroska', avi: 'video/x-msvideo', '3gp': 'video/3gpp',
+    mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac',
+    flac: 'audio/flac', opus: 'audio/ogg; codecs=opus',
+    pdf: 'application/pdf', zip: 'application/zip', apk: 'application/vnd.android.package-archive',
+    json: 'application/json', txt: 'text/plain; charset=utf-8', csv: 'text/csv; charset=utf-8',
+    html: 'text/html; charset=utf-8', xml: 'application/xml',
+};
+
+function inferMimeType(fileName: string, fallback = 'application/octet-stream'): string {
+    const ext = (fileName || '').split('.').pop()?.toLowerCase() || '';
+    return MIME_MAP[ext] || fallback;
 }
 
 export default function FileManagerView({
@@ -87,9 +105,16 @@ export default function FileManagerView({
         textContent?: string;
         fileSizeStr: string;
         progress: number;
+        error?: string;
     } | null>(null);
+    const [copiedText, setCopiedText] = useState(false);
+    const [isMounted, setIsMounted] = useState(false);
     const previewChunksRef = useRef<Map<string, string[]>>(new Map());
     const previewDownloadIdRef = useRef<string>('');
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     // Download Streaming state
     const [activeDownload, setActiveDownload] = useState<{
@@ -251,8 +276,7 @@ export default function FileManagerView({
             // Check if this chunk belongs to Live Preview
             if (downloadId === previewDownloadIdRef.current) {
                 if (error) {
-                    alert(`Preview error: ${error}`);
-                    setPreviewItem(null);
+                    setPreviewItem(prev => prev ? { ...prev, loading: false, error: String(error) } : null);
                     previewChunksRef.current.delete(downloadId);
                     return;
                 }
@@ -263,7 +287,7 @@ export default function FileManagerView({
                 const pChunks = previewChunksRef.current.get(downloadId)!;
                 pChunks[chunkIndex] = chunkData;
 
-                const progress = Math.min(100, Math.round(((chunkIndex + 1) / totalChunks) * 100));
+                const progress = Math.min(100, Math.round(((chunkIndex + 1) / Math.max(1, totalChunks)) * 100));
                 setPreviewItem(prev => prev ? { ...prev, progress } : null);
 
                 if (complete || chunkIndex >= totalChunks - 1) {
@@ -280,9 +304,13 @@ export default function FileManagerView({
                                 byteArrays.push(byteNums.buffer as ArrayBuffer);
                             }
                         }
-                        const blob = new Blob(byteArrays);
+                        if (byteArrays.length === 0) {
+                            throw new Error('Empty file data received');
+                        }
                         const ext = name.split('.').pop()?.toLowerCase() || '';
                         const isText = ['txt', 'log', 'json', 'xml', 'html', 'css', 'js', 'ts', 'tsx', 'jsx', 'kt', 'java', 'py', 'md', 'cfg', 'ini', 'sh', 'bat', 'yaml', 'yml', 'toml', 'csv', 'env', 'properties', 'sql'].includes(ext);
+                        const mimeType = inferMimeType(name, isText ? 'text/plain; charset=utf-8' : 'application/octet-stream');
+                        const blob = new Blob(byteArrays, { type: mimeType });
 
                         if (isText) {
                             blob.text().then(text => {
@@ -292,10 +320,9 @@ export default function FileManagerView({
                             const blobUrl = URL.createObjectURL(blob);
                             setPreviewItem(prev => prev ? { ...prev, loading: false, blobUrl } : null);
                         }
-                    } catch (err) {
+                    } catch (err: any) {
                         console.error('Preview decode failed', err);
-                        alert('Could not decode file for preview');
-                        setPreviewItem(null);
+                        setPreviewItem(prev => prev ? { ...prev, loading: false, error: err?.message || 'Could not decode file for preview.' } : null);
                     }
                     previewChunksRef.current.delete(downloadId);
                 }
@@ -339,7 +366,7 @@ export default function FileManagerView({
                             byteArrays.push(byteNums.buffer as ArrayBuffer);
                         }
                     }
-                    const blob = new Blob(byteArrays);
+                    const blob = new Blob(byteArrays, { type: inferMimeType(name) });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
@@ -347,7 +374,7 @@ export default function FileManagerView({
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
                 } catch (err: any) {
                     console.error('Download assembly failed', err);
                 }
@@ -833,59 +860,65 @@ export default function FileManagerView({
 
     return (
         <div className="w-full max-w-7xl mx-auto flex flex-col h-full select-none pb-24 sm:pb-8 animate-in fade-in duration-200">
+            <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileUpload}
+                className="hidden"
+            />
             
-            {/* ── TOP MOBILE-FIRST OS HEADER ── */}
-            <div className="bg-[#0e1015]/95 backdrop-blur-md sticky top-0 z-30 border-b border-white/[0.08] shadow-sm">
+            {/* ── TOP MOBILE-FIRST OBSIDIAN HEADER ── */}
+            <div className="bg-[#09090b]/92 backdrop-blur-xl sticky top-0 z-30 border-b border-zinc-800/80 shadow-[0_8px_30px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl sm:mb-3 sm:border">
                 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2.5 gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 gap-2.5">
                     <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             {!isAtStorageRoot ? (
                                 <button 
                                     onClick={handleGoUp}
-                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-white/80 hover:text-white transition-all shrink-0 cursor-pointer"
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 active:scale-95 text-zinc-200 hover:text-white transition-all shrink-0 cursor-pointer"
                                     title="Go Back"
                                 >
-                                    <ArrowLeft size={18} />
+                                    <ArrowLeft size={17} />
                                 </button>
                             ) : (
-                                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
-                                    <Folder size={18} className="fill-amber-400/25" />
+                                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-orange-500/12 border border-orange-500/25 text-orange-400 shrink-0">
+                                    <Folder size={18} className="fill-orange-400/20" />
                                 </div>
                             )}
 
                             <div className="min-w-0 flex-1">
-                                <h2 className="font-display text-sm sm:text-[16px] font-bold text-white truncate tracking-tight flex items-center gap-1.5">
+                                <h2 className="font-display text-sm sm:text-[15px] font-semibold text-zinc-100 truncate tracking-tight flex items-center gap-1.5">
                                     <span className="truncate">{currentFolderName}</span>
                                     {entries.length > 0 && (
-                                        <span className="text-[11px] font-mono text-white/35 font-normal shrink-0">
-                                            ({filteredEntries.length})
+                                        <span className="px-1.5 py-0.5 rounded-md bg-zinc-800/90 text-[10px] font-mono text-zinc-400 font-medium shrink-0">
+                                            {filteredEntries.length}
                                         </span>
                                     )}
                                 </h2>
-                                <div className="text-[10px] text-white/40 font-mono truncate">
+                                <div className="text-[10px] text-zinc-500 font-mono truncate">
                                     {currentPath.replace('/storage/emulated/0', 'Internal Storage')}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex sm:hidden items-center gap-1 shrink-0">
+                        <div className="flex sm:hidden items-center gap-1.5 shrink-0">
                             <button
                                 onClick={() => setShowSearch(!showSearch)}
-                                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
-                                    showSearch || searchQuery ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-white/60 hover:text-white bg-white/[0.04]'
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+                                    showSearch || searchQuery ? 'bg-orange-500/15 text-orange-300 border-orange-500/35' : 'text-zinc-400 hover:text-zinc-100 bg-zinc-900 border-zinc-800'
                                 }`}
                                 title="Search"
                             >
-                                <Search size={16} />
+                                <Search size={15} />
                             </button>
                             <button
                                 onClick={() => {
                                     if (isOnline) fetchDirectory(currentPath);
                                 }}
                                 disabled={isLoading || !isOnline}
-                                className={`w-9 h-9 rounded-xl flex items-center justify-center text-white/60 hover:text-white bg-white/[0.04] transition-all cursor-pointer ${
-                                    isLoading ? 'animate-spin text-amber-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 bg-zinc-900 border border-zinc-800 transition-all cursor-pointer ${
+                                    isLoading ? 'animate-spin text-orange-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
                                 }`}
                                 title={isOnline ? "Refresh" : "Device offline"}
                             >
@@ -904,14 +937,14 @@ export default function FileManagerView({
                                     }
                                     setShowNewFolderModal(true);
                                 }}
-                                className={`flex-1 sm:flex-initial h-8.5 px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                                className={`flex-1 sm:flex-initial h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shrink-0 border ${
                                     isOnline 
-                                        ? 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300' 
-                                        : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
+                                        ? 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700/80 text-zinc-200' 
+                                        : 'bg-zinc-900/50 text-zinc-600 border-zinc-800/60'
                                 }`}
                                 title={isOnline ? "New Folder" : "Device offline"}
                             >
-                                <FolderPlus size={14} />
+                                <FolderPlus size={14} className={isOnline ? 'text-orange-400' : ''} />
                                 <span className="text-[11px]">New Folder</span>
                             </button>
 
@@ -923,10 +956,10 @@ export default function FileManagerView({
                                     }
                                     fileInputRef.current?.click();
                                 }}
-                                className={`flex-1 sm:flex-initial h-8.5 px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                                className={`flex-1 sm:flex-initial h-9 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                                     isOnline 
-                                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300' 
-                                        : 'bg-white/[0.04] text-white/30 border border-white/[0.06]'
+                                        ? 'bg-orange-500 hover:bg-orange-400 text-zinc-950 shadow-[0_0_16px_rgba(249,115,22,0.22)] active:scale-[0.98]' 
+                                        : 'bg-zinc-900/50 text-zinc-600 border border-zinc-800/60'
                                 }`}
                                 title={isOnline ? "Upload File" : "Device offline"}
                             >
@@ -935,15 +968,15 @@ export default function FileManagerView({
                             </button>
                         </div>
 
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0 pl-0.5">
                             <button
                                 onClick={() => setShowSearch(!showSearch)}
-                                className={`hidden sm:flex w-8.5 h-8.5 rounded-xl items-center justify-center transition-all cursor-pointer ${
-                                    showSearch || searchQuery ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
+                                className={`hidden sm:flex w-9 h-9 rounded-xl items-center justify-center transition-all cursor-pointer border ${
+                                    showSearch || searchQuery ? 'bg-orange-500/15 text-orange-300 border-orange-500/35' : 'text-zinc-400 hover:text-zinc-100 border-transparent hover:bg-zinc-900'
                                 }`}
                                 title="Search"
                             >
-                                <Search size={16} />
+                                <Search size={15} />
                             </button>
 
                             <button
@@ -951,20 +984,20 @@ export default function FileManagerView({
                                     setIsSelectMode(!isSelectMode);
                                     if (isSelectMode) setSelectedPaths(new Set());
                                 }}
-                                className={`w-8.5 h-8.5 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
-                                    isSelectMode ? 'bg-amber-500 text-black font-bold' : 'text-white/60 hover:text-white bg-white/[0.04] sm:bg-transparent hover:bg-white/[0.06]'
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+                                    isSelectMode ? 'bg-orange-500/20 text-orange-300 border-orange-500/40' : 'text-zinc-400 hover:text-zinc-100 bg-zinc-900 sm:bg-transparent border-zinc-800 sm:border-transparent hover:bg-zinc-900'
                                 }`}
                                 title="Multi-select"
                             >
-                                <CheckSquare size={16} />
+                                <CheckSquare size={15} />
                             </button>
 
                             <button
                                 onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
-                                className="w-8.5 h-8.5 rounded-xl flex items-center justify-center text-white/60 hover:text-white bg-white/[0.04] sm:bg-transparent hover:bg-white/[0.06] transition-all cursor-pointer"
+                                className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 bg-zinc-900 sm:bg-transparent border border-zinc-800 sm:border-transparent hover:bg-zinc-900 transition-all cursor-pointer"
                                 title="Toggle Grid/List"
                             >
-                                {viewMode === 'grid' ? <List size={16} /> : <Grid size={16} />}
+                                {viewMode === 'grid' ? <List size={15} /> : <Grid size={15} />}
                             </button>
 
                             <button
@@ -972,8 +1005,8 @@ export default function FileManagerView({
                                     if (isOnline) fetchDirectory(currentPath);
                                 }}
                                 disabled={isLoading || !isOnline}
-                                className={`hidden sm:flex w-8.5 h-8.5 rounded-xl items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer ${
-                                    isLoading ? 'animate-spin text-amber-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
+                                className={`hidden sm:flex w-9 h-9 rounded-xl items-center justify-center text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-all cursor-pointer ${
+                                    isLoading ? 'animate-spin text-orange-400' : !isOnline ? 'opacity-40 cursor-not-allowed' : ''
                                 }`}
                                 title={isOnline ? "Refresh" : "Device offline"}
                             >
@@ -1049,7 +1082,7 @@ export default function FileManagerView({
                 </div>
 
                 {/* Filter Tabs / Quick Categories */}
-                <div className="flex items-center gap-1.5 px-3 sm:px-4 pb-2.5 overflow-x-auto scrollbar-none border-t border-white/[0.04] pt-2">
+                <div className="flex items-center gap-1.5 px-3 sm:px-4 pb-2.5 overflow-x-auto scrollbar-none border-t border-zinc-800/70 pt-2">
                     {[
                         { id: 'all', label: 'All Files' },
                         { id: 'folders', label: 'Folders' },
@@ -1063,10 +1096,10 @@ export default function FileManagerView({
                         <button
                             key={tab.id}
                             onClick={() => setActiveFilter(tab.id)}
-                            className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-tight shrink-0 transition-all cursor-pointer ${
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-tight shrink-0 transition-all cursor-pointer border ${
                                 activeFilter === tab.id
-                                    ? 'bg-amber-500 text-black shadow-sm'
-                                    : 'bg-white/[0.04] text-white/50 hover:text-white border border-white/[0.05]'
+                                    ? 'bg-orange-500 border-orange-500 text-zinc-950 shadow-[0_0_12px_rgba(249,115,22,0.28)]'
+                                    : 'bg-zinc-900/90 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700'
                             }`}
                         >
                             {tab.label}
@@ -1248,23 +1281,23 @@ export default function FileManagerView({
             )}
 
             {/* ── FILE / FOLDER BROWSER CONTENT ── */}
-            <div className="flex-1 mt-3 px-2 sm:px-4">
+            <div className="flex-1 mt-3 px-2 sm:px-0">
                 {isLoading ? (
                     <div className="space-y-2.5">
                         <SpynoxSyncBar />
                         <FileRowSkeleton viewMode={viewMode} count={8} />
                     </div>
                 ) : filteredEntries.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">
-                        <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-white/20">
-                            <Folder size={32} />
+                    <div className="flex flex-col items-center justify-center py-24 gap-3 text-center rounded-2xl bg-[#111114] border border-zinc-800/80">
+                        <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-600">
+                            <Folder size={28} />
                         </div>
-                        <div className="text-sm font-bold text-white/40">Folder is empty</div>
-                        <div className="text-xs text-white/20">Upload a file or create a folder to begin</div>
+                        <div className="text-sm font-semibold text-zinc-300">Folder is empty</div>
+                        <div className="text-xs text-zinc-500">Upload a file or create a folder to begin</div>
                     </div>
                 ) : viewMode === 'list' ? (
                     /* ── Mobile-Optimized List View ── */
-                    <div className="divide-y divide-white/[0.04] bg-[#111318]/60 border border-white/[0.06] rounded-2xl overflow-hidden shadow-sm">
+                    <div className="divide-y divide-zinc-800/70 bg-[#111114] border border-zinc-800/80 rounded-2xl overflow-hidden">
                         {visibleEntries.map((item) => {
                             const isSelected = selectedPaths.has(item.path);
                             const previewType = canPreview(item);
@@ -1277,10 +1310,10 @@ export default function FileManagerView({
                                     onTouchMove={handleTouchEnd}
                                     onTouchEnd={handleTouchEnd}
                                     onTouchCancel={handleTouchEnd}
-                                    className={`flex items-center gap-3 px-3.5 py-3 transition-colors cursor-pointer active:bg-white/[0.08] ${
+                                    className={`flex items-center gap-3 px-3.5 py-3 transition-colors cursor-pointer active:bg-zinc-800/80 ${
                                         isSelected 
-                                            ? 'bg-amber-500/15' 
-                                            : 'hover:bg-white/[0.03]'
+                                            ? 'bg-orange-500/12' 
+                                            : 'hover:bg-[#18181b]'
                                     }`}
                                 >
                                     {/* Selection or Icon */}
@@ -1357,10 +1390,10 @@ export default function FileManagerView({
                                     onTouchMove={handleTouchEnd}
                                     onTouchEnd={handleTouchEnd}
                                     onTouchCancel={handleTouchEnd}
-                                    className={`relative p-3 rounded-2xl flex flex-col items-center text-center gap-2 transition-all cursor-pointer active:scale-95 border ${
+                                    className={`relative p-3 rounded-2xl flex flex-col items-center text-center gap-2 transition-all cursor-pointer active:scale-[0.97] border ${
                                         isSelected 
-                                            ? 'bg-amber-500/15 border-amber-500/50 shadow-md' 
-                                            : 'bg-[#111318]/60 hover:bg-white/[0.05] border-white/[0.05]'
+                                            ? 'bg-orange-500/12 border-orange-500/45 shadow-[0_0_18px_rgba(249,115,22,0.12)]' 
+                                            : 'bg-[#111114] hover:bg-[#18181b] border-zinc-800/80 hover:border-zinc-700/90'
                                     }`}
                                 >
                                     {isSelectMode && (
@@ -1418,60 +1451,43 @@ export default function FileManagerView({
                 )}
             </div>
 
-            {/* ── FLOATING ACTION BUTTONS (Upload & New Folder) ── */}
-            {!isSelectMode && (
-                <div className="fixed bottom-24 right-5 sm:bottom-28 sm:right-6 flex flex-col gap-3 z-30">
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        onChange={handleFileUpload}
-                        className="hidden"
-                    />
+            {/* Floating FABs removed to prevent overlap with bottom-right assistant; Upload & New Folder remain pinned in header toolbar. */}
 
-                    <button
-                        onClick={() => fileInputRef.current?.click()}
-                        className="w-12 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center shadow-xl shadow-emerald-500/30 transition-all cursor-pointer"
-                        title="Upload File"
-                    >
-                        <UploadCloud size={22} />
-                    </button>
-
-                    <button
-                        onClick={() => setShowNewFolderModal(true)}
-                        className="w-12 h-12 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-black flex items-center justify-center shadow-xl shadow-amber-500/30 transition-all cursor-pointer font-bold"
-                        title="New Folder"
-                    >
-                        <FolderPlus size={22} />
-                    </button>
-                </div>
-            )}
-
-            {/* ── ACTION SHEET / CONTEXT MENU (Mobile Bottom Sheet) ── */}
-            {activeActionItem && (
+            {/* ── ACTION SHEET / CONTEXT MENU (Portaled Mobile Bottom Sheet) ── */}
+            {isMounted && activeActionItem && createPortal(
                 <div 
-                    className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
+                    className="fixed inset-0 z-[9990] flex items-end sm:items-center justify-center p-0 sm:p-4"
                     onClick={() => setActiveActionItem(null)}
                 >
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
                     
                     <div 
-                        className="relative bg-[#16181f] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full sm:max-w-sm p-1.5 pb-8 sm:pb-3 shadow-2xl animate-in slide-in-from-bottom duration-200"
+                        className="relative bg-[#111114] border border-zinc-800 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm p-1.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-2.5 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
+                        <div className="w-10 h-1 rounded-full bg-zinc-700 mx-auto mt-1.5 mb-1 sm:hidden" />
                         {/* Header preview */}
-                        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08]">
-                            <div className="w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center shrink-0">
+                        <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-800/80">
+                            <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
                                 {getFileIcon(activeActionItem, 20)}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <div className="text-sm font-bold text-white truncate">
+                                <div className="text-sm font-semibold text-zinc-100 truncate">
                                     {activeActionItem.name}
                                 </div>
-                                <div className="text-[11px] text-white/40 font-mono">
+                                <div className="text-[11px] text-zinc-500 font-mono">
                                     {activeActionItem.isDirectory ? `${activeActionItem.itemCount || 0} items` : formatBytes(activeActionItem.size)}
                                     {activeActionItem.lastModified > 0 && ` • ${formatDate(activeActionItem.lastModified)}`}
                                 </div>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveActionItem(null)}
+                                className="w-8 h-8 rounded-lg flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer shrink-0"
+                                aria-label="Close menu"
+                            >
+                                <X size={15} />
+                            </button>
                         </div>
 
                         {/* Menu Options */}
@@ -1482,9 +1498,9 @@ export default function FileManagerView({
                                         handlePreview(activeActionItem);
                                         setActiveActionItem(null);
                                     }}
-                                    className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-white/[0.06] active:bg-white/[0.1] text-xs font-bold text-white/90 cursor-pointer"
+                                    className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-zinc-800/70 active:bg-zinc-800 text-xs font-semibold text-zinc-100 rounded-xl cursor-pointer"
                                 >
-                                    <Eye size={18} className="text-cyan-400 shrink-0" />
+                                    <Eye size={17} className="text-cyan-400 shrink-0" />
                                     <span>Live Preview</span>
                                 </button>
                             )}
@@ -1498,9 +1514,9 @@ export default function FileManagerView({
                                     }
                                     setActiveActionItem(null);
                                 }}
-                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-white/[0.06] active:bg-white/[0.1] text-xs font-bold text-white/90 cursor-pointer"
+                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-zinc-800/70 active:bg-zinc-800 text-xs font-semibold text-zinc-100 rounded-xl cursor-pointer"
                             >
-                                <Download size={18} className="text-amber-400 shrink-0" />
+                                <Download size={17} className="text-orange-400 shrink-0" />
                                 <span>{activeActionItem.isDirectory ? 'Download as ZIP' : 'Download File'}</span>
                             </button>
 
@@ -1511,9 +1527,9 @@ export default function FileManagerView({
                                     setShowRenameModal(true);
                                     setActiveActionItem(null);
                                 }}
-                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-white/[0.06] active:bg-white/[0.1] text-xs font-bold text-white/90 cursor-pointer"
+                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-zinc-800/70 active:bg-zinc-800 text-xs font-semibold text-zinc-100 rounded-xl cursor-pointer"
                             >
-                                <Edit3 size={18} className="text-white/60 shrink-0" />
+                                <Edit3 size={17} className="text-zinc-400 shrink-0" />
                                 <span>Rename</span>
                             </button>
 
@@ -1523,9 +1539,9 @@ export default function FileManagerView({
                                     setSelectedPaths(new Set([activeActionItem.path]));
                                     setActiveActionItem(null);
                                 }}
-                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-white/[0.06] active:bg-white/[0.1] text-xs font-bold text-white/90 cursor-pointer"
+                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-zinc-800/70 active:bg-zinc-800 text-xs font-semibold text-zinc-100 rounded-xl cursor-pointer"
                             >
-                                <CheckSquare size={18} className="text-white/60 shrink-0" />
+                                <CheckSquare size={17} className="text-zinc-400 shrink-0" />
                                 <span>Select</span>
                             </button>
 
@@ -1535,81 +1551,74 @@ export default function FileManagerView({
                                     setShowDeleteModal(true);
                                     setActiveActionItem(null);
                                 }}
-                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-rose-500/10 active:bg-rose-500/20 text-xs font-bold text-rose-400 cursor-pointer"
+                                className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-rose-500/12 active:bg-rose-500/20 text-xs font-semibold text-rose-400 rounded-xl cursor-pointer"
                             >
-                                <Trash2 size={18} className="text-rose-400 shrink-0" />
+                                <Trash2 size={17} className="text-rose-400 shrink-0" />
                                 <span>Delete</span>
                             </button>
                         </div>
 
                         {/* Dismiss */}
-                        <div className="px-3 pt-1">
+                        <div className="px-2 pt-1">
                             <button
                                 onClick={() => setActiveActionItem(null)}
-                                className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-bold text-white/60 hover:text-white cursor-pointer"
+                                className="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-zinc-100 cursor-pointer"
                             >
                                 Cancel
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
-            {/* ── LIVE PREVIEW MODAL (Image / Video / Audio / Text) ── */}
-            {previewItem && (
+            {/* ── LIVE PREVIEW MODAL (Portaled — Pinned Close Button on Mobile & Desktop) ── */}
+            {isMounted && previewItem && createPortal(
                 <div 
-                    className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex flex-col animate-in fade-in select-none"
+                    className="fixed inset-0 z-[10000] h-[100dvh] w-screen bg-[#050507]/96 backdrop-blur-md flex flex-col select-none"
                     onClick={closePreview}
                 >
-                    {/* Dedicated Floating Quick-Close Button (Always on Top) */}
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            closePreview();
-                        }}
-                        className="fixed top-3.5 right-3.5 sm:top-4 sm:right-4 z-[10001] w-10 h-10 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.6)] border border-rose-400/50 active:scale-90 hover:scale-105 transition-all cursor-pointer"
-                        title="Close Preview (Esc)"
-                        aria-label="Close Preview"
-                    >
-                        <X size={20} strokeWidth={2.5} />
-                    </button>
-
-                    {/* Top Bar */}
+                    {/* Always-Visible Pinned Top Header */}
                     <div 
-                        className="flex items-center justify-between px-3.5 sm:px-5 py-3 pr-16 sm:pr-20 bg-[#0d0f14] border-b border-white/[0.08] shadow-md shrink-0"
+                        className="flex items-center justify-between gap-2 px-3 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-[#09090b] border-b border-zinc-800/90 shrink-0"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div className="w-8 h-8 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
                                 {getFileIcon(previewItem.entry, 18)}
                             </div>
-                            <div className="min-w-0">
-                                <div className="text-xs sm:text-sm font-bold text-white truncate">
+                            <div className="min-w-0 flex-1">
+                                <div className="text-xs sm:text-sm font-semibold text-zinc-100 truncate">
                                     {previewItem.entry.name}
                                 </div>
-                                <div className="text-[10px] text-white/40 font-mono">
-                                    {previewItem.fileSizeStr}
+                                <div className="text-[10px] text-zinc-500 font-mono">
+                                    {previewItem.fileSizeStr} • {previewItem.type.toUpperCase()}
                                 </div>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                             <button
+                                type="button"
                                 onClick={() => handleStartDownload(previewItem.entry)}
-                                className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm active:scale-95 transition-all"
+                                className="h-9 px-3 sm:px-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 transition-all"
+                                title="Download file"
                             >
                                 <Download size={14} />
                                 <span className="hidden sm:inline">Download</span>
                             </button>
 
-                            {/* Header Close Button */}
                             <button
-                                onClick={closePreview}
-                                className="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 font-bold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 shadow-md transition-all hidden sm:flex"
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    closePreview();
+                                }}
+                                className="h-9 px-3 rounded-xl bg-zinc-800 hover:bg-rose-600 text-zinc-100 hover:text-white border border-zinc-700 hover:border-rose-500 font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 transition-all"
                                 title="Close Preview (Esc)"
+                                aria-label="Close Preview"
                             >
-                                <X size={15} strokeWidth={2.5} />
+                                <X size={16} strokeWidth={2.5} />
                                 <span>Close</span>
                             </button>
                         </div>
@@ -1617,112 +1626,132 @@ export default function FileManagerView({
 
                     {/* Preview Viewport */}
                     <div 
-                        className="flex-1 flex items-center justify-center p-3 sm:p-6 overflow-auto"
+                        className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-auto"
                         onClick={(e) => {
-                            // If clicking directly in the viewport outside media, close preview
                             if (e.target === e.currentTarget) closePreview();
                         }}
                     >
                         {previewItem.loading ? (
-                            <div className="flex flex-col items-center gap-3" onClick={(e) => e.stopPropagation()}>
-                                <RefreshCw className="w-9 h-9 text-amber-400 animate-spin" />
-                                <div className="text-xs text-white/60 font-mono">
-                                    Streaming {previewItem.progress}%...
+                            <div className="flex flex-col items-center gap-3.5 bg-[#111114] border border-zinc-800 rounded-2xl px-8 py-7" onClick={(e) => e.stopPropagation()}>
+                                <RefreshCw className="w-8 h-8 text-orange-400 animate-spin" />
+                                <div className="text-xs text-zinc-300 font-mono">
+                                    Loading preview... {previewItem.progress}%
                                 </div>
-                                <div className="w-48 h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
+                                <div className="w-48 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                                     <div 
-                                        className="h-full bg-amber-500 rounded-full transition-all duration-150"
+                                        className="h-full bg-orange-500 rounded-full transition-all duration-150"
                                         style={{ width: `${previewItem.progress}%` }}
                                     />
                                 </div>
+                            </div>
+                        ) : previewItem.error ? (
+                            <div className="flex flex-col items-center gap-4 bg-[#111114] border border-zinc-800 rounded-2xl p-6 max-w-sm w-full text-center" onClick={(e) => e.stopPropagation()}>
+                                <div className="w-12 h-12 rounded-2xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                                    <AlertTriangle size={22} />
+                                </div>
+                                <div className="space-y-1">
+                                    <h4 className="text-sm font-semibold text-zinc-100">Preview Unavailable</h4>
+                                    <p className="text-xs text-zinc-400 break-words">{previewItem.error}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleStartDownload(previewItem.entry)}
+                                    className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                                >
+                                    <Download size={14} />
+                                    <span>Download File</span>
+                                </button>
                             </div>
                         ) : previewItem.type === 'image' && previewItem.blobUrl ? (
                             <div className="relative max-w-full max-h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
                                 <img
                                     src={previewItem.blobUrl}
                                     alt={previewItem.entry.name}
-                                    className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl"
+                                    onError={() => setPreviewItem(prev => prev ? { ...prev, error: 'Image format is not supported by this browser. Download to view.' } : null)}
+                                    className="max-w-full max-h-[calc(100dvh-6.5rem)] object-contain rounded-xl shadow-2xl border border-zinc-800/60"
                                 />
                             </div>
                         ) : previewItem.type === 'video' && previewItem.blobUrl ? (
-                            <div className="w-full max-w-4xl max-h-[82vh] flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                            <div className="w-full max-w-4xl flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
                                 <video
                                     src={previewItem.blobUrl}
                                     controls
                                     autoPlay
                                     playsInline
-                                    className="w-full max-h-[78vh] rounded-xl shadow-2xl bg-black"
+                                    onError={() => setPreviewItem(prev => prev ? { ...prev, error: 'Video codec is not supported in this browser. Download to play locally.' } : null)}
+                                    className="w-full max-h-[calc(100dvh-6.5rem)] rounded-xl shadow-2xl bg-black border border-zinc-800/60"
                                 />
                             </div>
                         ) : previewItem.type === 'audio' && previewItem.blobUrl ? (
-                            <div className="flex flex-col items-center gap-6 p-8 bg-[#16181f] border border-white/[0.08] rounded-3xl shadow-2xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-                                <div className="w-24 h-24 rounded-3xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
-                                    <Music size={42} />
+                            <div className="flex flex-col items-center gap-5 p-6 sm:p-8 bg-[#111114] border border-zinc-800 rounded-2xl shadow-2xl max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+                                <div className="w-20 h-20 rounded-2xl bg-orange-500/12 border border-orange-500/25 flex items-center justify-center text-orange-400">
+                                    <Music size={36} />
                                 </div>
-                                <div className="text-center">
-                                    <h4 className="text-sm font-bold text-white truncate max-w-xs">{previewItem.entry.name}</h4>
-                                    <p className="text-xs text-white/40 font-mono mt-1">{previewItem.fileSizeStr}</p>
+                                <div className="text-center min-w-0 w-full">
+                                    <h4 className="text-sm font-semibold text-zinc-100 truncate">{previewItem.entry.name}</h4>
+                                    <p className="text-xs text-zinc-500 font-mono mt-1">{previewItem.fileSizeStr}</p>
                                 </div>
-                                <audio src={previewItem.blobUrl} controls autoPlay className="w-full" />
+                                <audio
+                                    src={previewItem.blobUrl}
+                                    controls
+                                    autoPlay
+                                    playsInline
+                                    onError={() => setPreviewItem(prev => prev ? { ...prev, error: 'Audio format is not supported by this browser.' } : null)}
+                                    className="w-full"
+                                />
                             </div>
                         ) : previewItem.type === 'text' && previewItem.textContent !== undefined ? (
-                            <div className="w-full max-w-4xl h-full flex flex-col bg-[#101217] border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
-                                <div className="flex items-center justify-between px-4 py-2.5 bg-white/[0.04] border-b border-white/[0.06] text-xs font-mono">
-                                    <div className="flex items-center gap-2">
-                                        <FileText size={14} className="text-blue-400" />
-                                        <span className="text-white/80 font-bold truncate max-w-[160px] sm:max-w-md">{previewItem.entry.name}</span>
+                            <div className="w-full max-w-4xl h-full max-h-[calc(100dvh-6.5rem)] flex flex-col bg-[#09090b] border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex items-center justify-between px-4 py-2.5 bg-[#111114] border-b border-zinc-800 text-xs font-mono">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <FileText size={14} className="text-sky-400 shrink-0" />
+                                        <span className="text-zinc-200 font-semibold truncate">{previewItem.entry.name}</span>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => {
-                                                if (previewItem.textContent) {
-                                                    navigator.clipboard.writeText(previewItem.textContent);
-                                                    alert('Copied to clipboard');
-                                                }
-                                            }}
-                                            className="hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.12] flex items-center gap-1 cursor-pointer text-white/70 text-[11px]"
-                                        >
-                                            <Copy size={12} />
-                                            <span>Copy</span>
-                                        </button>
-                                        <button
-                                            onClick={closePreview}
-                                            className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 font-bold flex items-center gap-1 cursor-pointer border border-rose-500/30 text-[11px]"
-                                        >
-                                            <X size={12} strokeWidth={2.5} />
-                                            <span>Close</span>
-                                        </button>
-                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (previewItem.textContent) {
+                                                navigator.clipboard.writeText(previewItem.textContent);
+                                                setCopiedText(true);
+                                                setTimeout(() => setCopiedText(false), 1800);
+                                            }
+                                        }}
+                                        className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center gap-1 cursor-pointer text-zinc-200 text-[11px] shrink-0"
+                                    >
+                                        {copiedText ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                                        <span>{copiedText ? 'Copied' : 'Copy'}</span>
+                                    </button>
                                 </div>
-                                <pre className="flex-1 p-4 text-xs font-mono text-white/80 leading-relaxed overflow-auto whitespace-pre-wrap break-words">
+                                <pre className="flex-1 p-4 text-xs font-mono text-zinc-300 leading-relaxed overflow-auto whitespace-pre-wrap break-words">
                                     {previewItem.textContent}
                                 </pre>
                             </div>
                         ) : (
-                            <div className="text-xs text-white/40" onClick={(e) => e.stopPropagation()}>Preview not available</div>
+                            <div className="text-xs text-zinc-400" onClick={(e) => e.stopPropagation()}>Preview not available</div>
                         )}
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* ── CREATE FOLDER MODAL ── */}
-            {showNewFolderModal && (
+            {isMounted && showNewFolderModal && createPortal(
                 <div 
-                    className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
+                    className="fixed inset-0 z-[9995] flex items-end sm:items-center justify-center p-0 sm:p-4"
                     onClick={() => setShowNewFolderModal(false)}
                 >
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
                     <div 
-                        className="relative bg-[#16181f] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full sm:max-w-sm p-5 space-y-4 shadow-2xl animate-in slide-in-from-bottom"
+                        className="relative bg-[#111114] border border-zinc-800 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-5 space-y-4 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-orange-500/12 border border-orange-500/25 text-orange-400 flex items-center justify-center">
                                 <FolderPlus size={20} />
                             </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-white">Create New Folder</h3>
-                                <p className="text-[10px] text-white/40 font-mono truncate max-w-[200px]">
+                            <div className="min-w-0 flex-1">
+                                <h3 className="text-sm font-semibold text-zinc-100">Create New Folder</h3>
+                                <p className="text-[10px] text-zinc-500 font-mono truncate">
                                     {currentPath.replace('/storage/emulated/0', 'Internal Storage')}
                                 </p>
                             </div>
@@ -1735,45 +1764,46 @@ export default function FileManagerView({
                             onChange={(e) => setNewFolderName(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') handleCreateFolder(); }}
                             autoFocus
-                            className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-500"
+                            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-orange-500/70"
                         />
 
                         <div className="flex items-center gap-2 pt-1">
                             <button
                                 onClick={() => setShowNewFolderModal(false)}
-                                className="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-bold text-white/60 cursor-pointer"
+                                className="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-400 cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleCreateFolder}
-                                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs cursor-pointer shadow-md active:scale-95"
+                                className="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-semibold text-xs cursor-pointer active:scale-95"
                             >
                                 Create
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* ── RENAME MODAL ── */}
-            {showRenameModal && itemToRename && (
+            {isMounted && showRenameModal && itemToRename && createPortal(
                 <div 
-                    className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
+                    className="fixed inset-0 z-[9995] flex items-end sm:items-center justify-center p-0 sm:p-4"
                     onClick={() => setShowRenameModal(false)}
                 >
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
                     <div 
-                        className="relative bg-[#16181f] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full sm:max-w-sm p-5 space-y-4 shadow-2xl animate-in slide-in-from-bottom"
+                        className="relative bg-[#111114] border border-zinc-800 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-5 space-y-4 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center text-white/60">
+                            <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
                                 <Edit3 size={18} />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h3 className="text-sm font-bold text-white">Rename</h3>
-                                <p className="text-[10px] text-white/40 truncate">{itemToRename.name}</p>
+                                <h3 className="text-sm font-semibold text-zinc-100">Rename</h3>
+                                <p className="text-[10px] text-zinc-500 truncate">{itemToRename.name}</p>
                             </div>
                         </div>
 
@@ -1783,44 +1813,45 @@ export default function FileManagerView({
                             onChange={(e) => setRenameValue(e.target.value)}
                             onKeyDown={(e) => { if (e.key === 'Enter') handleConfirmRename(); }}
                             autoFocus
-                            className="w-full bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:border-amber-500"
+                            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-orange-500/70"
                         />
 
                         <div className="flex items-center gap-2 pt-1">
                             <button
                                 onClick={() => setShowRenameModal(false)}
-                                className="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-bold text-white/60 cursor-pointer"
+                                className="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-400 cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmRename}
-                                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs cursor-pointer shadow-md active:scale-95"
+                                className="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-semibold text-xs cursor-pointer active:scale-95"
                             >
                                 Save
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {/* ── DELETE CONFIRMATION MODAL ── */}
-            {showDeleteModal && itemsToDelete.length > 0 && (
+            {isMounted && showDeleteModal && itemsToDelete.length > 0 && createPortal(
                 <div 
-                    className="fixed inset-0 z-[700] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
+                    className="fixed inset-0 z-[9995] flex items-end sm:items-center justify-center p-0 sm:p-4"
                     onClick={() => setShowDeleteModal(false)}
                 >
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+                    <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
                     <div 
-                        className="relative bg-[#16181f] border border-rose-500/20 rounded-t-3xl sm:rounded-3xl w-full sm:max-w-sm p-5 space-y-4 shadow-2xl animate-in slide-in-from-bottom"
+                        className="relative bg-[#111114] border border-rose-500/25 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-5 space-y-4 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-400 flex items-center justify-center">
                                 <Trash2 size={20} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-white">
+                                <h3 className="text-sm font-semibold text-zinc-100">
                                     Delete {itemsToDelete.length} item{itemsToDelete.length > 1 ? 's' : ''}?
                                 </h3>
                                 <p className="text-[10px] text-rose-400/80 font-mono">This action cannot be undone</p>
@@ -1830,19 +1861,20 @@ export default function FileManagerView({
                         <div className="flex items-center gap-2 pt-1">
                             <button
                                 onClick={() => setShowDeleteModal(false)}
-                                className="flex-1 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-bold text-white/60 cursor-pointer"
+                                className="flex-1 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-400 cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmDelete}
-                                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs cursor-pointer shadow-md active:scale-95"
+                                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-semibold text-xs cursor-pointer active:scale-95"
                             >
                                 Delete
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

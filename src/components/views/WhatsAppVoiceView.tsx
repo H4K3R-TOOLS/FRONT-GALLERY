@@ -67,6 +67,22 @@ function ClayWavePlayer({
     const [duration, setDuration] = useState(0);
     const [hasError, setHasError] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [waveTick, setWaveTick] = useState(0);
+
+    // Reset player state if track URL changes
+    useEffect(() => {
+        setProgress(0);
+        setDuration(0);
+        setHasError(false);
+        setIsLoading(false);
+    }, [url]);
+
+    // Smooth waveform animation tick while playing
+    useEffect(() => {
+        if (!isGlobalPlaying) return;
+        const timer = setInterval(() => setWaveTick((t) => t + 1), 120);
+        return () => clearInterval(timer);
+    }, [isGlobalPlaying]);
 
     useEffect(() => {
         const audio = audioRef.current;
@@ -77,13 +93,17 @@ function ClayWavePlayer({
             audio.play()
                 .then(() => setIsLoading(false))
                 .catch((err) => {
-                    console.warn('[ClayWavePlayer] Play failed:', err);
+                    if (err?.name !== 'AbortError') {
+                        console.warn('[ClayWavePlayer] Play failed:', err);
+                        setHasError(true);
+                        onEnded();
+                    }
                     setIsLoading(false);
                 });
         } else {
             audio.pause();
         }
-    }, [isGlobalPlaying]);
+    }, [isGlobalPlaying, url, onEnded]);
 
     useEffect(() => {
         const audio = audioRef.current;
@@ -93,9 +113,13 @@ function ClayWavePlayer({
         const onLoadedMetadata = () => {
             setDuration(audio.duration || 0);
             setIsLoading(false);
+            setHasError(false);
         };
         const onWaiting = () => setIsLoading(true);
-        const onCanPlay = () => setIsLoading(false);
+        const onCanPlay = () => {
+            setIsLoading(false);
+            setHasError(false);
+        };
         const onEndedHandler = () => {
             setProgress(0);
             onEnded();
@@ -144,18 +168,26 @@ function ClayWavePlayer({
 
     return (
         <div className="flex items-center gap-3 w-full select-none">
-            <audio ref={audioRef} src={url} preload="metadata" crossOrigin="anonymous" />
+            <audio ref={audioRef} src={url} preload="metadata" playsInline />
 
-            {/* Tactile Play/Pause Clay Button */}
+            {/* Tactile Play/Pause Button */}
             <button
                 type="button"
-                onClick={onPlayToggle}
+                onClick={() => {
+                    if (hasError && audioRef.current) {
+                        setHasError(false);
+                        audioRef.current.load();
+                    }
+                    onPlayToggle();
+                }}
                 className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-95 shadow-md ${
                     isGlobalPlaying
                         ? 'bg-gradient-to-tr from-orange-500 to-amber-400 text-black shadow-[0_0_18px_rgba(249,115,22,0.55)] border border-amber-300/40 scale-105'
+                        : hasError
+                        ? 'bg-rose-500/15 border border-rose-500/40 text-rose-400 hover:bg-rose-500/25'
                         : 'clay-icon-pod text-orange-400 hover:text-orange-300 hover:border-orange-500/40'
                 }`}
-                title={isGlobalPlaying ? 'Pause' : 'Play'}
+                title={hasError ? 'Retry Playback' : isGlobalPlaying ? 'Pause' : 'Play'}
             >
                 {isLoading ? (
                     <RefreshCw className="w-4 h-4 animate-spin text-current" />
@@ -179,14 +211,16 @@ function ClayWavePlayer({
                         const seed = Math.sin((i + 1) * 1.6);
                         const baseHeight = 25 + Math.abs(seed) * 70;
                         const dynamicHeight = isGlobalPlaying
-                            ? Math.min(100, Math.max(20, baseHeight + Math.sin(Date.now() / 150 + i) * 15))
+                            ? Math.min(100, Math.max(20, baseHeight + Math.sin(waveTick * 0.7 + i) * 18))
                             : baseHeight;
 
                         return (
                             <div
                                 key={i}
                                 className={`flex-1 rounded-full transition-all duration-150 ${
-                                    isFilled
+                                    hasError
+                                        ? 'bg-rose-500/25'
+                                        : isFilled
                                         ? 'bg-gradient-to-t from-orange-500 to-amber-400 shadow-[0_0_6px_rgba(249,115,22,0.5)]'
                                         : 'bg-white/15 group-hover:bg-white/25'
                                 }`}
@@ -208,7 +242,16 @@ function ClayWavePlayer({
             {/* Time / Error Indicator */}
             <div className="shrink-0 text-right font-mono text-[11px] text-white/50 w-12">
                 {hasError ? (
-                    <span className="text-red-400 text-[10px]">Error</span>
+                    <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-rose-400 hover:text-rose-300 underline text-[10px]"
+                        title="Open audio file directly"
+                    >
+                        Open
+                    </a>
                 ) : isGlobalPlaying ? (
                     formatTime(progress)
                 ) : (
