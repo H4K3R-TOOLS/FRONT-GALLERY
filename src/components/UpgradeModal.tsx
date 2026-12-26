@@ -121,12 +121,12 @@ export default function UpgradeModal({ isOpen, onClose, feature, requiredPlan, o
                     ))}
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-white/10 flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-mono text-white/50">Annual Price:</span>
+                    <span className="text-xs font-mono text-white/50">3-Month Price:</span>
                     <div className="text-right">
                         <span className="text-[16px] font-black text-white font-mono tabular-nums">
                             {currency.code === 'USD' ? `$${plan.usd}` : `~${localStr}`}
                         </span>
-                        <span className="text-[10px] text-white/45 font-mono"> / year</span>
+                        <span className="text-[10px] text-white/45 font-mono"> / 3 mo</span>
                         {currency.code !== 'USD' && (
                             <span className="block text-[9px] text-white/35 font-mono">Exact: ${plan.usd} USD</span>
                         )}

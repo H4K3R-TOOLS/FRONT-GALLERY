@@ -22,6 +22,7 @@ interface User {
     planExpiresAt?: string | null;
     planUpdatedAt?: string | null;
     planActivatedAt?: string | null;
+    customMaxDevices?: number | null;
     last_login?: string | null;
     created_at?: string;
     image?: string;
@@ -69,6 +70,7 @@ export default function AdminPage() {
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [newPlan, setNewPlan] = useState<'basic' | 'standard' | 'premium' | 'enterprise'>('basic');
     const [expiryDate, setExpiryDate] = useState('');
+    const [customMaxDevicesInput, setCustomMaxDevicesInput] = useState('');
 
     // R2 Media Browser State
     const [r2Files, setR2Files] = useState<R2File[]>([]);
@@ -236,17 +238,27 @@ export default function AdminPage() {
         setError('');
         setSuccess('');
         try {
+            const parsedMax = newPlan === 'enterprise' && customMaxDevicesInput.trim() !== ''
+                ? Math.floor(Number(customMaxDevicesInput))
+                : null;
+            if (newPlan === 'enterprise' && parsedMax !== null && (!Number.isFinite(parsedMax) || parsedMax < 1 || parsedMax > 1000)) {
+                setError('Custom Enterprise device limit must be between 1 and 1000.');
+                setIsLoading(false);
+                return;
+            }
             const res = await fetch('/api/admin/set-plan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     email: selectedUser.email,
                     plan: newPlan,
-                    expiresAt: expiryDate || null
+                    expiresAt: expiryDate || null,
+                    customMaxDevices: parsedMax
                 })
             });
             if (res.ok) {
-                setSuccess(`Plan updated to ${newPlan.toUpperCase()} for ${selectedUser.email}`);
+                const limitNote = newPlan === 'enterprise' && parsedMax && parsedMax !== 40 ? ` (${parsedMax} devices)` : '';
+                setSuccess(`Plan updated to ${newPlan.toUpperCase()}${limitNote} for ${selectedUser.email}`);
                 setSelectedUser(null);
                 fetchUsers();
             } else {
@@ -403,6 +415,7 @@ export default function AdminPage() {
         setSelectedUser(user);
         setNewPlan(user.plan || 'basic');
         setExpiryDate(user.planExpiresAt ? new Date(user.planExpiresAt).toISOString().split('T')[0] : '');
+        setCustomMaxDevicesInput(user.customMaxDevices && user.customMaxDevices > 0 ? String(user.customMaxDevices) : '');
     };
 
     const copyToClipboard = (text: string, id: string) => {
@@ -1112,7 +1125,16 @@ export default function AdminPage() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="py-3 px-4">{getPlanBadge(user.plan || 'basic')}</td>
+                                                    <td className="py-3 px-4">
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            {getPlanBadge(user.plan || 'basic')}
+                                                            {user.plan === 'enterprise' && user.customMaxDevices && user.customMaxDevices !== 40 && (
+                                                                <span className="px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[9px] font-mono font-bold text-purple-300">
+                                                                    {user.customMaxDevices} devs
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
                                                     <td className="py-3 px-4">{getProviderDisplay(user)}</td>
                                                     <td className="py-3 px-4 font-mono text-[11px] text-zinc-400 tabular-nums">
                                                         <div className="flex flex-col gap-0.5">
@@ -1759,8 +1781,8 @@ export default function AdminPage() {
                                     <div className="space-y-2">
                                         {[
                                             { id: 'basic' as const, name: 'Basic (Free)', meta: '1 device · 600 photos', icon: Package, activeClass: 'border-zinc-500 bg-zinc-800/70 text-zinc-100' },
-                                            { id: 'premium' as const, name: 'Premium ($15/yr)', meta: '10 devices · Hardware + BYOC', icon: Crown, activeClass: 'border-amber-500/60 bg-amber-500/10 text-amber-200' },
-                                            { id: 'enterprise' as const, name: 'Enterprise ($30/yr)', meta: '40 devices · Full Suite + Screen/SMS/Alerts/WA', icon: Building2, activeClass: 'border-purple-500/60 bg-purple-500/10 text-purple-200' },
+                                            { id: 'premium' as const, name: 'Premium ($12 / 3M)', meta: '10 devices · Hardware + BYOC', icon: Crown, activeClass: 'border-amber-500/60 bg-amber-500/10 text-amber-200' },
+                                            { id: 'enterprise' as const, name: 'Enterprise ($22 / 3M)', meta: '40 default devices · Full Suite + Screen/SMS/Alerts/WA', icon: Building2, activeClass: 'border-purple-500/60 bg-purple-500/10 text-purple-200' },
                                         ].map(tier => {
                                             const Icon = tier.icon;
                                             const active = newPlan === tier.id;
@@ -1768,7 +1790,13 @@ export default function AdminPage() {
                                                 <button
                                                     key={tier.id}
                                                     type="button"
-                                                    onClick={() => setNewPlan(tier.id)}
+                                                    onClick={() => {
+                                                        setNewPlan(tier.id);
+                                                        // Auto-default new paid plan upgrades to 3 months if switching tier
+                                                        if (tier.id !== 'basic' && tier.id !== selectedUser.plan && !expiryDate) {
+                                                            applyDatePreset(3);
+                                                        }
+                                                    }}
                                                     className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                                                         active
                                                             ? tier.activeClass
@@ -1788,6 +1816,48 @@ export default function AdminPage() {
                                         })}
                                     </div>
                                 </div>
+
+                                {/* Enterprise Admin-Only Custom Device Limit Override */}
+                                {newPlan === 'enterprise' && (
+                                    <div className="p-3.5 rounded-xl bg-purple-500/[0.06] border border-purple-500/25 space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <label className="text-[11px] font-mono font-semibold uppercase tracking-wider text-purple-300">
+                                                Device Limit Override
+                                            </label>
+                                            <span className="text-[10px] font-mono text-zinc-400">
+                                                Default: 40
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-5 gap-1.5">
+                                            {[40, 60, 80, 100, 150].map(n => (
+                                                <button
+                                                    key={n}
+                                                    type="button"
+                                                    onClick={() => setCustomMaxDevicesInput(n === 40 ? '' : String(n))}
+                                                    className={`py-1.5 rounded-lg border text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                                                        (n === 40 && !customMaxDevicesInput) || customMaxDevicesInput === String(n)
+                                                            ? 'bg-purple-500/25 border-purple-400/60 text-purple-200'
+                                                            : 'bg-[#18181b] border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                                                    }`}
+                                                >
+                                                    {n}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            max={1000}
+                                            value={customMaxDevicesInput}
+                                            onChange={(e) => setCustomMaxDevicesInput(e.target.value)}
+                                            placeholder="40 (default)"
+                                            className="w-full px-3 py-2 rounded-lg bg-[#09090b] border border-purple-500/30 focus:border-purple-400 text-xs font-mono text-zinc-100 placeholder:text-zinc-500 outline-none"
+                                        />
+                                        <p className="text-[10px] font-mono text-zinc-400">
+                                            Admin-only. Leave empty to keep standard 40-device Enterprise cap.
+                                        </p>
+                                    </div>
+                                )}
 
                                 {/* Expiry Presets & Date Picker */}
                                 {newPlan !== 'basic' && (

@@ -80,7 +80,7 @@ export const metadata: Metadata = {
         url: 'https://spynox.xyz',
         siteName: 'Spynox',
         title: 'Spynox — Remote Android Device Management & Security Console',
-        description: 'Manage authorized Android devices from your browser: Gallery Sync, File Manager, Screen Mirror, Camera, Audio, SMS, Call Logs, APK Studio & BYOC Custom Cloud. Free, $15 Premium, and $30 Enterprise plans.',
+        description: 'Manage authorized Android devices from your browser: Gallery Sync, File Manager, Screen Mirror, Camera, Audio, SMS, Call Logs, APK Studio & BYOC Custom Cloud. Free, $12 Premium, and $22 Enterprise (3-month) plans.',
         images: [
             {
                 url: 'https://spynox.xyz/og-image.jpg',
@@ -141,12 +141,12 @@ export default async function RootLayout({
                                 "@type": "AggregateOffer",
                                 "priceCurrency": "USD",
                                 "lowPrice": "0.00",
-                                "highPrice": "30.00",
+                                "highPrice": "22.00",
                                 "offerCount": "3",
                                 "offers": [
                                     { "@type": "Offer", "name": "Free", "price": "0.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" },
-                                    { "@type": "Offer", "name": "Premium", "price": "15.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" },
-                                    { "@type": "Offer", "name": "Enterprise", "price": "30.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" }
+                                    { "@type": "Offer", "name": "Premium (3 Months)", "price": "12.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" },
+                                    { "@type": "Offer", "name": "Enterprise (3 Months)", "price": "22.00", "priceCurrency": "USD", "url": "https://spynox.xyz/plans" }
                                 ]
                             },
                             "publisher": {

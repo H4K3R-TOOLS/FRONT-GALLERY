@@ -140,6 +140,7 @@ export default function Home(props: any) {
     const [isFetchingFolders, setIsFetchingFolders] = useState(false);
 
     const [userPlan, setUserPlan] = useState<'basic' | 'standard' | 'premium' | 'enterprise'>('basic');
+    const [customMaxDevices, setCustomMaxDevices] = useState<number | null>(null);
     const [planLimits, setPlanLimits] = useState<PlanLimits>(getPlanLimits('basic'));
     const [isPlanReady, setIsPlanReady] = useState<boolean>(false);
     const planFetchedFromApiRef = useRef(false);
@@ -494,8 +495,12 @@ export default function Home(props: any) {
 
     // Whenever userPlan changes, always re-derive planLimits from it
     useEffect(() => {
-        setPlanLimits(getPlanLimits(userPlan));
-    }, [userPlan]);
+        const base = getPlanLimits(userPlan);
+        if (userPlan === 'enterprise' && customMaxDevices && customMaxDevices >= 1) {
+            base.maxDevices = customMaxDevices;
+        }
+        setPlanLimits(base);
+    }, [userPlan, customMaxDevices]);
 
     const [previewItem, setPreviewItem] = useState<any>(null);
     const [previewLoaded, setPreviewLoaded] = useState(false);
@@ -995,6 +1000,10 @@ export default function Home(props: any) {
                         }
                         if (data.plan) {
                             const plan = data.plan.toLowerCase() as 'basic' | 'standard' | 'premium' | 'enterprise';
+                            const overrideMax = (plan === 'enterprise' && Number.isFinite(Number(data.customMaxDevices)) && Number(data.customMaxDevices) >= 1)
+                                ? Math.floor(Number(data.customMaxDevices))
+                                : null;
+                            setCustomMaxDevices(overrideMax);
                             planFetchedFromApiRef.current = true;
                             setUserPlan(plan);
                             setIsPlanReady(true);
@@ -1009,6 +1018,7 @@ export default function Home(props: any) {
                                 patchedLimits.wallpaper = true;
                                 patchedLimits.torch = true;
                                 patchedLimits.vibration = true;
+                                if (overrideMax) patchedLimits.maxDevices = overrideMax;
                                 if (plan === 'basic') patchedLimits.photos = 600;
                                 if (plan === 'standard') {
                                     patchedLimits.photos = 1000;
@@ -1017,6 +1027,7 @@ export default function Home(props: any) {
                                 computedLimits = patchedLimits;
                             } else {
                                 computedLimits = getPlanLimits(plan);
+                                if (overrideMax) computedLimits.maxDevices = overrideMax;
                             }
                             setPlanLimits(computedLimits);
                             try { localStorage.setItem('galleryeye_plan_limits', JSON.stringify(computedLimits)); } catch {}
@@ -1368,9 +1379,14 @@ export default function Home(props: any) {
             socket.on("plan_updated", (data: any) => {
                 if (data && data.plan) {
                     const updatedPlan = data.plan.toLowerCase() as 'basic' | 'standard' | 'premium' | 'enterprise';
-                    console.log("[Socket] Real-time plan upgrade applied:", updatedPlan);
+                    const overrideMax = (updatedPlan === 'enterprise' && Number.isFinite(Number(data.customMaxDevices)) && Number(data.customMaxDevices) >= 1)
+                        ? Math.floor(Number(data.customMaxDevices))
+                        : null;
+                    console.log("[Socket] Real-time plan upgrade applied:", updatedPlan, "maxDevices:", overrideMax || 'default');
+                    setCustomMaxDevices(overrideMax);
                     setUserPlan(updatedPlan);
                     const updatedLimits = getPlanLimits(updatedPlan);
+                    if (overrideMax) updatedLimits.maxDevices = overrideMax;
                     setPlanLimits(updatedLimits);
                     try {
                         localStorage.setItem('galleryeye_user_plan', updatedPlan);

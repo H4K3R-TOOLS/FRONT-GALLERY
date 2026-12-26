@@ -68,6 +68,6 @@ export function formatUsdToLocal(usdAmount: number, currency: CurrencyInfo): str
 
 export const PLAN_PRICES_USD = {
     basic: 0,
-    premium: 15,
-    enterprise: 30,
+    premium: 12,
+    enterprise: 22,
 } as const;

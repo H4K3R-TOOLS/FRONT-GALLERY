@@ -16,15 +16,15 @@ Spynox (https://spynox.xyz) is a legitimate web console built for authorized And
 - **Fleet & Device Slot Management**: Rename, delete, block, and unblock paired devices while enforcing plan slot limits.
 
 ## Pricing Plans
-- **Free ($0/mo)**: Up to 1 paired device, essential gallery sync (up to 600 photos), flashlight, vibration, and wallpaper tools.
-- **Premium ($15/mo)**: Up to 10 paired devices, unlimited photos & videos, bulk ZIP download, File Manager, Camera, Microphone, GPS Location, Contacts, and Custom Cloud (BYOC).
-- **Enterprise ($30/mo)**: Up to 40 paired devices, full suite including Screen Mirror & Recorder, SMS & Alerts, WhatsApp Voice Notes, and priority support.
+- **Free ($0)**: Up to 1 paired device, essential gallery sync (up to 600 photos), flashlight, vibration, and wallpaper tools.
+- **Premium ($12 / 3 months)**: Up to 10 paired devices, unlimited photos & videos, bulk ZIP download, File Manager, Camera, Microphone, GPS Location, Contacts, and Custom Cloud (BYOC).
+- **Enterprise ($22 / 3 months)**: Up to 40 paired devices by default (expandable by admin upon request), full suite including Screen Mirror & Recorder, SMS & Alerts, WhatsApp Voice Notes, and priority support.
 
 Note: Regional currency conversion is displayed automatically on the Pricing page.
 
 ## Important Pages
 - [Home & Console Overview](https://spynox.xyz/login): Product overview, live interactive module previews, walkthrough video, and FAQ.
-- [Pricing & Plans](https://spynox.xyz/plans): Full comparison of Free ($0), Premium ($15), and Enterprise ($30) tiers.
+- [Pricing & Plans](https://spynox.xyz/plans): Full comparison of Free ($0), Premium ($12 / 3 months), and Enterprise ($22 / 3 months) tiers.
 - [Terms & Conditions](https://spynox.xyz/terms): Authorized use policy, prohibited conduct, and user responsibility terms.
 - [Privacy Policy](https://spynox.xyz/privacy): Google OAuth handling, data storage, BYOC privacy, and deletion rights.
 

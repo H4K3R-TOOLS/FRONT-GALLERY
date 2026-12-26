@@ -91,7 +91,8 @@ export default function PlansPage() {
             `Hello team, I want to upgrade my account:`,
             ``,
             `• *Selected Plan:* *${planName.toUpperCase()}*`,
-            `• *Price:* *$${usdPrice} USD / year*${localStr}`,
+            `• *Price:* *$${usdPrice} USD / 3 months*${localStr}`,
+            `• *Duration:* *3 Months (90 Days)*`,
             ...(maxDevices ? [`• *Device Limit:* Up to *${maxDevices} devices*`] : []),
             `• *Current Plan:* ${(currentPlan || 'basic').toUpperCase()}`,
             ``,
@@ -239,15 +240,15 @@ export default function PlansPage() {
                                 {tier.usd === 0 ? 'Free' : (currency.code === 'USD' ? `$${tier.usd}` : `~${localPrice}`)}
                             </span>
                             {tier.usd > 0 && (
-                                <span className="text-xs font-mono text-white/45">/ year</span>
+                                <span className="text-xs font-mono text-white/45">/ 3 mo</span>
                             )}
                         </div>
                         <p className="text-[11px] font-mono text-white/40 mt-1">
                             {tier.usd === 0
                                 ? 'No card required'
                                 : currency.code === 'USD'
-                                    ? 'Billed annually in USD'
-                                    : `$${tier.usd} USD / year`}
+                                    ? '3-month access · USD'
+                                    : `$${tier.usd} USD / 3 months`}
                         </p>
                     </div>
 
@@ -417,7 +418,7 @@ export default function PlansPage() {
                             Choose Your <span className="text-orange-500">Plan</span>
                         </h2>
                         <p className="text-xs sm:text-sm text-white/50 mt-1">
-                            Simple annual tiers in {currency.code}. Upgrade anytime.
+                            Simple 3-month tiers in {currency.code}. Upgrade anytime.
                         </p>
                     </div>
                 </div>

@@ -35,7 +35,7 @@ const sections = [
     {
         icon: Shield,
         title: '4. Plans, Pricing & Fair Usage',
-        body: 'Spynox offers Free ($0), Premium ($15/month), and Enterprise ($30/month) plans with clearly defined device limits (1, 10, and 40 paired devices respectively) and feature access. Features, pricing, and cloud storage quotas may be updated with notice. Subscriptions are non-transferable and must not be shared to bypass device limits.',
+        body: 'Spynox offers Free ($0), Premium ($12 / 3 months), and Enterprise ($22 / 3 months) plans with clearly defined device limits (1, 10, and 40 default paired devices respectively, with custom Enterprise limits assignable by admin) and feature access. Features, pricing, and cloud storage quotas may be updated with notice. Subscriptions are non-transferable and must not be shared to bypass device limits.',
     },
     {
         icon: Lock,

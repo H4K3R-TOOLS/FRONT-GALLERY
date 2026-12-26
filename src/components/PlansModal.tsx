@@ -58,7 +58,8 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
             `Hello team, I want to upgrade my account:`,
             ``,
             `• *Selected Plan:* *${planName.toUpperCase()}*`,
-            `• *Price:* *$${usd} USD / year*${localStr}`,
+            `• *Price:* *$${usd} USD / 3 months*${localStr}`,
+            `• *Duration:* *3 Months (90 Days)*`,
             `• *Device Limit:* Up to *${maxDev} devices*`,
             `• *Current Plan:* ${(currentPlan || 'basic').toUpperCase()}`,
             ``,
@@ -184,7 +185,7 @@ export default function PlansModal({ isOpen, onClose, currentPlan, userEmail, us
                                 {plan.usd === 0 ? 'Free' : (currency.code === 'USD' ? `$${plan.usd}` : `~${localStr}`)}
                             </span>
                             {plan.usd > 0 && (
-                                <span className="text-xs font-mono font-semibold text-zinc-400">/ yr</span>
+                                <span className="text-xs font-mono font-semibold text-zinc-400">/ 3 mo</span>
                             )}
                         </div>
                         <div className="text-[11px] font-mono text-zinc-400 mt-1">

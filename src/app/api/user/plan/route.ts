@@ -45,7 +45,9 @@ export async function GET(_req: NextRequest) {
         return NextResponse.json({
             uuid: data.uuid || u?.uuid || identifier,
             plan: ((data.plan as string) || 'basic').toLowerCase(),
-            planExpiresAt: (data.planExpiresAt as string) || null,
+            planExpiresAt: (data.planExpiresAt as string) || (data.expiresAt as string) || null,
+            customMaxDevices: data.customMaxDevices || null,
+            limits: data.limits || null,
         });
     } catch (e) {
         console.error('[/api/user/plan] fetch failed:', e);
