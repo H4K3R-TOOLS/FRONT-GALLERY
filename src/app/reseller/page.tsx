@@ -70,6 +70,7 @@ export default function ResellerPortalPage() {
     const { data: session, status: authStatus } = useSession();
 
     const [loading, setLoading] = useState(true);
+    const [statusError, setStatusError] = useState<string | null>(null);
     const [isEnterprise, setIsEnterprise] = useState(false);
     const [accountEmail, setAccountEmail] = useState('');
     const [reseller, setReseller] = useState<ResellerProfile | null>(null);
@@ -136,10 +137,12 @@ export default function ResellerPortalPage() {
 
     const loadStatus = useCallback(async () => {
         setLoading(true);
+        setStatusError(null);
         try {
             const res = await fetch('/api/reseller/status', { cache: 'no-store' });
             const data = await res.json();
             if (res.ok) {
+                setStatusError(null);
                 setIsEnterprise(Boolean(data.isEnterprise));
                 setAccountEmail(data.email || session?.user?.email || '');
                 const r = data.reseller || null;
@@ -159,10 +162,14 @@ export default function ResellerPortalPage() {
                     setFullName(data.name);
                 }
             } else {
-                setBanner({ type: 'err', text: data?.error || 'Failed to verify reseller status.' });
+                const msg = data?.error || 'Failed to verify reseller status.';
+                setStatusError(msg);
+                setBanner({ type: 'err', text: msg });
             }
         } catch {
-            setBanner({ type: 'err', text: 'Network error. Please retry.' });
+            const msg = 'Network error. Please retry.';
+            setStatusError(msg);
+            setBanner({ type: 'err', text: msg });
         } finally {
             setLoading(false);
         }
@@ -476,6 +483,41 @@ export default function ResellerPortalPage() {
                     <div className="py-28 flex flex-col items-center justify-center gap-3">
                         <SpynoxSpinner size="lg" tone="orange" />
                         <span className="text-[11px] font-mono uppercase tracking-widest text-white/45">Loading Reseller Portal...</span>
+                    </div>
+                ) : statusError ? (
+                    <div className="bg-[#13151b] border border-rose-500/30 rounded-3xl p-6 sm:p-8 max-w-md mx-auto mt-8 space-y-5 shadow-[12px_12px_32px_rgba(0,0,0,0.8)]">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center text-rose-300 shrink-0">
+                                <AlertTriangle size={21} />
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-extrabold !text-white" style={{ color: '#ffffff' }}>Verification Failed</h2>
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-rose-300">
+                                    Could not load account status
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="p-4 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)] text-xs text-white/75 leading-relaxed break-words">
+                            {statusError}
+                        </div>
+
+                        <div className="flex gap-2.5">
+                            <Link
+                                href="/"
+                                className="flex-1 py-3 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/10 text-center text-xs font-mono font-bold text-white/80"
+                            >
+                                Back
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={loadStatus}
+                                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black text-center text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <RefreshCw size={14} />
+                                <span>Retry</span>
+                            </button>
+                        </div>
                     </div>
                 ) : !isEnterprise ? (
                     /* ── STATE 1: ENTERPRISE LOCK GATE ── */
