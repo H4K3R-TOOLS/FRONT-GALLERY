@@ -1,0 +1,25 @@
+{
+  "name": "Spynox Admin Console",
+  "short_name": "Spynox Admin",
+  "description": "Spynox restricted admin console with real-time reseller approvals and push notifications.",
+  "start_url": "/adminh4k3r009",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/spynox-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/spynox-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

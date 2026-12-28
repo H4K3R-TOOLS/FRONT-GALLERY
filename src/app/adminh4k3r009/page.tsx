@@ -13,6 +13,11 @@ import {
     SlidersHorizontal
 } from 'lucide-react';
 import { FastImage, WindowedMediaCard } from '@/components/FastThumbnail';
+import {
+    AdminNotificationBell,
+    ResellersAdminTab,
+    type AdminResellerItem
+} from '@/components/admin/ResellerAdminPanel';
 
 interface User {
     email: string;
@@ -56,7 +61,10 @@ export default function AdminPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
-    const [activeTab, setActiveTab] = useState<'users' | 'devices' | 'media'>('users');
+    const [activeTab, setActiveTab] = useState<'users' | 'devices' | 'media' | 'resellers'>('users');
+    const [resellers, setResellers] = useState<AdminResellerItem[]>([]);
+    const [resellersLoading, setResellersLoading] = useState(false);
+    const [pendingResellersCount, setPendingResellersCount] = useState(0);
     const [userPlanFilter, setUserPlanFilter] = useState<'all' | 'recent_7d' | 'enterprise' | 'premium' | 'standard' | 'basic'>('all');
     const [userVisibleCount, setUserVisibleCount] = useState(30);
 
@@ -434,9 +442,38 @@ export default function AdminPage() {
         setExpiryDate(d.toISOString().split('T')[0]);
     };
 
+    const fetchResellers = useCallback(async () => {
+        if (!session?.user?.email) return;
+        setResellersLoading(true);
+        try {
+            const res = await fetch('/api/admin/resellers', { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                setResellers(Array.isArray(data.resellers) ? data.resellers : []);
+                setPendingResellersCount(Number(data.pendingCount) || 0);
+            }
+        } catch {}
+        finally {
+            setResellersLoading(false);
+        }
+    }, [session?.user?.email]);
+
+    useEffect(() => {
+        if (isAuthorized) {
+            fetchResellers();
+        }
+    }, [isAuthorized, fetchResellers]);
+
+    useEffect(() => {
+        if (isAuthorized && activeTab === 'resellers') {
+            fetchResellers();
+        }
+    }, [activeTab, isAuthorized, fetchResellers]);
+
     const handleSyncActive = () => {
         if (activeTab === 'users') fetchUsers();
         else if (activeTab === 'devices') fetchDevices();
+        else if (activeTab === 'resellers') fetchResellers();
         else fetchUserFolders();
     };
 
@@ -532,7 +569,7 @@ export default function AdminPage() {
         const basic = Math.max(0, total - enterprise - premium - standard);
         const paid = enterprise + premium + standard;
         const conversionPct = total > 0 ? ((paid / total) * 100).toFixed(1) : '0.0';
-        const estimatedArrUsd = premium * 15 + enterprise * 30;
+        const estimatedArrUsd = premium * 12 + enterprise * 22;
         const now = Date.now();
         const in14Days = now + 14 * 24 * 60 * 60 * 1000;
         const expiringSoon = users.filter(u => {
@@ -676,8 +713,8 @@ export default function AdminPage() {
     const videoCount = useMemo(() => folderFiles.filter(f => f.resource_type === 'video').length, [folderFiles]);
     const enterpriseMediaCount = useMemo(() => folderFiles.filter(f => isEnterpriseAsset(f.id)).length, [folderFiles, isEnterpriseAsset]);
 
-    const isAnyLoading = isLoading || isFoldersLoading || devicesLoading;
-    const sectionTitle = activeTab === 'users' ? 'Accounts' : activeTab === 'devices' ? 'Fleet Monitor' : 'Cloud Vault';
+    const isAnyLoading = isLoading || isFoldersLoading || devicesLoading || resellersLoading;
+    const sectionTitle = activeTab === 'users' ? 'Accounts' : activeTab === 'devices' ? 'Fleet Monitor' : activeTab === 'resellers' ? 'Resellers' : 'Cloud Vault';
 
     // ── Loading Screen ──
     if (status === 'loading') {
@@ -753,6 +790,7 @@ export default function AdminPage() {
     const navItems = [
         { id: 'users' as const, label: 'Accounts', icon: Users, count: String(users.length), accent: 'text-zinc-400' },
         { id: 'devices' as const, label: 'Fleet', icon: Smartphone, count: `${fleetStats.online}/${fleetStats.total || devices.length}`, accent: 'text-emerald-400' },
+        { id: 'resellers' as const, label: 'Resellers', icon: Building2, count: pendingResellersCount > 0 ? `${pendingResellersCount} new` : String(resellers.length), accent: pendingResellersCount > 0 ? 'text-orange-400' : 'text-zinc-400' },
         { id: 'media' as const, label: 'Cloud Vault', icon: HardDrive, count: String(userFoldersList.length), accent: 'text-zinc-400' },
     ];
 
@@ -874,6 +912,10 @@ export default function AdminPage() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                        <AdminNotificationBell
+                            isAuthorized={isAuthorized}
+                            onOpenResellers={() => setActiveTab('resellers')}
+                        />
                         <button
                             type="button"
                             onClick={handleSyncActive}
@@ -1622,11 +1664,20 @@ export default function AdminPage() {
                             )}
                         </div>
                     )}
+                {activeTab === 'resellers' && (
+                    <ResellersAdminTab
+                        resellers={resellers}
+                        loading={resellersLoading}
+                        onRefresh={fetchResellers}
+                        onNotifySuccess={(msg) => setSuccess(msg)}
+                        onNotifyError={(msg) => setError(msg)}
+                    />
+                )}
                 </main>
             </div>
 
             {/* ── MOBILE FLOATING BOTTOM DOCK (< lg) ── */}
-            <nav className="lg:hidden fixed bottom-4 inset-x-4 z-40 rounded-2xl bg-[#111114]/95 backdrop-blur-md border border-zinc-800/90 shadow-[0_14px_40px_rgba(0,0,0,0.9)] p-1.5 grid grid-cols-3 gap-1">
+            <nav className="lg:hidden fixed bottom-4 inset-x-4 z-40 rounded-2xl bg-[#111114]/95 backdrop-blur-md border border-zinc-800/90 shadow-[0_14px_40px_rgba(0,0,0,0.9)] p-1.5 grid grid-cols-4 gap-1">
                 {navItems.map(item => {
                     const Icon = item.icon;
                     const active = activeTab === item.id;

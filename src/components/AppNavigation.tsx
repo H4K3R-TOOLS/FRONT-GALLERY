@@ -571,6 +571,7 @@ export default function AppNavigation({
     const [deviceToDelete, setDeviceToDelete] = useState<{ id: string | string[]; name: string } | null>(null);
     const [renameTarget, setRenameTarget] = useState<{ id: string; currentName: string } | null>(null);
     const [renameInput, setRenameInput] = useState<string>('');
+    const [showResellerGateModal, setShowResellerGateModal] = useState(false);
     const openDropdown = openDropdownProp !== undefined ? openDropdownProp : internalDropdown;
     const setOpenDropdown = (val: 'tools' | 'devices' | 'profile' | null) => {
         if (setOpenDropdownProp) setOpenDropdownProp(val);
@@ -927,6 +928,37 @@ export default function AppNavigation({
                                             )}
                                         </Link>
 
+                                        {userPlan === 'enterprise' ? (
+                                            <Link
+                                                href="/reseller"
+                                                onClick={() => setOpenDropdown(null)}
+                                                className="bg-[#16181d] border border-white/10 hover:border-purple-500/45 flex items-center justify-between gap-2.5 p-2.5 rounded-xl transition-all text-purple-300 cursor-pointer"
+                                            >
+                                                <span className="flex items-center gap-2.5">
+                                                    <Building2 className="w-4 h-4 text-purple-400" />
+                                                    <span className="text-xs font-bold font-mono uppercase tracking-wider">Reseller Portal</span>
+                                                </span>
+                                                <span className="px-1.5 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-[9px] font-mono font-bold text-purple-300">
+                                                    PRO
+                                                </span>
+                                            </Link>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setOpenDropdown(null);
+                                                    setShowResellerGateModal(true);
+                                                }}
+                                                className="w-full bg-[#16181d] border border-white/10 hover:border-purple-500/40 flex items-center justify-between gap-2.5 p-2.5 rounded-xl transition-all text-purple-300 cursor-pointer"
+                                            >
+                                                <span className="flex items-center gap-2.5">
+                                                    <Building2 className="w-4 h-4 text-purple-400" />
+                                                    <span className="text-xs font-bold font-mono uppercase tracking-wider">Reseller Portal</span>
+                                                </span>
+                                                <Lock size={11} className="text-purple-400" />
+                                            </button>
+                                        )}
+
                                         <Link
                                             href="/plans"
                                             onClick={() => setOpenDropdown(null)}
@@ -1164,6 +1196,66 @@ export default function AppNavigation({
                                 Save Name
                             </button>
                         </div>
+            </AnimatedModal>
+
+            {/* Enterprise Plan Required Popup for Reseller Portal */}
+            <AnimatedModal
+                isOpen={showResellerGateModal}
+                onClose={() => setShowResellerGateModal(false)}
+                zIndex="z-[600]"
+                usePortal
+                backdropClassName="bg-black/80 backdrop-blur-md"
+                className="bg-[#13151b] border border-purple-500/35 rounded-3xl p-6 max-w-sm w-full space-y-5 relative shadow-[12px_12px_32px_rgba(0,0,0,0.85)] overflow-hidden"
+            >
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/35 text-purple-300 flex items-center justify-center shrink-0">
+                            <Crown size={20} />
+                        </div>
+                        <div>
+                            <h3 className="text-sm font-extrabold !text-white" style={{ color: '#ffffff' }}>
+                                Enterprise Plan Required
+                            </h3>
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-purple-300">
+                                Spynox Reseller Program
+                            </span>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowResellerGateModal(false)}
+                        className="w-8 h-8 rounded-full bg-[#1a1d26] border border-white/10 text-white/60 hover:text-white flex items-center justify-center cursor-pointer"
+                    >
+                        <X size={14} />
+                    </button>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[#0c0e13] border border-white/[0.06] space-y-2 text-xs text-white/75 leading-relaxed">
+                    <p>
+                        To become an official Spynox Reseller and activate <strong className="text-white">3-month Premium &amp; Enterprise</strong> plans for your clients, your own account must have an active <strong className="text-purple-300">Enterprise Plan</strong> first.
+                    </p>
+                </div>
+
+                <div className="flex gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => setShowResellerGateModal(false)}
+                        className="flex-1 py-2.5 rounded-xl bg-[#1a1d26] hover:bg-[#232734] border border-white/10 text-xs font-mono font-bold text-white/75 cursor-pointer"
+                    >
+                        Close
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setShowResellerGateModal(false);
+                            setShowPlansModal(true);
+                        }}
+                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:brightness-110 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_6px_20px_rgba(168,85,247,0.35)]"
+                    >
+                        <Crown size={13} />
+                        <span>Upgrade</span>
+                    </button>
+                </div>
             </AnimatedModal>
         </>
     );
