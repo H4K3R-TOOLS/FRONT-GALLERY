@@ -8,9 +8,15 @@ import {
     ArrowLeft, ShieldCheck, Crown, Lock, Upload, CheckCircle2, AlertTriangle,
     ExternalLink, Users, TrendingUp, DollarSign, Clock, Plus, Search,
     Trash2, Eye, X, RefreshCw, Image as ImageIcon, MessageCircle,
-    UserCheck, UserPlus, Sparkles, Ban, Check
+    UserCheck, UserPlus, Sparkles, Ban, Check, Copy
 } from 'lucide-react';
 import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
+import { resolveResellerMediaUrl } from '@/lib/resellerMedia';
+
+const GMAIL_RE = /^[a-z0-9._%+-]+@gmail\.com$/i;
+const isValidGmail = (v: string) => GMAIL_RE.test(v.trim());
+const JAZZCASH_NUMBER = '03460257488';
+const JAZZCASH_NAME = 'Addi Umar Pasha';
 
 type PlatformType = 'whatsapp' | 'telegram' | 'youtube' | 'instagram' | 'discord' | 'website' | 'other';
 
@@ -115,6 +121,22 @@ export default function ResellerPortalPage() {
     const [proofLightbox, setProofLightbox] = useState<{ url: string; title: string } | null>(null);
     const [removeTarget, setRemoveTarget] = useState<ResellerClient | null>(null);
     const [removing, setRemoving] = useState(false);
+    const [avatarImgError, setAvatarImgError] = useState(false);
+    const [copiedJazzCash, setCopiedJazzCash] = useState(false);
+
+    useEffect(() => {
+        setAvatarImgError(false);
+    }, [reseller?.avatarUrl, avatarPreview]);
+
+    const handleCopyJazzCash = () => {
+        try {
+            navigator.clipboard.writeText(JAZZCASH_NUMBER);
+        } catch {
+            // ignore clipboard fallback errors
+        }
+        setCopiedJazzCash(true);
+        setTimeout(() => setCopiedJazzCash(false), 2000);
+    };
 
     const loadDashboard = useCallback(async () => {
         setDashLoading(true);
@@ -183,11 +205,11 @@ export default function ResellerPortalPage() {
         }
     }, [authStatus, loadStatus]);
 
-    // Debounced live user lookup when typing customer email in Add User modal
+    // Debounced live user lookup when typing customer Gmail in Add User modal
     useEffect(() => {
         if (!showAddModal) return;
         const clean = custEmail.trim().toLowerCase();
-        if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+        if (!clean || !isValidGmail(clean)) {
             setLookupResult(null);
             setLookupLoading(false);
             return;
@@ -276,6 +298,10 @@ export default function ResellerPortalPage() {
     const handleAddUser = async (e: React.FormEvent) => {
         e.preventDefault();
         setBanner(null);
+        if (!isValidGmail(custEmail)) {
+            setBanner({ type: 'err', text: 'Only @gmail.com email addresses can be added by resellers.' });
+            return;
+        }
         if (!proofFile) {
             setBanner({ type: 'err', text: 'Please attach the payment screenshot proof first.' });
             return;
@@ -402,9 +428,14 @@ export default function ResellerPortalPage() {
                             <ArrowLeft size={15} />
                         </Link>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-[#191c24] border border-orange-500/35 flex items-center justify-center text-orange-400 shrink-0 overflow-hidden">
-                                {reseller?.avatarUrl ? (
-                                    <img src={reseller.avatarUrl} alt={reseller.fullName} className="w-full h-full object-cover" />
+                            <div className="relative w-9 h-9 rounded-xl bg-[#191c24] border border-orange-500/35 flex items-center justify-center text-orange-400 shrink-0 overflow-hidden">
+                                {reseller?.avatarUrl && !avatarImgError ? (
+                                    <img
+                                        src={resolveResellerMediaUrl(reseller.avatarUrl)}
+                                        alt={reseller.fullName}
+                                        onError={() => setAvatarImgError(true)}
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                    />
                                 ) : (
                                     <Crown size={17} />
                                 )}
@@ -597,8 +628,13 @@ export default function ResellerPortalPage() {
                                 onClick={() => avatarInputRef.current?.click()}
                                 className="relative w-20 h-20 rounded-full bg-[#161922] border-2 border-dashed border-orange-500/45 hover:border-orange-400 overflow-hidden flex items-center justify-center cursor-pointer shrink-0 group transition-colors"
                             >
-                                {avatarPreview ? (
-                                    <img src={avatarPreview} alt="Avatar preview" className="w-full h-full object-cover" />
+                                {avatarPreview && !avatarImgError ? (
+                                    <img
+                                        src={resolveResellerMediaUrl(avatarPreview)}
+                                        alt="Avatar preview"
+                                        onError={() => setAvatarImgError(true)}
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                    />
                                 ) : (
                                     <div className="flex flex-col items-center gap-1 text-white/50 group-hover:text-orange-400">
                                         <Upload size={18} />
@@ -724,8 +760,17 @@ export default function ResellerPortalPage() {
                     /* ── STATE 3: PENDING REVIEW ── */
                     <div className="max-w-lg mx-auto bg-[#13151b] border border-amber-500/30 rounded-3xl p-6 sm:p-7 space-y-5 mt-6 shadow-[10px_10px_30px_rgba(0,0,0,0.8)]">
                         <div className="flex items-center gap-3.5">
-                            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-amber-400/50 shrink-0">
-                                {reseller.avatarUrl ? <img src={reseller.avatarUrl} alt={reseller.fullName} className="w-full h-full object-cover" /> : <Clock className="w-full h-full p-3 text-amber-400" />}
+                            <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-amber-400/50 bg-[#161922] flex items-center justify-center shrink-0">
+                                {reseller.avatarUrl && !avatarImgError ? (
+                                    <img
+                                        src={resolveResellerMediaUrl(reseller.avatarUrl)}
+                                        alt={reseller.fullName}
+                                        onError={() => setAvatarImgError(true)}
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <Clock className="w-6 h-6 text-amber-400" />
+                                )}
                             </div>
                             <div className="min-w-0">
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-mono font-bold uppercase">
@@ -1117,7 +1162,12 @@ export default function ResellerPortalPage() {
 
                             {/* Email + Live Lookup */}
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-mono font-bold text-white/75">Customer Email *</label>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label className="text-[11px] font-mono font-bold text-white/75">Customer Gmail Address *</label>
+                                    <span className="px-2 py-0.5 rounded-md bg-orange-500/10 border border-orange-500/25 text-[9px] font-mono font-bold text-orange-300 uppercase">
+                                        Only @gmail.com
+                                    </span>
+                                </div>
                                 <div className="relative">
                                     <input
                                         type="email"
@@ -1133,6 +1183,13 @@ export default function ResellerPortalPage() {
                                         </div>
                                     )}
                                 </div>
+
+                                {custEmail.trim().includes('@') && !isValidGmail(custEmail) && (
+                                    <div className="px-3 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 bg-rose-500/10 border-rose-500/30 text-rose-300">
+                                        <AlertTriangle size={13} className="shrink-0" />
+                                        <span>Only @gmail.com email addresses can be added.</span>
+                                    </div>
+                                )}
 
                                 {lookupResult && (
                                     <div className={`px-3 py-2 rounded-xl border text-[11px] font-mono flex items-center gap-2 ${
@@ -1179,8 +1236,8 @@ export default function ResellerPortalPage() {
                                 <label className="text-[11px] font-mono font-bold text-white/75">Select 3-Month Plan *</label>
                                 <div className="grid grid-cols-2 gap-2.5">
                                     {[
-                                        { id: 'premium' as const, label: 'Premium', price: '$12 / 3M', meta: '10 Devices', cls: 'border-amber-500/60 bg-amber-500/12 text-amber-200' },
-                                        { id: 'enterprise' as const, label: 'Enterprise', price: '$22 / 3M', meta: '40 Devices', cls: 'border-purple-500/60 bg-purple-500/12 text-purple-200' },
+                                        { id: 'premium' as const, label: 'Premium', price: '$6 / 3M', meta: '10 Devices', cls: 'border-amber-500/60 bg-amber-500/12 text-amber-200' },
+                                        { id: 'enterprise' as const, label: 'Enterprise', price: '$15 / 3M', meta: '40 Devices', cls: 'border-purple-500/60 bg-purple-500/12 text-purple-200' },
                                     ].map(p => (
                                         <button
                                             key={p.id}
@@ -1196,6 +1253,49 @@ export default function ResellerPortalPage() {
                                         </button>
                                     ))}
                                 </div>
+                            </div>
+
+                            {/* Official JazzCash Payment Details Card */}
+                            <div className="p-3.5 rounded-2xl bg-[#0c0e13] border border-amber-500/30 space-y-2.5 shadow-[inset_2px_2px_8px_rgba(0,0,0,0.65)]">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                                            <img src="/icons/jazzcash.png" alt="JazzCash" className="w-full h-full object-contain" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="text-xs font-extrabold text-white truncate">JazzCash Payment Details</div>
+                                            <div className="text-[10px] font-mono text-white/45">Official Reseller Account</div>
+                                        </div>
+                                    </div>
+                                    <span className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono font-black text-amber-300 shrink-0">
+                                        {custPlan === 'enterprise' ? '$15 (Enterprise · 3M)' : '$6 (Premium · 3M)'}
+                                    </span>
+                                </div>
+
+                                <div className="p-2.5 rounded-xl bg-[#13151b] border border-white/[0.06] space-y-1.5 text-xs">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10px] font-mono uppercase text-white/45">Account Number</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-mono font-black text-amber-300 tracking-wide">{JAZZCASH_NUMBER}</span>
+                                            <button
+                                                type="button"
+                                                onClick={handleCopyJazzCash}
+                                                className="px-2 py-0.5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-[10px] font-mono font-bold text-white flex items-center gap-1 cursor-pointer transition-colors"
+                                            >
+                                                {copiedJazzCash ? <Check size={10} className="text-emerald-400" /> : <Copy size={10} />}
+                                                <span>{copiedJazzCash ? 'Copied' : 'Copy'}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10px] font-mono uppercase text-white/45">Account Name</span>
+                                        <span className="font-bold text-white">{JAZZCASH_NAME}</span>
+                                    </div>
+                                </div>
+
+                                <p className="text-[10px] text-white/50 leading-relaxed">
+                                    Send payment to this JazzCash account, then upload the payment screenshot below.
+                                </p>
                             </div>
 
                             {/* Mandatory Payment Proof Upload */}
@@ -1240,14 +1340,18 @@ export default function ResellerPortalPage() {
                                     maxLength={240}
                                     value={paymentNote}
                                     onChange={(e) => setPaymentNote(e.target.value)}
-                                    placeholder="e.g. Easypaisa TXN #849201"
+                                    placeholder="e.g. JazzCash TID #849201"
                                     className="w-full h-9 px-3 rounded-xl bg-[#0c0e13] border border-white/10 focus:border-orange-500/65 text-xs font-mono text-white placeholder:text-white/30 outline-none"
                                 />
                             </div>
 
                             <button
                                 type="submit"
-                                disabled={submittingUser || Boolean(lookupResult?.hasExternalActivePlan)}
+                                disabled={
+                                    submittingUser ||
+                                    Boolean(lookupResult?.hasExternalActivePlan) ||
+                                    Boolean(custEmail.trim().includes('@') && !isValidGmail(custEmail))
+                                }
                                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(249,115,22,0.4)] cursor-pointer disabled:opacity-50"
                             >
                                 {submittingUser ? <SpynoxSpinner size="xs" tone="white" /> : <CheckCircle2 size={15} />}
@@ -1331,7 +1435,7 @@ export default function ResellerPortalPage() {
                             </button>
                         </div>
                         <div className="flex-1 flex items-center justify-center overflow-auto" onClick={(e) => e.stopPropagation()}>
-                            <img src={proofLightbox.url} alt="Payment proof" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-white/10 shadow-2xl" />
+                            <img src={resolveResellerMediaUrl(proofLightbox.url)} alt="Payment proof" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-white/10 shadow-2xl" />
                         </div>
                     </motion.div>
                 )}

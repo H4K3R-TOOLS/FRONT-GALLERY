@@ -7,6 +7,7 @@ import {
     MessageCircle, Eye, Trash2, RefreshCw, Users, DollarSign,
     ShieldCheck, Clock, Ban, Building2, BellRing, Send, Search
 } from 'lucide-react';
+import { resolveResellerMediaUrl } from '@/lib/resellerMedia';
 
 export interface AdminNotification {
     id: string;
@@ -410,7 +411,7 @@ export function AdminNotificationBell({
                         </button>
                     </div>
                     <div className="flex-1 flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
-                        <img src={proofUrl} alt="Payment proof" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-zinc-800" />
+                        <img src={resolveResellerMediaUrl(proofUrl)} alt="Payment proof" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-zinc-800" />
                     </div>
                 </div>
             )}
@@ -442,6 +443,7 @@ export function ResellersAdminTab({
     const [txList, setTxList] = useState<ResellerTx[]>([]);
     const [txLoading, setTxLoading] = useState(false);
     const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+    const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
 
     const filtered = resellers.filter(r => {
         if (filter === 'pending' && r.status !== 'pending') return false;
@@ -588,13 +590,18 @@ export function ResellersAdminTab({
                                 <div className="flex items-center gap-3 min-w-0">
                                     <button
                                         type="button"
-                                        onClick={() => r.avatarUrl && setLightboxUrl(r.avatarUrl)}
-                                        className="w-12 h-12 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-700 shrink-0 cursor-pointer"
+                                        onClick={() => r.avatarUrl && !brokenAvatars[r.uuid] && setLightboxUrl(r.avatarUrl)}
+                                        className="relative w-12 h-12 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-700 flex items-center justify-center shrink-0 cursor-pointer"
                                     >
-                                        {r.avatarUrl ? (
-                                            <img src={r.avatarUrl} alt={r.fullName} className="w-full h-full object-cover" />
+                                        {r.avatarUrl && !brokenAvatars[r.uuid] ? (
+                                            <img
+                                                src={resolveResellerMediaUrl(r.avatarUrl)}
+                                                alt={r.fullName}
+                                                onError={() => setBrokenAvatars(prev => ({ ...prev, [r.uuid]: true }))}
+                                                className="absolute inset-0 w-full h-full object-cover"
+                                            />
                                         ) : (
-                                            <Users size={18} className="m-auto text-zinc-500" />
+                                            <Users size={18} className="text-zinc-500" />
                                         )}
                                     </button>
                                     <div className="min-w-0">
@@ -815,7 +822,7 @@ export function ResellersAdminTab({
                         </button>
                     </div>
                     <div className="flex-1 flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
-                        <img src={lightboxUrl} alt="Preview" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-zinc-800" />
+                        <img src={resolveResellerMediaUrl(lightboxUrl)} alt="Preview" className="max-w-full max-h-[82dvh] object-contain rounded-2xl border border-zinc-800" />
                     </div>
                 </div>
             )}
