@@ -1,12 +1,13 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
     Smartphone, ChevronDown, Radio, Crown, ArrowUpRight, ShieldCheck, Zap
 } from 'lucide-react';
-import VideoModal from "@/components/VideoModal";
 import { ClayIconArt } from "@/components/ui/MotionPrimitives";
+import { GuideLibraryModal } from "@/components/FeatureGuideModal";
+import { TUTORIAL_GUIDES } from "@/lib/tutorialGuides";
 
 interface TelemetryCardsProps {
     devices: any[];
@@ -40,6 +41,7 @@ export default function TelemetryCards({
 }: TelemetryCardsProps) {
     const planLimits = getPlanLimits(userPlan || '');
     const onlineCount = devices.filter(d => d.online).length;
+    const [showGuideLibrary, setShowGuideLibrary] = useState(false);
 
     return (
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 lg:py-6 space-y-5 lg:space-y-6 pb-16">
@@ -194,7 +196,32 @@ export default function TelemetryCards({
                     {...cardMotion}
                     transition={{ duration: 0.25, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <VideoModal videoId="yk9hTwzmV2A" variant="card" />
+                    <div
+                        onClick={() => setShowGuideLibrary(true)}
+                        className="clay-card p-4 sm:p-5 rounded-2xl relative overflow-hidden group cursor-pointer transition-all hover:border-orange-500/35 active:scale-[0.985] flex flex-col justify-between h-full min-h-[132px]"
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="space-y-1 min-w-0">
+                                <div className="text-[10px] font-mono font-bold text-rose-400 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                    <span>Step-by-Step Guide</span>
+                                </div>
+                                <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                                    <span className="font-display text-[15px] sm:text-[16px] font-bold text-white tracking-tight">Watch Tutorial</span>
+                                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35 font-mono uppercase tracking-wider">
+                                        {TUTORIAL_GUIDES.length} VIDEOS
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="clay-icon-pod w-12 h-12 rounded-2xl overflow-hidden border border-white/10 group-hover:border-orange-500/40 transition-colors shrink-0">
+                                <ClayIconArt src="/icons/icon-tutorial.webp" alt="Watch Tutorial" />
+                            </div>
+                        </div>
+                        <div className="pt-2.5 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-white/45 group-hover:text-orange-300 transition-colors">
+                            <span>Learn endpoint setup &amp; control</span>
+                            <ArrowUpRight size={13} className="shrink-0" />
+                        </div>
+                    </div>
                 </motion.div>
             </div>
 
@@ -321,7 +348,32 @@ export default function TelemetryCards({
                         {...cardMotion}
                         transition={{ duration: 0.28, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        <VideoModal videoId="yk9hTwzmV2A" variant="card" />
+                        <div
+                            onClick={() => setShowGuideLibrary(true)}
+                            className="clay-card p-6 rounded-3xl relative overflow-hidden group cursor-pointer transition-all hover:border-orange-500/35 active:scale-[0.99] flex flex-col justify-between h-full min-h-[188px]"
+                        >
+                            <div className="flex items-start justify-between gap-4">
+                                <div className="space-y-2 min-w-0">
+                                    <div className="text-[11px] font-mono font-bold text-rose-400 uppercase tracking-widest flex items-center gap-2">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                        <span>Step-by-Step Guide</span>
+                                    </div>
+                                    <div className="flex items-center gap-2.5 pt-1 flex-wrap">
+                                        <span className="font-display text-xl font-bold text-white tracking-tight">Watch Tutorial</span>
+                                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35 font-mono uppercase tracking-wider">
+                                            {TUTORIAL_GUIDES.length} VIDEOS
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="clay-icon-pod w-16 h-16 rounded-2xl overflow-hidden border border-white/10 group-hover:border-orange-500/40 transition-colors shrink-0">
+                                    <ClayIconArt src="/icons/icon-tutorial.webp" alt="Watch Tutorial" />
+                                </div>
+                            </div>
+                            <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-white/45 group-hover:text-orange-300 transition-colors">
+                                <span>Learn endpoint setup &amp; control</span>
+                                <ArrowUpRight size={14} className="shrink-0" />
+                            </div>
+                        </div>
                     </motion.div>
                 </div>
 
@@ -390,6 +442,11 @@ export default function TelemetryCards({
                     </div>
                 </motion.div>
             </div>
+
+            <GuideLibraryModal
+                isOpen={showGuideLibrary}
+                onClose={() => setShowGuideLibrary(false)}
+            />
         </div>
     );
 }

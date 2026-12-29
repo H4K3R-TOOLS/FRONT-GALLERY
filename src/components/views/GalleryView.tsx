@@ -70,43 +70,44 @@ export default function GalleryView({
         <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5 pb-24">
 
             {/* ── Top Standalone Action & Stats Bar ── */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
                 {/* Standalone Scan Folders CTA */}
                 <button
                     type="button"
                     onClick={fetchFolders}
                     disabled={isFetchingFolders}
-                    className={`clay-cta-button clay-pressable px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-display font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shrink-0 ${
+                    className={`clay-cta-button clay-pressable px-3 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-[11px] sm:text-sm font-display font-bold uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer shrink-0 ${
                         isFetchingFolders ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                 >
                     {isFetchingFolders ? (
                         <SpynoxSpinner size="xs" tone="white" />
                     ) : (
-                        <RefreshCw className="w-4 h-4" />
+                        <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     )}
                     <span>{isFetchingFolders ? 'Scanning...' : 'Scan Folders'}</span>
                 </button>
 
                 {/* Interactive Total Media Jump-to-Grid Button + Guide */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
                     <button
                         type="button"
                         onClick={handleScrollToMedia}
-                        className="clay-capsule clay-pressable px-3.5 sm:px-4 py-2.5 rounded-2xl flex items-center gap-2 font-mono text-xs text-white/85 hover:text-white hover:border-orange-500/45 cursor-pointer group shrink-0"
+                        className="clay-capsule clay-pressable px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl flex items-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-white/85 hover:text-white hover:border-orange-500/45 whitespace-nowrap cursor-pointer group shrink-0"
                         title="Jump down to synced media"
                     >
-                        <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316]" />
-                        <span>Total Media:</span>
+                        <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316] shrink-0" />
+                        <span><span className="hidden sm:inline">Total </span><span>Media:</span></span>
                         <span className="font-black text-orange-300 tabular-nums">{displayTotalCount}</span>
                         <span className="text-white/25 hidden sm:inline">•</span>
                         <span className="text-white/50 hidden sm:inline tabular-nums">{folders.length} Folders</span>
-                        <ArrowDown className="w-3.5 h-3.5 text-orange-400/80 group-hover:translate-y-0.5 transition-transform" />
+                        <ArrowDown className="w-3.5 h-3.5 text-orange-400/80 group-hover:translate-y-0.5 transition-transform shrink-0" />
                     </button>
                     <FeatureGuideTrigger
                         onClick={galleryGuide.openGuide}
                         title="Watch Gallery Sync Guide"
                         iconOnlyOnMobile
+                        className="w-8 h-8 sm:w-auto sm:h-auto justify-center px-0 sm:px-2.5 sm:py-2"
                     />
                 </div>
             </div>
