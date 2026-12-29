@@ -127,32 +127,23 @@ interface ViewTransitionProps {
 }
 
 /**
- * Smooth cross-fade & micro-lift transition when switching between Dashboard and Tool Views.
+ * Pure GPU-compositor CSS cross-fade & subtle lift transition when switching
+ * between Dashboard and Tool Views (no blocking exit delay or JS layout thrash).
  */
 export function ViewTransition({ viewKey, className = '', children }: ViewTransitionProps) {
     return (
         <div className={`relative ${className}`}>
             {/* Subtle branded top sweep indicator when switching tools */}
-            <motion.div
+            <div
                 key={`bar-${viewKey}`}
-                initial={{ scaleX: 0, opacity: 1 }}
-                animate={{ scaleX: 1, opacity: 0 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: 'left center' }}
-                className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 z-[9999] pointer-events-none shadow-[0_0_12px_rgba(249,115,22,0.7)]"
+                className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 z-[9999] pointer-events-none spynox-top-sweep"
             />
-            <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                    key={viewKey}
-                    initial={{ opacity: 0, y: 10, scale: 0.992 }}
-                    animate={{ opacity: 1, y: 0, scale: 1, transitionEnd: { transform: 'none' } }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full"
-                >
-                    {children}
-                </motion.div>
-            </AnimatePresence>
+            <div
+                key={viewKey}
+                className="h-full spynox-view-enter"
+            >
+                {children}
+            </div>
         </div>
     );
 }

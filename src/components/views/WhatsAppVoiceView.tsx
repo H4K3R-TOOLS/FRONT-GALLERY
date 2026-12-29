@@ -1149,7 +1149,7 @@ export default function WhatsAppVoiceView({
     // ── Empty State ──
     if (!selectedDeviceId) {
         return (
-            <div className="max-w-xl mx-auto flex flex-col items-center justify-center min-h-[400px] gap-3 px-4 animate-in fade-in duration-300">
+            <div className="max-w-xl mx-auto flex flex-col items-center justify-center min-h-[400px] gap-3 px-4">
                 <div className="w-16 h-16 rounded-3xl clay-card flex items-center justify-center border border-white/10">
                     <Radio className="w-8 h-8 text-white/30" />
                 </div>
@@ -1165,7 +1165,7 @@ export default function WhatsAppVoiceView({
     // ──────────────────────────────────────────────────────────────────────────
     if (!selectedFolder) {
         return (
-            <div className="w-full max-w-2xl mx-auto space-y-3.5 pb-24 px-2 sm:px-4 animate-in fade-in duration-200">
+            <div className="w-full max-w-2xl mx-auto space-y-3.5 pb-24 px-2 sm:px-4">
                 {renderFolderModal()}
                 {renderDeleteFolderModal()}
                 <FeatureGuideModal

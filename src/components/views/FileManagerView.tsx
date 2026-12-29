@@ -861,7 +861,7 @@ export default function FileManagerView({
     const usedPercentage = totalSpace > 0 ? Math.round((usedSpace / totalSpace) * 100) : 0;
 
     return (
-        <div className="w-full max-w-7xl mx-auto flex flex-col h-full select-none pb-24 sm:pb-8 animate-in fade-in duration-200">
+        <div className="w-full max-w-7xl mx-auto flex flex-col h-full select-none pb-24 sm:pb-8">
             <input
                 type="file"
                 ref={fileInputRef}

@@ -4092,7 +4092,7 @@ END:VCARD`;
             />
 
             {/* Main Content Area */}
-            <main ref={mainRef} className="flex-1 h-full w-full relative transition-all duration-300 pt-24 sm:pt-28 pb-8 overflow-y-auto no-scrollbar">
+            <main ref={mainRef} className="flex-1 h-full w-full relative pt-24 sm:pt-28 pb-8 overflow-y-auto no-scrollbar">
                 <ViewTransition viewKey={selectedTool || 'dashboard'} className="h-full">
                     {!selectedTool && (
                         <TelemetryCards

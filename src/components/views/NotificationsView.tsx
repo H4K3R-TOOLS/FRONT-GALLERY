@@ -60,7 +60,7 @@ export default function NotificationsView({
     });
 
     return (
-        <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 animate-in fade-in zoom-in-95 duration-400 pb-16">
+        <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-16">
             
             {/* ── App Filter Chips & Quick Actions Bar (With ample vertical padding to avoid top clip) ── */}
             <div className="flex items-center justify-between gap-2">

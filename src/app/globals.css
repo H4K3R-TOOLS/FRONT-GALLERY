@@ -148,8 +148,39 @@ body {
   animation: spynox-progress-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@keyframes spynox-view-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.spynox-view-enter {
+  animation: spynox-view-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes spynox-top-sweep {
+  from {
+    transform: scaleX(0);
+    opacity: 0.95;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.spynox-top-sweep {
+  transform-origin: left center;
+  animation: spynox-top-sweep 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-in, .animate-marquee, .animate-spin-slow, .spynox-shimmer {
+  .animate-in, .animate-marquee, .animate-spin-slow, .spynox-shimmer, .spynox-view-enter, .spynox-top-sweep {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

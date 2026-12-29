@@ -24,8 +24,8 @@ interface TelemetryCardsProps {
 }
 
 const cardMotion = {
-    initial: { opacity: 0, y: 12 },
-    animate: { opacity: 1, y: 0 },
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
 };
 
 export default function TelemetryCards({
@@ -48,9 +48,9 @@ export default function TelemetryCards({
 
             {/* ── Header ── */}
             <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="clay-card px-5 py-3.5 sm:px-6 sm:py-4 lg:px-8 lg:py-6 rounded-2xl lg:rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative overflow-hidden"
             >
                 <div className="space-y-0.5 lg:space-y-1.5">
@@ -88,7 +88,7 @@ export default function TelemetryCards({
                 <motion.div
                     id="tutorial-device-card"
                     {...cardMotion}
-                    transition={{ duration: 0.25, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.16, delay: 0.02, ease: [0.22, 1, 0.36, 1] }}
                     onClick={() => setNavDropdown(navDropdown === 'devices' ? null : 'devices')}
                     className="clay-card p-4 sm:p-5 rounded-2xl relative overflow-hidden group cursor-pointer transition-all hover:border-emerald-500/35 active:scale-[0.985] flex flex-col justify-between min-h-[132px]"
                 >
@@ -118,7 +118,7 @@ export default function TelemetryCards({
                 {/* 2. Backend WebSocket Relay Card */}
                 <motion.div
                     {...cardMotion}
-                    transition={{ duration: 0.25, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.16, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
                     className="clay-card p-4 sm:p-5 rounded-2xl relative overflow-hidden group flex flex-col justify-between min-h-[132px]"
                 >
                     <div className="flex items-start justify-between gap-3">
@@ -155,7 +155,7 @@ export default function TelemetryCards({
                 <motion.div
                     id="tutorial-plans-card"
                     {...cardMotion}
-                    transition={{ duration: 0.25, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.16, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
                     onClick={onOpenPlansModal}
                     className="clay-card p-4 sm:p-5 rounded-2xl relative overflow-hidden group cursor-pointer transition-all hover:border-amber-500/35 active:scale-[0.985] flex flex-col justify-between min-h-[132px]"
                 >
@@ -194,7 +194,7 @@ export default function TelemetryCards({
                 {/* 4. Video Tutorial Guide Card */}
                 <motion.div
                     {...cardMotion}
-                    transition={{ duration: 0.25, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.16, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
                 >
                     <div
                         onClick={() => setShowGuideLibrary(true)}
@@ -233,7 +233,7 @@ export default function TelemetryCards({
                     {/* 1. Connected Endpoints Card */}
                     <motion.div
                         {...cardMotion}
-                        transition={{ duration: 0.28, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.16, delay: 0.02, ease: [0.22, 1, 0.36, 1] }}
                         onClick={() => setNavDropdown(navDropdown === 'devices' ? null : 'devices')}
                         className="clay-card p-6 rounded-3xl relative overflow-hidden group cursor-pointer transition-all hover:border-emerald-500/35 active:scale-[0.99] flex flex-col justify-between min-h-[188px]"
                     >
@@ -271,7 +271,7 @@ export default function TelemetryCards({
                     {/* 2. Backend WebSocket Relay Card */}
                     <motion.div
                         {...cardMotion}
-                        transition={{ duration: 0.28, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.16, delay: 0.03, ease: [0.22, 1, 0.36, 1] }}
                         className="clay-card p-6 rounded-3xl relative overflow-hidden group flex flex-col justify-between min-h-[188px]"
                     >
                         <div className="flex items-start justify-between gap-4">
@@ -307,7 +307,7 @@ export default function TelemetryCards({
                     {/* 3. Subscription Plan Card */}
                     <motion.div
                         {...cardMotion}
-                        transition={{ duration: 0.28, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.16, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
                         onClick={onOpenPlansModal}
                         className="clay-card p-6 rounded-3xl relative overflow-hidden group cursor-pointer transition-all hover:border-amber-500/35 active:scale-[0.99] flex flex-col justify-between min-h-[188px]"
                     >
@@ -346,7 +346,7 @@ export default function TelemetryCards({
                     {/* 4. Video Tutorial Guide Card */}
                     <motion.div
                         {...cardMotion}
-                        transition={{ duration: 0.28, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.16, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <div
                             onClick={() => setShowGuideLibrary(true)}
@@ -380,7 +380,7 @@ export default function TelemetryCards({
                 {/* Right 4 cols: Live Endpoint Roster */}
                 <motion.div
                     {...cardMotion}
-                    transition={{ duration: 0.28, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.16, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                     className="lg:col-span-4 clay-card p-6 rounded-3xl flex flex-col justify-between min-h-[396px]"
                 >
                     <div className="space-y-4">
