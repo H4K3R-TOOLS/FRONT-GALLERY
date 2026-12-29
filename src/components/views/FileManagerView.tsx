@@ -14,6 +14,7 @@ import {
     SlidersHorizontal, Layers, CheckCircle2, CornerDownRight, ExternalLink
 } from 'lucide-react';
 import { FileRowSkeleton, SpynoxSyncBar } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 interface FileEntry {
     name: string;
@@ -72,6 +73,7 @@ export default function FileManagerView({
     const [parentPath, setParentPath] = useState<string>('');
     const [entries, setEntries] = useState<FileEntry[]>([]);
     const [roots, setRoots] = useState<ShortcutRoot[]>([]);
+    const fmGuide = useFeatureGuide('file_manager');
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [activeFilter, setActiveFilter] = useState<string>('all');
@@ -903,6 +905,13 @@ export default function FileManagerView({
                         </div>
 
                         <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+                            <FeatureGuideTrigger
+                                onClick={fmGuide.openGuide}
+                                title="Watch File Manager Guide"
+                                compact
+                                iconOnlyOnMobile
+                                className="w-9 h-9 justify-center px-0"
+                            />
                             <button
                                 onClick={() => setShowSearch(!showSearch)}
                                 className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
@@ -969,6 +978,11 @@ export default function FileManagerView({
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0 pl-0.5">
+                            <FeatureGuideTrigger
+                                onClick={fmGuide.openGuide}
+                                title="Watch File Manager Guide"
+                                className="hidden sm:inline-flex h-9 px-2.5 mr-0.5"
+                            />
                             <button
                                 onClick={() => setShowSearch(!showSearch)}
                                 className={`hidden sm:flex w-9 h-9 rounded-xl items-center justify-center transition-all cursor-pointer border ${
@@ -1876,6 +1890,12 @@ export default function FileManagerView({
                 </div>,
                 document.body
             )}
+
+            <FeatureGuideModal
+                guide={fmGuide.guide}
+                isOpen={fmGuide.isOpen}
+                onClose={fmGuide.closeGuide}
+            />
         </div>
     );
 }

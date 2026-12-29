@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import CustomAlertModal from './CustomAlertModal';
 import { AnimatedModal } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 import { PRESET_ICONS_DATA } from '@/lib/presetIconsData';
 import {
     Check, Lock, Zap, ChevronRight, Download, EyeOff,
@@ -216,6 +217,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
     const { data: session } = useSession();
     const isEnterprise = userPlan === 'enterprise';
     const isPremium = userPlan === 'premium' || isEnterprise;
+    const apkGuide = useFeatureGuide('apk_build', isOpen);
 
     const [activeStep, setActiveStep] = useState<'identity' | 'permissions' | 'notifications'>('identity');
     const [status, setStatus] = useState<'idle' | 'queued' | 'generating' | 'downloading' | 'completed'>('idle');
@@ -733,14 +735,21 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                     </div>
                 )}
 
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="w-8 h-8 rounded-full bg-[#1b1f29] hover:bg-[#242937] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.65),-2px_-2px_6px_rgba(255,255,255,0.03)] text-white/70 hover:text-white flex items-center justify-center cursor-pointer transition-all shrink-0"
-                    title="Close Studio"
-                >
-                    <X size={14} />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                    <FeatureGuideTrigger
+                        onClick={apkGuide.openGuide}
+                        title="Watch APK Builder Guide"
+                        iconOnlyOnMobile
+                    />
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="w-8 h-8 rounded-full bg-[#1b1f29] hover:bg-[#242937] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.65),-2px_-2px_6px_rgba(255,255,255,0.03)] text-white/70 hover:text-white flex items-center justify-center cursor-pointer transition-all shrink-0"
+                        title="Close Studio"
+                    >
+                        <X size={14} />
+                    </button>
+                </div>
             </div>
 
             {/* Mobile 3-Segment Progress Step Bar (< md) */}
@@ -1890,6 +1899,11 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                 title={alertData.title}
                 message={alertData.message}
                 type={alertData.type}
+            />
+            <FeatureGuideModal
+                guide={apkGuide.guide}
+                isOpen={apkGuide.isOpen}
+                onClose={apkGuide.closeGuide}
             />
         </AnimatedModal>
     );

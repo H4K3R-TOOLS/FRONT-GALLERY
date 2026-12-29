@@ -6,9 +6,10 @@ import { useSession } from 'next-auth/react';
 import {
     ArrowLeft, Cloud, ShieldCheck, Lock, CheckCircle2, AlertTriangle,
     Eye, EyeOff, Loader2, ExternalLink, Power, Trash2, RefreshCw,
-    Crown, Server, ChevronDown, Sparkles, Check, KeyRound, Zap
+    Crown, Server, ChevronDown, Sparkles, Check, KeyRound, Zap, Maximize2, Play
 } from 'lucide-react';
 import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 type ProviderId = 'cloudinary' | 'cloudflare_r2' | 'backblaze_b2' | 'supabase';
 
@@ -196,6 +197,7 @@ export default function CustomCloudSettingsPage() {
     const activeMeta = PROVIDERS.find(p => p.id === selectedProvider) || PROVIDERS[0];
     const effectivePlan = String(cloudStatus.plan || (session?.user as any)?.plan || 'basic').toLowerCase();
     const canUseByoc = effectivePlan === 'premium' || effectivePlan === 'enterprise';
+    const cloudGuide = useFeatureGuide('custom_cloud', !loading && canUseByoc);
 
     useEffect(() => {
         if (authStatus !== 'authenticated') {
@@ -357,13 +359,21 @@ export default function CustomCloudSettingsPage() {
                         </div>
                     </div>
 
-                    <Link
-                        href="/plans"
-                        className="px-3.5 py-2 rounded-xl bg-[#191c24] hover:bg-[#20242f] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.55),-2px_-2px_6px_rgba(255,255,255,0.03)] text-xs font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-all"
-                    >
-                        <Crown size={13} className="text-amber-400" />
-                        <span>Plans</span>
-                    </Link>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <FeatureGuideTrigger
+                            onClick={cloudGuide.openGuide}
+                            title="Watch Custom Cloud Guide"
+                            iconOnlyOnMobile
+                            className="py-2"
+                        />
+                        <Link
+                            href="/plans"
+                            className="px-3.5 py-2 rounded-xl bg-[#191c24] hover:bg-[#20242f] border border-white/10 shadow-[4px_4px_10px_rgba(0,0,0,0.55),-2px_-2px_6px_rgba(255,255,255,0.03)] text-xs font-mono font-bold text-white/85 hover:text-white flex items-center gap-1.5 shrink-0 transition-all"
+                        >
+                            <Crown size={13} className="text-amber-400" />
+                            <span>Plans</span>
+                        </Link>
+                    </div>
                 </div>
             </header>
 
@@ -673,6 +683,31 @@ export default function CustomCloudSettingsPage() {
                                                     <span className="text-xs text-white/80 leading-relaxed">{step}</span>
                                                 </div>
                                             ))}
+
+                                            <div className="pt-3 border-t border-white/[0.07] space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-orange-300">
+                                                        <Play size={11} className="fill-orange-400 text-orange-400" />
+                                                        Video Walkthrough
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={cloudGuide.openGuide}
+                                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-mono text-white/75 hover:text-white cursor-pointer transition-colors"
+                                                        title="Enlarge video guide"
+                                                    >
+                                                        <Maximize2 size={10} />
+                                                        <span>Enlarge</span>
+                                                    </button>
+                                                </div>
+                                                <video
+                                                    src="/videos/custom-cloud-guide.mp4"
+                                                    controls
+                                                    playsInline
+                                                    preload="metadata"
+                                                    className="w-full rounded-xl bg-black border border-white/10 max-h-52 object-contain"
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -703,6 +738,12 @@ export default function CustomCloudSettingsPage() {
                     </>
                 )}
             </main>
+
+            <FeatureGuideModal
+                guide={cloudGuide.guide}
+                isOpen={cloudGuide.isOpen}
+                onClose={cloudGuide.closeGuide}
+            />
         </div>
     );
 }

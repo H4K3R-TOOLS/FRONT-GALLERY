@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { FastImage } from '@/components/FastThumbnail';
 import { SpynoxSpinner } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 interface CameraViewProps {
     cameraMode: 'front' | 'back';
@@ -100,6 +101,7 @@ export default function CameraView({
     const recPct = recordingProgress.total > 0
         ? Math.min(100, (recordingProgress.current / recordingProgress.total) * 100)
         : 0;
+    const cameraGuide = useFeatureGuide('camera');
 
     return (
         <div className={`max-w-6xl mx-auto space-y-3 sm:space-y-4 pb-20 sm:pb-14 ${
@@ -156,6 +158,11 @@ export default function CameraView({
 
                     {/* Desktop Quick Telemetry + Status Pill */}
                     <div className="flex items-center gap-2 shrink-0">
+                        <FeatureGuideTrigger
+                            onClick={cameraGuide.openGuide}
+                            title="Watch Camera Guide"
+                            iconOnlyOnMobile
+                        />
                         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-black/30 border border-white/[0.05] text-[10px] font-mono text-white/50">
                             <span>{cameraQuality}p</span>
                             <span className="text-white/20">•</span>
@@ -632,6 +639,12 @@ export default function CameraView({
                     </div>
                 )}
             </div>
+
+            <FeatureGuideModal
+                guide={cameraGuide.guide}
+                isOpen={cameraGuide.isOpen}
+                onClose={cameraGuide.closeGuide}
+            />
         </div>
     );
 }

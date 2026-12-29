@@ -5,6 +5,7 @@ import {
     Bell, Trash2, Radio, MessageSquare, 
     ChevronDown, CheckCheck, Clock
 } from 'lucide-react';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 interface NotificationsViewProps {
     notifications: any[];
@@ -45,6 +46,7 @@ export default function NotificationsView({
 }: NotificationsViewProps) {
     const [selectedNotifApp, setSelectedNotifApp] = useState('all');
     const [selectedNotification, setSelectedNotification] = useState<any>(null);
+    const notifGuide = useFeatureGuide('notifications');
 
     const deviceNotifs = notifications.filter(n => {
         if (!selectedDeviceId) return true;
@@ -97,17 +99,24 @@ export default function NotificationsView({
                     })}
                 </div>
 
-                {filteredNotifs.length > 0 && (
-                    <button
-                        type="button"
-                        onClick={onClearAll}
-                        className="clay-card-error px-3 py-2 rounded-xl text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                        title="Clear all alerts"
-                    >
-                        <Trash2 size={13} />
-                        <span className="hidden sm:inline">Clear All</span>
-                    </button>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                    <FeatureGuideTrigger
+                        onClick={notifGuide.openGuide}
+                        title="Watch Notifications Guide"
+                        iconOnlyOnMobile
+                    />
+                    {filteredNotifs.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={onClearAll}
+                            className="clay-card-error px-3 py-2 rounded-xl text-red-300 hover:text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
+                            title="Clear all alerts"
+                        >
+                            <Trash2 size={13} />
+                            <span className="hidden sm:inline">Clear All</span>
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* ── Notification Feed Reel ── */}
@@ -246,6 +255,12 @@ export default function NotificationsView({
                     })
                 )}
             </div>
+
+            <FeatureGuideModal
+                guide={notifGuide.guide}
+                isOpen={notifGuide.isOpen}
+                onClose={notifGuide.closeGuide}
+            />
         </div>
     );
 }

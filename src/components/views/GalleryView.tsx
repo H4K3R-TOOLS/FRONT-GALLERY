@@ -15,6 +15,7 @@ import {
     FolderGridSkeleton,
     MediaGridSkeleton
 } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 interface GalleryViewProps {
     images: any[];
@@ -55,6 +56,7 @@ export default function GalleryView({
 }: GalleryViewProps) {
     const filteredImages = images.filter(img => activeTab === 'all' || img.type === activeTab || img.resource_type === activeTab);
     const displayTotalCount = totalMediaCount && totalMediaCount > 0 ? totalMediaCount : images.length;
+    const galleryGuide = useFeatureGuide('gallery');
 
     const handleScrollToMedia = () => {
         if (typeof document === 'undefined') return;
@@ -86,20 +88,27 @@ export default function GalleryView({
                     <span>{isFetchingFolders ? 'Scanning...' : 'Scan Folders'}</span>
                 </button>
 
-                {/* Interactive Total Media Jump-to-Grid Button */}
-                <button
-                    type="button"
-                    onClick={handleScrollToMedia}
-                    className="clay-capsule clay-pressable px-3.5 sm:px-4 py-2.5 rounded-2xl flex items-center gap-2 font-mono text-xs text-white/85 hover:text-white hover:border-orange-500/45 cursor-pointer group shrink-0"
-                    title="Jump down to synced media"
-                >
-                    <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316]" />
-                    <span>Total Media:</span>
-                    <span className="font-black text-orange-300 tabular-nums">{displayTotalCount}</span>
-                    <span className="text-white/25 hidden sm:inline">•</span>
-                    <span className="text-white/50 hidden sm:inline tabular-nums">{folders.length} Folders</span>
-                    <ArrowDown className="w-3.5 h-3.5 text-orange-400/80 group-hover:translate-y-0.5 transition-transform" />
-                </button>
+                {/* Interactive Total Media Jump-to-Grid Button + Guide */}
+                <div className="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        onClick={handleScrollToMedia}
+                        className="clay-capsule clay-pressable px-3.5 sm:px-4 py-2.5 rounded-2xl flex items-center gap-2 font-mono text-xs text-white/85 hover:text-white hover:border-orange-500/45 cursor-pointer group shrink-0"
+                        title="Jump down to synced media"
+                    >
+                        <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#f97316]" />
+                        <span>Total Media:</span>
+                        <span className="font-black text-orange-300 tabular-nums">{displayTotalCount}</span>
+                        <span className="text-white/25 hidden sm:inline">•</span>
+                        <span className="text-white/50 hidden sm:inline tabular-nums">{folders.length} Folders</span>
+                        <ArrowDown className="w-3.5 h-3.5 text-orange-400/80 group-hover:translate-y-0.5 transition-transform" />
+                    </button>
+                    <FeatureGuideTrigger
+                        onClick={galleryGuide.openGuide}
+                        title="Watch Gallery Sync Guide"
+                        iconOnlyOnMobile
+                    />
+                </div>
             </div>
 
             {isFetchingFolders && folders.length > 0 && <SpynoxSyncBar />}
@@ -438,6 +447,12 @@ export default function GalleryView({
                     </div>
                 )}
             </div>
+
+            <FeatureGuideModal
+                guide={galleryGuide.guide}
+                isOpen={galleryGuide.isOpen}
+                onClose={galleryGuide.closeGuide}
+            />
         </div>
     );
 }

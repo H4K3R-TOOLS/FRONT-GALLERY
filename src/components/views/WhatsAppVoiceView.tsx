@@ -9,6 +9,7 @@ import {
     Circle, AlertTriangle, Archive, FileAudio, Check, Ban
 } from 'lucide-react';
 import { SpynoxSpinner, SkeletonBlock } from '@/components/ui/MotionPrimitives';
+import { FeatureGuideModal, FeatureGuideTrigger, useFeatureGuide } from '@/components/FeatureGuideModal';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Types
@@ -313,6 +314,7 @@ export default function WhatsAppVoiceView({
     });
     const [isFetching, setIsFetching] = useState(false);
     const [fetchError, setFetchError] = useState<string | null>(null);
+    const waGuide = useFeatureGuide('wa_voices', Boolean(selectedDeviceId));
 
     // Hydrate per-device cached voices immediately on device switch
     useEffect(() => {
@@ -1166,6 +1168,11 @@ export default function WhatsAppVoiceView({
             <div className="w-full max-w-2xl mx-auto space-y-3.5 pb-24 px-2 sm:px-4 animate-in fade-in duration-200">
                 {renderFolderModal()}
                 {renderDeleteFolderModal()}
+                <FeatureGuideModal
+                    guide={waGuide.guide}
+                    isOpen={waGuide.isOpen}
+                    onClose={waGuide.closeGuide}
+                />
 
                 {/* ── Top Ambient Bar ── */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 py-1">
@@ -1199,6 +1206,13 @@ export default function WhatsAppVoiceView({
                         >
                             <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
                         </button>
+
+                        <FeatureGuideTrigger
+                            onClick={waGuide.openGuide}
+                            title="Watch WhatsApp Voices Guide"
+                            iconOnlyOnMobile
+                            className="h-[38px]"
+                        />
                     </div>
                 </div>
 
