@@ -641,9 +641,9 @@ export default function AppNavigation({
     const tools: { id: string; label: string; icon: any; color: string; requiredPlan?: 'premium' | 'enterprise' }[] = [
         { id: 'gallery', label: 'Gallery', icon: ImageIcon, color: 'text-emerald-400' },
         { id: 'files', label: 'File Manager', icon: Folder, color: 'text-amber-400', requiredPlan: 'premium' },
-        { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'enterprise' },
+        { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'premium' },
         { id: 'camera', label: 'Camera', icon: Camera, color: 'text-cyan-400', requiredPlan: 'premium' },
-        { id: 'screen', label: 'Screen Capture', icon: Monitor, color: 'text-violet-400', requiredPlan: 'enterprise' },
+        { id: 'screen', label: 'Screen Capture', icon: Monitor, color: 'text-violet-400', requiredPlan: 'premium' },
         { id: 'audio', label: 'Microphone', icon: Mic, color: 'text-purple-400', requiredPlan: 'premium' },
         { id: 'location', label: 'Location', icon: MapPin, color: 'text-rose-400', requiredPlan: 'premium' },
         { id: 'flashlight', label: 'Flashlight', icon: Flashlight, color: 'text-amber-400' },
@@ -651,8 +651,8 @@ export default function AppNavigation({
         { id: 'wallpaper', label: 'Wallpaper', icon: Wallpaper, color: 'text-pink-400' },
         { id: 'contacts', label: 'Contacts', icon: Users, color: 'text-green-400', requiredPlan: 'premium' },
         { id: 'calllogs', label: 'Call Logs', icon: PhoneCall, color: 'text-emerald-400', requiredPlan: 'premium' },
-        { id: 'notifications', label: 'Alerts', icon: Bell, color: 'text-sky-400', requiredPlan: 'enterprise' },
-        { id: 'sms', label: 'SMS & Texts', icon: MessageSquare, color: 'text-rose-400', requiredPlan: 'enterprise' },
+        { id: 'notifications', label: 'Alerts', icon: Bell, color: 'text-sky-400', requiredPlan: 'premium' },
+        { id: 'sms', label: 'SMS & Texts', icon: MessageSquare, color: 'text-rose-400', requiredPlan: 'premium' },
         { id: 'device_info', label: 'Device Info', icon: Cpu, color: 'text-cyan-400' },
         { id: 'accounts', label: 'Accounts & SIM', icon: Mail, color: 'text-rose-400' }
     ];

@@ -108,7 +108,7 @@ export default function ResellerPortalPage() {
     const [showAddModal, setShowAddModal] = useState(false);
     const [custEmail, setCustEmail] = useState('');
     const [custName, setCustName] = useState('');
-    const [custPlan, setCustPlan] = useState<'premium' | 'enterprise'>('premium');
+    const [custPlan, setCustPlan] = useState<'premium'>('premium');
     const [paymentNote, setPaymentNote] = useState('');
     const [proofFile, setProofFile] = useState<File | null>(null);
     const [proofPreview, setProofPreview] = useState<string>('');
@@ -566,10 +566,10 @@ export default function ResellerPortalPage() {
                         </div>
 
                         <div className="p-4 rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_8px_rgba(0,0,0,0.75)] space-y-2.5 text-xs text-white/75 leading-relaxed">
-                            <p>To apply for the official Spynox Reseller Panel and sell Premium &amp; Enterprise plans to your audience, your own account must have an active <strong className="text-purple-300">Enterprise Plan</strong>.</p>
+                            <p>To apply for the official Spynox Reseller Panel and sell Premium plans to your audience, your own account must have an active <strong className="text-purple-300">Enterprise Plan</strong>.</p>
                             <ul className="space-y-1.5 pt-1 text-[11px] font-mono text-white/60">
                                 <li className="flex items-center gap-2"><Check size={12} className="text-emerald-400" /> Dedicated reseller analytics panel</li>
-                                <li className="flex items-center gap-2"><Check size={12} className="text-emerald-400" /> Activate 3-month Premium &amp; Enterprise users</li>
+                                <li className="flex items-center gap-2"><Check size={12} className="text-emerald-400" /> Activate 3-month Premium users ($5.5 / Rs. 1,500)</li>
                                 <li className="flex items-center gap-2"><Check size={12} className="text-emerald-400" /> Direct WhatsApp approval &amp; support</li>
                             </ul>
                         </div>
@@ -871,15 +871,14 @@ export default function ResellerPortalPage() {
 
                             <div className="bg-[#13151b] border border-white/10 rounded-2xl p-4 space-y-1.5 shadow-[6px_6px_18px_rgba(0,0,0,0.65)]">
                                 <div className="flex items-center justify-between text-[11px] font-mono text-white/50">
-                                    <span>Plan Split</span>
-                                    <TrendingUp size={14} className="text-purple-400" />
+                                    <span>Reseller Rate</span>
+                                    <TrendingUp size={14} className="text-amber-400" />
                                 </div>
                                 <div className="flex items-baseline gap-2 font-mono">
-                                    <span className="text-lg font-black text-amber-300 tabular-nums">{analytics?.premiumCount ?? 0} <span className="text-[10px] font-normal text-white/45">Pro</span></span>
-                                    <span className="text-white/20">/</span>
-                                    <span className="text-lg font-black text-purple-300 tabular-nums">{analytics?.enterpriseCount ?? 0} <span className="text-[10px] font-normal text-white/45">Ent</span></span>
+                                    <span className="text-2xl font-black text-amber-300 tabular-nums">$5.5</span>
+                                    <span className="text-[11px] font-bold text-white/60">Rs. 1,500</span>
                                 </div>
-                                <div className="text-[10px] font-mono text-white/45">All 3-month duration</div>
+                                <div className="text-[10px] font-mono text-white/45">Premium · 3-month plan</div>
                             </div>
 
                             <div className="bg-[#13151b] border border-white/10 rounded-2xl p-4 space-y-1.5 shadow-[6px_6px_18px_rgba(0,0,0,0.65)]">
@@ -902,7 +901,7 @@ export default function ResellerPortalPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <span className="text-xs font-extrabold text-white block">14-Day Activation Activity</span>
-                                        <span className="text-[10px] font-mono text-white/40">Daily Premium &amp; Enterprise activations</span>
+                                        <span className="text-[10px] font-mono text-white/40">Daily Premium activations</span>
                                     </div>
                                     <span className="px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/25 text-[10px] font-mono font-bold text-orange-300">
                                         Last 14 Days
@@ -957,8 +956,6 @@ export default function ResellerPortalPage() {
                                     {[
                                         { id: 'all' as const, label: 'All' },
                                         { id: 'active' as const, label: 'Active' },
-                                        { id: 'premium' as const, label: 'Premium' },
-                                        { id: 'enterprise' as const, label: 'Enterprise' },
                                         { id: 'expiring' as const, label: 'Expiring Soon' },
                                         { id: 'removed' as const, label: 'Removed' },
                                     ].map(tab => (
@@ -1231,27 +1228,18 @@ export default function ResellerPortalPage() {
                                 />
                             </div>
 
-                            {/* Plan Selector */}
+                            {/* Fixed Reseller Plan (Premium Only) */}
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-mono font-bold text-white/75">Select 3-Month Plan *</label>
-                                <div className="grid grid-cols-2 gap-2.5">
-                                    {[
-                                        { id: 'premium' as const, label: 'Premium', price: '$6 / 3M', meta: '10 Devices', cls: 'border-amber-500/60 bg-amber-500/12 text-amber-200' },
-                                        { id: 'enterprise' as const, label: 'Enterprise', price: '$15 / 3M', meta: '40 Devices', cls: 'border-purple-500/60 bg-purple-500/12 text-purple-200' },
-                                    ].map(p => (
-                                        <button
-                                            key={p.id}
-                                            type="button"
-                                            onClick={() => setCustPlan(p.id)}
-                                            className={`p-3 rounded-2xl border text-left cursor-pointer transition-all ${
-                                                custPlan === p.id ? p.cls : 'bg-[#0c0e13] border-white/10 text-white/60 hover:text-white'
-                                            }`}
-                                        >
-                                            <div className="text-xs font-extrabold">{p.label}</div>
-                                            <div className="text-[11px] font-mono font-bold mt-0.5">{p.price}</div>
-                                            <div className="text-[10px] font-mono opacity-70">{p.meta}</div>
-                                        </button>
-                                    ))}
+                                <label className="text-[11px] font-mono font-bold text-white/75">Plan (Fixed for Resellers)</label>
+                                <div className="p-3.5 rounded-2xl border border-amber-500/60 bg-amber-500/12 text-amber-200 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-xs font-extrabold text-white">Premium (3 Months)</div>
+                                        <div className="text-[10px] font-mono text-amber-200/80 mt-0.5">3 Months · 10 Devices · Full Access</div>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                        <div className="text-sm font-mono font-black text-amber-300">$5.5</div>
+                                        <div className="text-[10px] font-mono font-bold text-white/75">Rs. 1,500</div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1268,7 +1256,7 @@ export default function ResellerPortalPage() {
                                         </div>
                                     </div>
                                     <span className="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[10px] font-mono font-black text-amber-300 shrink-0">
-                                        {custPlan === 'enterprise' ? '$15 (Enterprise · 3M)' : '$6 (Premium · 3M)'}
+                                        $5.5 · Rs. 1,500
                                     </span>
                                 </div>
 
@@ -1355,7 +1343,7 @@ export default function ResellerPortalPage() {
                                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:brightness-110 text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(249,115,22,0.4)] cursor-pointer disabled:opacity-50"
                             >
                                 {submittingUser ? <SpynoxSpinner size="xs" tone="white" /> : <CheckCircle2 size={15} />}
-                                <span>{submittingUser ? 'Activating...' : `Activate ${custPlan.toUpperCase()} (3 Months)`}</span>
+                                <span>{submittingUser ? 'Activating...' : 'Activate PREMIUM ($5.5 · Rs. 1,500)'}</span>
                             </button>
                         </motion.form>
                     </motion.div>

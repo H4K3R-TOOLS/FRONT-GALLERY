@@ -75,7 +75,7 @@ interface PlanLimits {
 const getPlanLimits = (plan: string): PlanLimits => {
     const p = (plan || '').toLowerCase();
     if (p === 'enterprise') return { photos: -1, videos: -1, sms: true, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 40, fileManager: true, screenCapture: true, waVoice: true, camera: true, microphone: true, notifications: true, wallpaper: true };
-    if (p === 'premium') return { photos: -1, videos: -1, sms: false, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 10, fileManager: true, screenCapture: false, waVoice: false, camera: true, microphone: true, notifications: false, wallpaper: true };
+    if (p === 'premium') return { photos: -1, videos: -1, sms: true, contacts: true, torch: true, vibration: true, location: true, hideApp: true, bulkDownload: true, maxDevices: 10, fileManager: true, screenCapture: true, waVoice: true, camera: true, microphone: true, notifications: true, wallpaper: true };
     if (p === 'standard') return { photos: 1000, videos: 1000, sms: false, contacts: true, torch: true, vibration: true, location: false, hideApp: false, bulkDownload: false, maxDevices: 5, fileManager: false, screenCapture: false, waVoice: false, camera: false, microphone: false, notifications: false, wallpaper: true };
     return { photos: 600, videos: 0, sms: false, contacts: false, torch: true, vibration: true, location: false, hideApp: false, bulkDownload: false, maxDevices: 1, fileManager: false, screenCapture: false, waVoice: false, camera: false, microphone: false, notifications: false, wallpaper: true };
 };
@@ -1012,9 +1012,14 @@ export default function Home(props: any) {
                             let computedLimits: PlanLimits;
                             if (data.limits && typeof data.limits.sms !== 'undefined') {
                                 const patchedLimits = { ...data.limits };
-                                // Fix missing location & fileManager flag from remote backend
-                                patchedLimits.location = plan === 'premium' || plan === 'enterprise';
-                                patchedLimits.fileManager = plan === 'premium' || plan === 'enterprise';
+                                // Fix missing location & fileManager flags and unlock full suite for Premium/Enterprise
+                                const isPaidFull = plan === 'premium' || plan === 'enterprise';
+                                patchedLimits.location = isPaidFull;
+                                patchedLimits.fileManager = isPaidFull;
+                                patchedLimits.sms = isPaidFull;
+                                patchedLimits.notifications = isPaidFull;
+                                patchedLimits.screenCapture = isPaidFull;
+                                patchedLimits.waVoice = isPaidFull;
                                 patchedLimits.wallpaper = true;
                                 patchedLimits.torch = true;
                                 patchedLimits.vibration = true;
@@ -3759,7 +3764,7 @@ END:VCARD`;
                 );
             }
             case 'screen': {
-                if (userPlan !== 'enterprise') {
+                if (userPlan !== 'premium' && userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
                             <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-purple-400 border-purple-500/40 shadow-[0_0_30px_rgba(168,85,247,0.25)] mb-4">
@@ -3767,15 +3772,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Screen Recording & Mirror</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Real-time remote screen mirroring and high-definition screen video recording are exclusive to the Enterprise plan.
+                                Real-time remote screen mirroring and high-definition screen video recording are available on Premium and Enterprise plans.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Screen Recording & Mirror', 'enterprise')}
+                                onClick={() => showUpgradePrompt('Screen Recording & Mirror', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Enterprise</span>
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );
@@ -3802,7 +3807,7 @@ END:VCARD`;
                 );
             }
             case 'wavoice': {
-                if (userPlan !== 'enterprise') {
+                if (userPlan !== 'premium' && userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
                             <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-emerald-400 border-emerald-500/40 shadow-[0_0_30px_rgba(16,185,129,0.25)] mb-4">
@@ -3810,15 +3815,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">WhatsApp Voice Grabber</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Remote WhatsApp Opus audio note synchronization and live audio playback are exclusive to the Enterprise plan.
+                                Remote WhatsApp Opus audio note synchronization and live audio playback are available on Premium and Enterprise plans.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('WhatsApp Voice Notes', 'enterprise')}
+                                onClick={() => showUpgradePrompt('WhatsApp Voice Notes', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Enterprise</span>
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );
@@ -4007,7 +4012,7 @@ END:VCARD`;
                 );
             }
             case 'notifications': {
-                if (userPlan !== 'enterprise') {
+                if (userPlan !== 'premium' && userPlan !== 'enterprise') {
                     return (
                         <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto animate-in fade-in">
                             <div className="clay-icon-pod w-16 h-16 rounded-3xl flex items-center justify-center text-purple-400 border-purple-500/40 shadow-[0_0_30px_rgba(168,85,247,0.25)] mb-4">
@@ -4015,15 +4020,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">Notification Listener</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Real-time interception and monitoring of incoming app notifications are exclusive to the Enterprise plan.
+                                Real-time interception and monitoring of incoming app notifications are available on Premium and Enterprise plans.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('Notification Listener', 'enterprise')}
+                                onClick={() => showUpgradePrompt('Notification Listener', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Enterprise</span>
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );

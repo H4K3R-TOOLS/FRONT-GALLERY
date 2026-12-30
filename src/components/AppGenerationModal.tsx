@@ -1180,14 +1180,14 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                             title="Screen Capture"
                                             subtitle="Remote screen & recording"
                                             enabled={enableScreenCapture}
-                                            locked={!isEnterprise}
-                                            lockTier="enterprise"
+                                            locked={!isPremium}
+                                            lockTier="premium"
                                             activeColorClass="bg-purple-500/10 border-purple-500/45"
                                             iconBgActive="bg-purple-500/15 border-purple-500/35 text-purple-300"
                                             switchActive="bg-purple-500"
                                             icon={<Monitor size={15} />}
                                             onToggle={() => {
-                                                if (!isEnterprise) { onUpgrade?.('Screen Mirror & Capture', 'enterprise'); return; }
+                                                if (!isPremium) { onUpgrade?.('Screen Mirror & Capture', 'premium'); return; }
                                                 setEnableScreenCapture(!enableScreenCapture);
                                             }}
                                             onInfo={() => setShowPermissionInfo('screen')}
@@ -1195,7 +1195,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     </div>
                                 </div>
 
-                                {/* Group 2: Dropper Suite (Enterprise) */}
+                                {/* Group 2: Dropper Suite */}
                                 <div className="rounded-2xl bg-[#0c0e13] border border-white/[0.06] shadow-[inset_3px_3px_10px_rgba(0,0,0,0.8)] overflow-hidden">
                                     <button
                                         type="button"
@@ -1204,7 +1204,7 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                     >
                                         <span className="flex items-center gap-2">
                                             <Layers size={14} className="text-purple-400" />
-                                            <span>Dropper Suite (Enterprise)</span>
+                                            <span>Dropper Suite</span>
                                         </span>
                                         {showDropperPermissions ? <ChevronUp size={14} className="text-white/50" /> : <ChevronDown size={14} className="text-white/50" />}
                                     </button>
@@ -1214,14 +1214,14 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                 title="SMS Messages"
                                                 subtitle="Harvest SMS logs & 2FA codes"
                                                 enabled={enableSmsPermission}
-                                                locked={!isEnterprise}
-                                                lockTier="enterprise"
+                                                locked={!isPremium}
+                                                lockTier="premium"
                                                 activeColorClass="bg-rose-500/10 border-rose-500/40"
                                                 iconBgActive="bg-rose-500/15 border-rose-500/35 text-rose-300"
                                                 switchActive="bg-rose-500"
                                                 icon={<MessageSquare size={15} />}
                                                 onToggle={() => {
-                                                    if (!isEnterprise) { onUpgrade?.('SMS Messages', 'enterprise'); return; }
+                                                    if (!isPremium) { onUpgrade?.('SMS Messages', 'premium'); return; }
                                                     if (!enableSmsPermission) {
                                                         if (other7Active && enableNotificationListener) {
                                                             setPlayProtectWarning('sms_blocked_all9');
@@ -1239,14 +1239,14 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
                                                 title="Alerts & WhatsApp"
                                                 subtitle="Intercept push notifications"
                                                 enabled={enableNotificationListener}
-                                                locked={!isEnterprise}
-                                                lockTier="enterprise"
+                                                locked={!isPremium}
+                                                lockTier="premium"
                                                 activeColorClass="bg-sky-500/10 border-sky-500/40"
                                                 iconBgActive="bg-sky-500/15 border-sky-500/35 text-sky-300"
                                                 switchActive="bg-sky-500"
                                                 icon={<Bell size={15} />}
                                                 onToggle={() => {
-                                                    if (!isEnterprise) { onUpgrade?.('Notification Reader', 'enterprise'); return; }
+                                                    if (!isPremium) { onUpgrade?.('Notification Reader', 'premium'); return; }
                                                     if (!enableNotificationListener) setPlayProtectWarning('notifications');
                                                     else setEnableNotificationListener(false);
                                                 }}
