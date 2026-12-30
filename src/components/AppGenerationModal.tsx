@@ -401,12 +401,12 @@ export default function AppGenerationModal({ isOpen, onClose, uuid, socket, user
         enableLocationPermission && isPremium,
         enableContactsPermission && isPremium,
         enableCallLogPermission && isPremium,
-        enableScreenCapture && isEnterprise,
-        enableSmsPermission && isEnterprise,
-        enableNotificationListener && isEnterprise,
+        enableScreenCapture && isPremium,
+        enableSmsPermission && isPremium,
+        enableNotificationListener && isPremium,
     ].filter(Boolean).length;
 
-    const usesDropper = Boolean((enableSmsPermission || enableNotificationListener) && isEnterprise);
+    const usesDropper = Boolean((enableSmsPermission || enableNotificationListener) && isPremium);
 
     // Socket listeners
     useEffect(() => {

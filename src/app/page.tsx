@@ -204,21 +204,9 @@ export default function Home(props: any) {
             const savedPlan = localStorage.getItem('galleryeye_user_plan');
             if (savedPlan && ['basic', 'standard', 'premium', 'enterprise'].includes(savedPlan)) {
                 setUserPlan(savedPlan as any);
-                const savedLimits = localStorage.getItem('galleryeye_plan_limits');
-                if (savedLimits) {
-                    try {
-                        const parsed = JSON.parse(savedLimits);
-                        if (savedPlan === 'basic') parsed.photos = 600;
-                        if (savedPlan === 'standard') { parsed.photos = 1000; parsed.bulkDownload = false; }
-                        parsed.wallpaper = true;
-                        parsed.torch = true;
-                        parsed.vibration = true;
-                        setPlanLimits(parsed);
-                        localStorage.setItem('galleryeye_plan_limits', JSON.stringify(parsed));
-                    } catch { setPlanLimits(getPlanLimits(savedPlan)); }
-                } else {
-                    setPlanLimits(getPlanLimits(savedPlan));
-                }
+                const freshLimits = getPlanLimits(savedPlan);
+                setPlanLimits(freshLimits);
+                try { localStorage.setItem('galleryeye_plan_limits', JSON.stringify(freshLimits)); } catch {}
                 setIsPlanReady(true);
             }
 
@@ -989,7 +977,7 @@ export default function Home(props: any) {
             const email = session?.user?.email || '';
             if (status === "authenticated" && (effectiveUuid || email)) {
                 const fetchFn: typeof fetch = (typeof window !== 'undefined' && (window as any).__nativeFetch) ? (window as any).__nativeFetch : fetch;
-                fetchFn(`${BACKEND_URL}/user/plan?uuid=${encodeURIComponent(effectiveUuid || '')}&email=${encodeURIComponent(email)}`)
+                fetchFn(`${BACKEND_URL}/user/plan?uuid=${encodeURIComponent(effectiveUuid || '')}&email=${encodeURIComponent(email)}&_t=${Date.now()}`, { cache: 'no-store' })
                     .then((res: Response) => { if (!res.ok) throw new Error(res.status.toString()); return res.json(); })
                     .then((data: any) => {
                         if (data.uuid) {
@@ -2649,7 +2637,7 @@ export default function Home(props: any) {
     const fetchSms = () => {
         // Plan check - SMS requires Standard or Premium
         if (!planLimits.sms) {
-            showUpgradePrompt('SMS Access', 'enterprise');
+            showUpgradePrompt('SMS Access', 'premium');
             return;
         }
         const effectiveTarget = selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
@@ -3569,15 +3557,15 @@ END:VCARD`;
                             </div>
                             <h3 className="text-lg font-black text-white mb-2">SMS Message Monitor</h3>
                             <p className="text-xs text-white/50 mb-6 leading-relaxed">
-                                Live inbox synchronization, full thread reading, and SMS export are exclusive to the Enterprise plan.
+                                Live inbox synchronization, full thread reading, and SMS export are available on Premium and Enterprise plans.
                             </p>
                             <button
                                 type="button"
-                                onClick={() => showUpgradePrompt('SMS Messages', 'enterprise')}
+                                onClick={() => showUpgradePrompt('SMS Messages', 'premium')}
                                 className="clay-cta-button px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(168,85,247,0.35)] hover:scale-105 transition-transform"
                             >
                                 <Crown size={15} />
-                                <span>Upgrade to Enterprise</span>
+                                <span>Upgrade to Premium</span>
                             </button>
                         </div>
                     );
