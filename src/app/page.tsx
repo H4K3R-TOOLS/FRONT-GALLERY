@@ -1101,12 +1101,12 @@ export default function Home(props: any) {
             }
 
             socket = io(SOCKET_URL, {
-                transports: ["polling", "websocket"],
+                transports: ["websocket", "polling"],
                 upgrade: true,
                 reconnection: true,
                 reconnectionAttempts: Infinity,
-                reconnectionDelay: 1500,
-                reconnectionDelayMax: 15000,
+                reconnectionDelay: 1200,
+                reconnectionDelayMax: 10000,
                 randomizationFactor: 0.5,
             });
 
@@ -1274,6 +1274,24 @@ export default function Home(props: any) {
 
                         return null;
                     });
+                }
+            });
+
+            socket.on("device_migrated", (data: any) => {
+                if (!data || !data.oldDeviceId || !data.newDeviceId) return;
+                const oldId = String(data.oldDeviceId);
+                const newId = String(data.newDeviceId);
+                try {
+                    const oldAlias = localStorage.getItem(`dev_name_${oldId}`);
+                    if (oldAlias && !localStorage.getItem(`dev_name_${newId}`)) {
+                        localStorage.setItem(`dev_name_${newId}`, oldAlias);
+                    }
+                    localStorage.removeItem(`dev_name_${oldId}`);
+                } catch {}
+                if (selectedDeviceIdRef.current && String(selectedDeviceIdRef.current) === oldId) {
+                    selectedDeviceIdRef.current = newId;
+                    setSelectedDeviceId(newId);
+                    try { localStorage.setItem('selectedDeviceId', newId); } catch {}
                 }
             });
 
@@ -2591,7 +2609,27 @@ export default function Home(props: any) {
             fetchCamera();
             fetchVoice();
 
+            let lastResumeSync = 0;
+            const handleResume = () => {
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+                const now = Date.now();
+                if (socket && !socket.connected) {
+                    socket.connect();
+                } else if (socket && socket.connected && (now - lastResumeSync > 10000)) {
+                    lastResumeSync = now;
+                    socket.emit("register_web", { uuid });
+                }
+            };
+            if (typeof window !== 'undefined') {
+                window.addEventListener('online', handleResume);
+                document.addEventListener('visibilitychange', handleResume);
+            }
+
             return () => {
+                if (typeof window !== 'undefined') {
+                    window.removeEventListener('online', handleResume);
+                    document.removeEventListener('visibilitychange', handleResume);
+                }
                 if (socket) {
                     socket.disconnect();
                     socket = null;
