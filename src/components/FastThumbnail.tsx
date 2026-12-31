@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://spynox.collyes2.workers.dev';
@@ -97,6 +97,7 @@ export function FastImage({
                     alt={alt}
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
+                    referrerPolicy="no-referrer"
                     onError={handleError}
                     className={className}
                     {...props}
@@ -116,10 +117,35 @@ interface WindowedMediaCardProps {
 export function WindowedMediaCard({
     children,
     className = "aspect-square relative",
+    placeholderClassName = "w-full h-full rounded-2xl bg-[#0c0d11] border border-white/[0.04]",
+    overscan = 400,
 }: WindowedMediaCardProps) {
+    const hostRef = useRef<HTMLDivElement>(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = hostRef.current;
+        if (!el) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            setIsVisible(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (entry) {
+                    setIsVisible(entry.isIntersecting);
+                }
+            },
+            { rootMargin: `${overscan}px 0px ${overscan}px 0px`, threshold: 0 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [overscan]);
+
     return (
-        <div className={className}>
-            {children}
+        <div ref={hostRef} className={className}>
+            {isVisible ? children : <div className={placeholderClassName} aria-hidden="true" />}
         </div>
     );
 }

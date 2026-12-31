@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Image as ImageIcon, Video, CheckSquare,
@@ -8,7 +8,7 @@ import {
     Layers, Archive, Film, ArrowDown
 } from 'lucide-react';
 import VideoThumbnail from '@/components/VideoThumbnail';
-import { FastImage, WindowedMediaCard } from '@/components/FastThumbnail';
+import { FastImage } from '@/components/FastThumbnail';
 import {
     SpynoxSpinner,
     SpynoxSyncBar,
@@ -29,6 +29,7 @@ interface GalleryViewProps {
     selectAll: () => void;
     handleBulkDownload: () => void;
     handleBulkDelete: () => void;
+    onDownloadAll?: () => void;
     isDownloading: boolean;
     isDeleting: boolean;
     setPreviewItem: (item: any) => void;
@@ -48,15 +49,133 @@ interface GalleryViewProps {
     setShowSyncOptionsModal: (show: boolean) => void;
 }
 
+function getResponsiveGridConfig(winWidth: number): { cols: number; gap: number } {
+    if (winWidth >= 1024) return { cols: 5, gap: 16 };
+    if (winWidth >= 768) return { cols: 4, gap: 16 };
+    if (winWidth >= 640) return { cols: 3, gap: 16 };
+    return { cols: 2, gap: 12 };
+}
+
+function findScrollParent(el: HTMLElement | null): HTMLElement | Window {
+    let cur = el?.parentElement || null;
+    while (cur && cur !== document.body) {
+        const style = window.getComputedStyle(cur);
+        if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+            return cur;
+        }
+        cur = cur.parentElement;
+    }
+    return window;
+}
+
 export default function GalleryView({
     images, totalMediaCount, activeTab, setActiveTab, isSelectionMode, setIsSelectionMode,
     selectedItems, toggleSelection, selectAll, handleBulkDownload, handleBulkDelete,
-    isDownloading, isDeleting, setPreviewItem, onQuickDownload, downloadingUrl, galleryLoaderRef, isLoadingMore, galleryHasMore,
-    handleLoadMore, folders, fetchFolders, isFetchingFolders, setSyncOptionsFolder, setShowSyncOptionsModal
+    onDownloadAll, isDownloading, isDeleting, setPreviewItem, onQuickDownload, downloadingUrl,
+    galleryLoaderRef, isLoadingMore, galleryHasMore, handleLoadMore,
+    folders, fetchFolders, isFetchingFolders, setSyncOptionsFolder, setShowSyncOptionsModal
 }: GalleryViewProps) {
-    const filteredImages = images.filter(img => activeTab === 'all' || img.type === activeTab || img.resource_type === activeTab);
+    const filteredImages = useMemo(
+        () => images.filter(img => activeTab === 'all' || img.type === activeTab || img.resource_type === activeTab),
+        [images, activeTab]
+    );
     const displayTotalCount = totalMediaCount && totalMediaCount > 0 ? totalMediaCount : images.length;
     const galleryGuide = useFeatureGuide('gallery');
+
+    // True Row-Based Virtualization State (keeps only ~35-45 DOM cards mounted even at 2,000+ items)
+    const gridContainerRef = useRef<HTMLDivElement>(null);
+    const [layout, setLayout] = useState<{ cols: number; gap: number; cardSize: number }>({
+        cols: 2,
+        gap: 12,
+        cardSize: 160
+    });
+    const [visibleRange, setVisibleRange] = useState<{ startRow: number; endRow: number }>({
+        startRow: 0,
+        endRow: 8
+    });
+
+    const totalRows = Math.ceil(filteredImages.length / layout.cols);
+    const rowHeight = layout.cardSize + layout.gap;
+    const totalHeight = totalRows > 0 ? totalRows * rowHeight - layout.gap : 0;
+
+    useEffect(() => {
+        const container = gridContainerRef.current;
+        if (!container) return;
+
+        const updateLayout = () => {
+            const winW = typeof window !== 'undefined' ? window.innerWidth : 390;
+            const { cols, gap } = getResponsiveGridConfig(winW);
+            const width = container.clientWidth || winW - 32;
+            const cardSize = Math.max(96, Math.floor((width - gap * (cols - 1)) / cols));
+            setLayout(prev =>
+                prev.cols === cols && prev.gap === gap && prev.cardSize === cardSize
+                    ? prev
+                    : { cols, gap, cardSize }
+            );
+        };
+
+        updateLayout();
+        let ro: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            ro = new ResizeObserver(updateLayout);
+            ro.observe(container);
+        }
+        window.addEventListener('resize', updateLayout);
+        return () => {
+            if (ro) ro.disconnect();
+            window.removeEventListener('resize', updateLayout);
+        };
+    }, [filteredImages.length > 0]);
+
+    useEffect(() => {
+        const container = gridContainerRef.current;
+        if (!container || filteredImages.length === 0) return;
+
+        const scrollParent = findScrollParent(container);
+        let rafId: number | null = null;
+
+        const computeRange = () => {
+            rafId = null;
+            const rect = container.getBoundingClientRect();
+            const isWin = scrollParent === window;
+            const viewportTop = isWin ? 0 : (scrollParent as HTMLElement).getBoundingClientRect().top;
+            const viewportHeight = isWin ? window.innerHeight : (scrollParent as HTMLElement).clientHeight;
+
+            const scrollOffset = Math.max(0, viewportTop - rect.top);
+            const maxRow = Math.max(0, Math.ceil(filteredImages.length / layout.cols) - 1);
+            const rHeight = Math.max(1, layout.cardSize + layout.gap);
+
+            const startRow = Math.max(0, Math.floor(scrollOffset / rHeight) - 3);
+            const endRow = Math.min(maxRow, Math.ceil((scrollOffset + viewportHeight) / rHeight) + 4);
+
+            setVisibleRange(prev =>
+                prev.startRow === startRow && prev.endRow === endRow
+                    ? prev
+                    : { startRow, endRow }
+            );
+        };
+
+        const onScrollOrResize = () => {
+            if (rafId === null) {
+                rafId = window.requestAnimationFrame(computeRange);
+            }
+        };
+
+        computeRange();
+        scrollParent.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+        return () => {
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+            scrollParent.removeEventListener('scroll', onScrollOrResize);
+            window.removeEventListener('resize', onScrollOrResize);
+        };
+    }, [filteredImages.length, layout.cols, layout.gap, layout.cardSize, activeTab]);
+
+    const startIdx = visibleRange.startRow * layout.cols;
+    const endIdx = Math.min(filteredImages.length, (visibleRange.endRow + 1) * layout.cols);
+    const visibleSlice = filteredImages.slice(startIdx, endIdx);
+    const offsetY = visibleRange.startRow * rowHeight;
 
     const handleScrollToMedia = () => {
         if (typeof document === 'undefined') return;
@@ -207,7 +326,7 @@ export default function GalleryView({
 
                 {/* ── 2. Separate Responsive Selection & Action Row (Never Clips on Mobile) ── */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-0.5 min-h-[42px]">
-                    <div className="flex items-center justify-between sm:justify-start gap-2">
+                    <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
                         <button
                             type="button"
                             onClick={() => {
@@ -228,6 +347,28 @@ export default function GalleryView({
                             {isSelectionMode ? <X size={14} /> : <CheckSquare size={14} />}
                             <span>{isSelectionMode ? 'Cancel' : 'Select Media'}</span>
                         </button>
+
+                        {!isSelectionMode && displayTotalCount > 0 && onDownloadAll && (
+                            <button
+                                type="button"
+                                onClick={onDownloadAll}
+                                disabled={isDownloading}
+                                className="clay-capsule px-3.5 sm:px-4 py-2 rounded-xl text-xs font-display font-bold uppercase tracking-wider flex items-center gap-2 text-emerald-300/90 hover:text-emerald-200 hover:border-emerald-500/45 transition-all cursor-pointer shrink-0 disabled:opacity-60"
+                                title="Stream all grabbed media as a fast ZIP archive"
+                            >
+                                {isDownloading ? (
+                                    <>
+                                        <SpynoxSpinner size="xs" tone="orange" />
+                                        <span className="text-orange-300">Packaging...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Download size={14} />
+                                        <span>Download All</span>
+                                    </>
+                                )}
+                            </button>
+                        )}
 
                         {isSelectionMode && (
                             <span className="sm:hidden text-[11px] font-mono font-bold text-orange-300 px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 tabular-nums">
@@ -298,7 +439,7 @@ export default function GalleryView({
                     </AnimatePresence>
                 </div>
 
-                {/* Media Cards Grid */}
+                {/* Virtualized Media Cards Grid */}
                 {isLoadingMore && filteredImages.length === 0 ? (
                     <MediaGridSkeleton count={10} />
                 ) : filteredImages.length === 0 ? (
@@ -321,17 +462,31 @@ export default function GalleryView({
                     </div>
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-                            {filteredImages.map((item, index) => {
-                                const isSelected = selectedItems.has(item.id);
-                                const resourceType = item.type || item.resource_type;
+                        <div
+                            ref={gridContainerRef}
+                            className="relative w-full"
+                            style={{ height: totalHeight > 0 ? `${totalHeight}px` : undefined }}
+                        >
+                            <div
+                                className="grid w-full will-change-transform"
+                                style={{
+                                    gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
+                                    gap: `${layout.gap}px`,
+                                    transform: `translate3d(0, ${offsetY}px, 0)`
+                                }}
+                            >
+                                {visibleSlice.map((item, offset) => {
+                                    const index = startIdx + offset;
+                                    const isSelected = selectedItems.has(item.id);
+                                    const resourceType = item.type || item.resource_type;
 
-                                return (
-                                    <WindowedMediaCard key={item.id || index} overscan={400} className="w-full aspect-square">
+                                    return (
                                         <div
-                                            className={`clay-capsule relative w-full h-full rounded-2xl overflow-hidden cursor-pointer group transition-all duration-200 p-1 flex flex-col ${
+                                            key={item.id || `${item.url || 'item'}_${index}`}
+                                            style={{ height: `${layout.cardSize}px` }}
+                                            className={`clay-capsule relative w-full rounded-2xl overflow-hidden cursor-pointer group transition-transform duration-150 p-1 flex flex-col ${
                                                 isSelectionMode && isSelected
-                                                    ? 'border-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.5)] scale-[0.96]'
+                                                    ? 'border-orange-500 shadow-[0_0_18px_rgba(249,115,22,0.45)] scale-[0.96]'
                                                     : 'hover:scale-[1.02] active:scale-[0.98]'
                                             }`}
                                             onClick={() => isSelectionMode ? toggleSelection(item.id) : setPreviewItem(item)}
@@ -351,34 +506,34 @@ export default function GalleryView({
                                                         src={item.url}
                                                         alt={item.name || 'Gallery item'}
                                                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none"
-                                                        priority={index < 24}
+                                                        priority={index < 16}
                                                     />
                                                 )}
 
                                                 {/* Overlay Gradient on Hover */}
                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-                                                {/* Bottom Resource Badge */}
-                                                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur-md pointer-events-none border border-white/10 flex items-center gap-1">
+                                                {/* Bottom Resource Badge (no backdrop-blur for smooth mobile GPU scroll) */}
+                                                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 pointer-events-none border border-white/10 flex items-center gap-1">
                                                     {resourceType === 'video' ? (
                                                         <>
                                                             <Film size={10} className="text-red-400" />
-                                                            <span className="text-[9px] font-mono font-bold text-white/75">Video</span>
+                                                            <span className="text-[9px] font-mono font-bold text-white/80">Video</span>
                                                         </>
                                                     ) : resourceType === 'zip' ? (
                                                         <>
                                                             <Archive size={10} className="text-amber-400" />
-                                                            <span className="text-[9px] font-mono font-bold text-white/75">ZIP</span>
+                                                            <span className="text-[9px] font-mono font-bold text-white/80">ZIP</span>
                                                         </>
                                                     ) : (
                                                         <>
                                                             <ImageIcon size={10} className="text-orange-400" />
-                                                            <span className="text-[9px] font-mono font-bold text-white/75">Photo</span>
+                                                            <span className="text-[9px] font-mono font-bold text-white/80">Photo</span>
                                                         </>
                                                     )}
                                                 </div>
 
-                                                {/* Quick Download Action (hidden in selection mode) */}
+                                                {/* Quick Download Action */}
                                                 {!isSelectionMode && onQuickDownload && item.url && (
                                                     <button
                                                         type="button"
@@ -388,7 +543,7 @@ export default function GalleryView({
                                                         }}
                                                         disabled={downloadingUrl === item.url}
                                                         title="Download file"
-                                                        className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-lg bg-black/75 border border-white/15 flex items-center justify-center text-white/80 hover:text-orange-300 hover:border-orange-500/50 transition-all cursor-pointer ${
+                                                        className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-lg bg-black/80 border border-white/15 flex items-center justify-center text-white/85 hover:text-orange-300 hover:border-orange-500/50 transition-all cursor-pointer ${
                                                             downloadingUrl === item.url ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'
                                                         }`}
                                                     >
@@ -406,7 +561,7 @@ export default function GalleryView({
                                                         <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-150 ${
                                                             isSelected
                                                                 ? 'bg-orange-500 border-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)] scale-105'
-                                                                : 'bg-black/60 border-white/40'
+                                                                : 'bg-black/65 border-white/40'
                                                         }`}>
                                                             {isSelected && <Check size={12} className="text-white font-black" strokeWidth={3} />}
                                                         </div>
@@ -414,9 +569,9 @@ export default function GalleryView({
                                                 )}
                                             </div>
                                         </div>
-                                    </WindowedMediaCard>
-                                );
-                            })}
+                                    );
+                                })}
+                            </div>
                         </div>
 
                         {isLoadingMore && (
@@ -429,7 +584,12 @@ export default function GalleryView({
 
                 {/* Load More Button */}
                 {galleryHasMore && filteredImages.length > 0 && (
-                    <div ref={galleryLoaderRef} className="w-full flex items-center justify-center pt-6 pb-4">
+                    <div ref={galleryLoaderRef} className="w-full flex flex-col items-center justify-center gap-2 pt-6 pb-4">
+                        {displayTotalCount > filteredImages.length && (
+                            <span className="text-[11px] font-mono text-white/40 tabular-nums">
+                                Loaded {filteredImages.length} of {displayTotalCount}
+                            </span>
+                        )}
                         <button
                             type="button"
                             onClick={handleLoadMore}

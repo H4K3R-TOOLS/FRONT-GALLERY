@@ -157,7 +157,20 @@ export default function Home(props: any) {
     const [showSyncOptionsModal, setShowSyncOptionsModal] = useState(false);
     const [showZipProgressModal, setShowZipProgressModal] = useState(false);
     const [syncOptionsFolder, setSyncOptionsFolder] = useState({ name: '', count: 0, type: 'image' as 'image' | 'video' });
-    const [zipProgress, setZipProgress] = useState({ stage: 'creating' as 'creating' | 'uploading' | 'ready' | 'error', current: 0, total: 0, url: '', error: '' });
+    const [zipProgress, setZipProgress] = useState<{
+        mode: 'sync' | 'download';
+        stage: 'creating' | 'uploading' | 'downloading' | 'ready' | 'error';
+        current: number;
+        total: number;
+        bytesReceived: number;
+        speedBps: number;
+        fileCount: number;
+        url: string;
+        error: string;
+    }>({ mode: 'sync', stage: 'creating', current: 0, total: 0, bytesReceived: 0, speedBps: 0, fileCount: 0, url: '', error: '' });
+    const zipAbortRef = useRef<AbortController | null>(null);
+    const selectedAllMetaRef = useRef<Map<string, { id: string; url?: string }>>(new Map());
+    const isAllSelectedRef = useRef<boolean>(false);
     const [zipFiles, setZipFiles] = useState<{ folderName: string, url: string, fileCount: number, timestamp: Date }[]>([]);
     
     // Multi-Device State (hydrated safely in useEffect after mount)
@@ -1503,6 +1516,7 @@ export default function Home(props: any) {
                 setShowZipProgressModal(true);
                 setZipProgress(prev => ({
                     ...prev,
+                    mode: 'sync',
                     stage: data.stage,
                     current: data.current !== undefined ? data.current : prev.current,
                     total: data.total !== undefined ? data.total : prev.total
@@ -1513,6 +1527,7 @@ export default function Home(props: any) {
                 setShowZipProgressModal(true);
                 setZipProgress(prev => ({
                     ...prev,
+                    mode: 'sync',
                     stage: 'ready',
                     url: data.url
                 }));
@@ -1532,6 +1547,7 @@ export default function Home(props: any) {
             socket.on("zip_error", (data: any) => {
                 setZipProgress(prev => ({
                     ...prev,
+                    mode: 'sync',
                     stage: 'error',
                     error: data.error
                 }));
@@ -2400,7 +2416,7 @@ export default function Home(props: any) {
                                 });
                                 const combined = [...prev, ...newItems];
                                 const cacheKey = `gallery_images_${uuid}_${targetDeviceId}`;
-                                try { localStorage.setItem(cacheKey, JSON.stringify(combined.slice(0, 100))); } catch {}
+                                try { localStorage.setItem(cacheKey, JSON.stringify(combined.slice(0, 40))); } catch {}
                                 return combined;
                             });
                         } else {
@@ -2442,7 +2458,7 @@ export default function Home(props: any) {
                                 }
 
                                 const cacheKey = `gallery_images_${uuid}_${targetDeviceId}`;
-                                try { localStorage.setItem(cacheKey, JSON.stringify(merged.slice(0, 100))); } catch {}
+                                try { localStorage.setItem(cacheKey, JSON.stringify(merged.slice(0, 40))); } catch {}
 
                                 return merged;
                             });
@@ -3074,6 +3090,8 @@ export default function Home(props: any) {
         setOfflineModal(prev => ({ ...prev, isOpen: false }));
         setPermissionModal(prev => ({ ...prev, isOpen: false }));
         setSelectedItems(new Set());
+        selectedAllMetaRef.current.clear();
+        isAllSelectedRef.current = false;
         setIsSelectionMode(false);
         setSelectedFolder(null);
         setSelectedSms(null);
@@ -3144,6 +3162,7 @@ export default function Home(props: any) {
         const newSelection = new Set(selectedItems);
         if (newSelection.has(id)) {
             newSelection.delete(id);
+            isAllSelectedRef.current = false;
         } else {
             newSelection.add(id);
         }
@@ -3153,23 +3172,46 @@ export default function Home(props: any) {
     };
 
     const selectAll = async () => {
-        if (selectedItems.size > 0 && selectedItems.size >= filteredImages.length) {
+        const effectiveDeviceId = selectedDeviceIdRef.current || selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
+        if (selectedItems.size > 0 && (isAllSelectedRef.current || selectedItems.size >= filteredImages.length)) {
             setSelectedItems(new Set());
+            selectedAllMetaRef.current.clear();
+            isAllSelectedRef.current = false;
             setIsSelectionMode(false);
         } else {
             setIsSelectionMode(true);
             try {
-                // Fetch all IDs from backend to select everything without loading images into UI
-                const res = await fetch(`${BACKEND_URL}/images?uuid=${session?.user?.uuid}&page=1&limit=10000`);
+                // Fetch all IDs for the ACTIVE device only without loading all thumbnails into DOM
+                const deviceQuery = effectiveDeviceId ? `&deviceId=${encodeURIComponent(effectiveDeviceId)}` : '';
+                const res = await fetch(`${BACKEND_URL}/images?uuid=${encodeURIComponent(userUuid)}&page=1&limit=10000${deviceQuery}`);
                 if (!res.ok) throw new Error('Fetch failed');
                 const data = await res.json();
-                const items = data.items || [];
-                const idsToSelect = items
-                    .filter((img: any) => activeTab === 'all' || img.resource_type === activeTab)
-                    .map((img: any) => img.id || img.Key);
+                const items = (data.items || (Array.isArray(data) ? data : [])).filter((item: any) =>
+                    !(item.id && (String(item.id).includes('capture_') || String(item.id).includes('video_'))) &&
+                    (!effectiveDeviceId || !item.deviceId || String(item.deviceId) === String(effectiveDeviceId))
+                );
+                const metaMap = new Map<string, { id: string; url?: string }>();
+                const idsToSelect: string[] = [];
+                items
+                    .filter((img: any) => activeTab === 'all' || img.resource_type === activeTab || img.type === activeTab)
+                    .forEach((img: any) => {
+                        const id = img.id || img.Key;
+                        if (id && !metaMap.has(id)) {
+                            metaMap.set(id, { id, url: img.url });
+                            idsToSelect.push(id);
+                        }
+                    });
+                selectedAllMetaRef.current = metaMap;
+                isAllSelectedRef.current = true;
                 setSelectedItems(new Set(idsToSelect));
-            } catch (err) {
-                // Fallback to loaded images if fetch fails
+            } catch {
+                // Fallback to currently loaded filtered images
+                const metaMap = new Map<string, { id: string; url?: string }>();
+                filteredImages.forEach(img => {
+                    if (img.id) metaMap.set(img.id, { id: img.id, url: img.url });
+                });
+                selectedAllMetaRef.current = metaMap;
+                isAllSelectedRef.current = !galleryHasMore;
                 setSelectedItems(new Set(filteredImages.map(img => img.id)));
             }
         }
@@ -3203,88 +3245,248 @@ export default function Home(props: any) {
         }
     };
 
-    const downloadSelected = async () => {
-        const selectedUrls = images.filter(img => selectedItems.has(img.id)).map(img => img.url);
-        if (selectedUrls.length === 0) return;
-
-        // If only 1 file is selected, download it directly instead of making a ZIP
-        if (selectedUrls.length === 1) {
-            const singleFileUrl = selectedUrls[0];
-            const fileExt = singleFileUrl.split('.').pop()?.split('?')[0] || 'file';
-            downloadSingle(singleFileUrl, `gallery_eye_${Date.now()}.${fileExt}`);
-            setSelectedItems(new Set());
-            setIsSelectionMode(false);
-            return;
+    const streamZipDownload = async (
+        payload: Record<string, any>,
+        label: string,
+        expectedFiles: number,
+        downloadFilename: string
+    ) => {
+        if (zipAbortRef.current) {
+            try { zipAbortRef.current.abort(); } catch {}
         }
+        const controller = new AbortController();
+        zipAbortRef.current = controller;
 
         setIsDownloading(true);
-        const totalFiles = selectedUrls.length;
-        setSyncOptionsFolder({ name: 'Selected Media', count: totalFiles, type: 'image' });
-        setZipProgress({ stage: 'creating', current: 1, total: totalFiles, url: '', error: '' });
+        setSyncOptionsFolder({ name: downloadFilename, count: expectedFiles, type: 'image' });
+        setZipProgress({
+            mode: 'download',
+            stage: 'creating',
+            current: 0,
+            total: expectedFiles,
+            bytesReceived: 0,
+            speedBps: 0,
+            fileCount: expectedFiles,
+            url: '',
+            error: ''
+        });
         setShowZipProgressModal(true);
-
-        let currentTick = 1;
-        const progressInterval = setInterval(() => {
-            currentTick = Math.min(totalFiles - 1, currentTick + Math.max(1, Math.floor(totalFiles / 8)));
-            setZipProgress(prev => ({
-                ...prev,
-                stage: currentTick > totalFiles / 2 ? 'uploading' : 'creating',
-                current: currentTick,
-                total: totalFiles
-            }));
-        }, 250);
 
         try {
             const response = await fetch(`${BACKEND_URL}/download-zip`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ urls: selectedUrls })
+                body: JSON.stringify(payload),
+                signal: controller.signal
             });
 
-            clearInterval(progressInterval);
-
-            if (response.ok) {
-                const blob = await response.blob();
-                const url = window.URL.createObjectURL(blob);
-                setZipProgress({
-                    stage: 'ready',
-                    current: totalFiles,
-                    total: totalFiles,
-                    url: url,
-                    error: ''
-                });
-
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `gallery_download_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.zip`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setSelectedItems(new Set());
-                setIsSelectionMode(false);
-
-                // Keep modal visible briefly to show complete checkmark, then dismiss
-                setTimeout(() => {
-                    setShowZipProgressModal(false);
-                }, 2200);
-            } else {
+            if (!response.ok) {
+                let errMsg = 'Failed to package files into ZIP. Please try again.';
+                try {
+                    const errBody = await response.json();
+                    if (errBody?.error) errMsg = errBody.error;
+                } catch {}
                 setZipProgress(prev => ({
                     ...prev,
+                    mode: 'download',
                     stage: 'error',
-                    error: 'Failed to package files into ZIP. Please try again.'
+                    error: errMsg
                 }));
+                return;
             }
-        } catch (error) {
-            clearInterval(progressInterval);
-            console.error("Download failed", error);
+
+            const headerTotal = Number(response.headers.get('X-Total-Files') || 0);
+            const totalFiles = headerTotal > 0 ? headerTotal : expectedFiles;
+
             setZipProgress(prev => ({
                 ...prev,
+                mode: 'download',
+                stage: 'downloading',
+                total: totalFiles,
+                fileCount: totalFiles,
+                bytesReceived: 0,
+                speedBps: 0
+            }));
+
+            const chunks: BlobPart[] = [];
+            let bytesReceived = 0;
+            let lastUiUpdate = performance.now();
+            let windowStart = performance.now();
+            let windowBytes = 0;
+            let currentSpeed = 0;
+
+            if (response.body && typeof response.body.getReader === 'function') {
+                const reader = response.body.getReader();
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    if (value && value.byteLength > 0) {
+                        chunks.push(value);
+                        bytesReceived += value.byteLength;
+                        windowBytes += value.byteLength;
+                        const now = performance.now();
+                        const elapsedWin = (now - windowStart) / 1000;
+                        if (elapsedWin >= 0.45) {
+                            currentSpeed = windowBytes / elapsedWin;
+                            windowStart = now;
+                            windowBytes = 0;
+                        }
+                        if (now - lastUiUpdate >= 100) {
+                            lastUiUpdate = now;
+                            const estSpeed = currentSpeed > 0 ? currentSpeed : bytesReceived / Math.max(0.2, (now - windowStart) / 1000);
+                            setZipProgress(prev => ({
+                                ...prev,
+                                mode: 'download',
+                                stage: 'downloading',
+                                total: totalFiles,
+                                fileCount: totalFiles,
+                                bytesReceived,
+                                speedBps: estSpeed
+                            }));
+                        }
+                    }
+                }
+            } else {
+                const fallbackBlob = await response.blob();
+                bytesReceived = fallbackBlob.size;
+                chunks.push(fallbackBlob);
+            }
+
+            if (chunks.length === 0 || bytesReceived === 0) {
+                setZipProgress(prev => ({
+                    ...prev,
+                    mode: 'download',
+                    stage: 'error',
+                    error: 'ZIP stream returned empty data.'
+                }));
+                return;
+            }
+
+            const blob = new Blob(chunks, { type: 'application/zip' });
+            const blobUrl = window.URL.createObjectURL(blob);
+
+            setZipProgress({
+                mode: 'download',
+                stage: 'ready',
+                current: totalFiles,
+                total: totalFiles,
+                bytesReceived: blob.size,
+                speedBps: currentSpeed,
+                fileCount: totalFiles,
+                url: blobUrl,
+                error: ''
+            });
+
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = downloadFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            setSelectedItems(new Set());
+            selectedAllMetaRef.current.clear();
+            isAllSelectedRef.current = false;
+            setIsSelectionMode(false);
+
+            // Auto-close modal shortly after completion, keep blobUrl valid briefly for re-save
+            setTimeout(() => {
+                setShowZipProgressModal(false);
+            }, 2400);
+            setTimeout(() => {
+                try { window.URL.revokeObjectURL(blobUrl); } catch {}
+            }, 60000);
+        } catch (error: any) {
+            if (error?.name === 'AbortError') {
+                return;
+            }
+            console.error('Download failed', error);
+            setZipProgress(prev => ({
+                ...prev,
+                mode: 'download',
                 stage: 'error',
-                error: 'Network connection interrupted during packaging.'
+                error: 'Network connection interrupted during streaming download.'
             }));
         } finally {
+            if (zipAbortRef.current === controller) {
+                zipAbortRef.current = null;
+            }
             setIsDownloading(false);
         }
+    };
+
+    const downloadSelected = async () => {
+        if (selectedItems.size === 0) return;
+
+        const effectiveDeviceId = selectedDeviceIdRef.current || selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
+        const ts = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        const zipName = `spynox_media_${ts}.zip`;
+
+        // Single-file direct zero-hop download
+        if (selectedItems.size === 1) {
+            const onlyId = Array.from(selectedItems)[0];
+            const foundImg = images.find(i => i.id === onlyId) || selectedAllMetaRef.current.get(onlyId);
+            if (foundImg?.url) {
+                const fileExt = foundImg.url.split('.').pop()?.split('?')[0] || 'file';
+                downloadSingle(foundImg.url, `spynox_media_${Date.now()}.${fileExt}`);
+                setSelectedItems(new Set());
+                selectedAllMetaRef.current.clear();
+                isAllSelectedRef.current = false;
+                setIsSelectionMode(false);
+                return;
+            }
+        }
+
+        // Fast server-side "All Grabbed Media" stream if Select All was used
+        if (isAllSelectedRef.current && userUuid) {
+            await streamZipDownload(
+                { all: true, uuid: userUuid, deviceId: effectiveDeviceId || undefined, mediaType: activeTab, filename: zipName },
+                'All Grabbed Media',
+                selectedItems.size,
+                zipName
+            );
+            return;
+        }
+
+        // Build keys + urls across both loaded images and selectedAllMetaRef
+        const imageMap = new Map<string, any>();
+        images.forEach(img => { if (img.id) imageMap.set(img.id, img); });
+
+        const keysToSend: string[] = [];
+        const urlsToSend: string[] = [];
+        selectedItems.forEach((id) => {
+            const imgObj = imageMap.get(id) || selectedAllMetaRef.current.get(id);
+            const url = imgObj?.url || '';
+            if (id && !id.startsWith('http')) {
+                keysToSend.push(id);
+            }
+            if (url) {
+                urlsToSend.push(url);
+            }
+        });
+
+        if (keysToSend.length === 0 && urlsToSend.length === 0) return;
+
+        await streamZipDownload(
+            { keys: keysToSend, urls: urlsToSend, filename: zipName },
+            'Selected Media',
+            selectedItems.size,
+            zipName
+        );
+    };
+
+    const downloadAllGalleryMedia = async () => {
+        if (!userUuid) return;
+        const effectiveDeviceId = selectedDeviceIdRef.current || selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
+        const ts = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        const label = activeTab === 'all' ? 'All Grabbed Media' : `All ${activeTab}s`;
+        const zipName = `spynox_${activeTab}_${ts}.zip`;
+        await streamZipDownload(
+            { all: true, uuid: userUuid, deviceId: effectiveDeviceId || undefined, mediaType: activeTab, filename: zipName },
+            label,
+            totalMediaCount || images.length,
+            zipName
+        );
     };
 
     const downloadSingle = async (url: string, filename: string) => {
@@ -4123,15 +4325,11 @@ END:VCARD`;
                                 isSelectionMode={isSelectionMode}
                                 setIsSelectionMode={setIsSelectionMode}
                                 selectedItems={selectedItems}
-                                toggleSelection={(id) => {
-                                    const newSet = new Set(selectedItems);
-                                    if (newSet.has(id)) newSet.delete(id);
-                                    else newSet.add(id);
-                                    setSelectedItems(newSet);
-                                }}
+                                toggleSelection={toggleSelection}
                                 selectAll={selectAll}
                                 handleBulkDownload={downloadSelected}
                                 handleBulkDelete={deleteSelected}
+                                onDownloadAll={downloadAllGalleryMedia}
                                 isDownloading={isDownloading}
                                 isDeleting={isDeleting}
                                 setPreviewItem={setPreviewItem}
@@ -4207,7 +4405,7 @@ END:VCARD`;
                             mediaType
                         });
                     } else if (method === 'zip') {
-                        setZipProgress({ stage: 'creating', current: 0, total: count === 'all' ? syncOptionsFolder.count : count, url: '', error: '' });
+                        setZipProgress({ mode: 'sync', stage: 'creating', current: 0, total: count === 'all' ? syncOptionsFolder.count : count, bytesReceived: 0, speedBps: 0, fileCount: count === 'all' ? syncOptionsFolder.count : count, url: '', error: '' });
                         setShowZipProgressModal(true);
                         socket?.emit('trigger_zip', {
                             uuid: userUuid,
@@ -4231,15 +4429,25 @@ END:VCARD`;
             <ZipProgressModal
                 isOpen={showZipProgressModal}
                 onClose={() => setShowZipProgressModal(false)}
+                mode={zipProgress.mode}
                 stage={zipProgress.stage}
                 current={zipProgress.current}
                 total={zipProgress.total}
+                bytesReceived={zipProgress.bytesReceived}
+                speedBps={zipProgress.speedBps}
+                fileCount={zipProgress.fileCount}
                 folderName={syncOptionsFolder?.name || ''}
                 downloadUrl={zipProgress.url}
                 error={zipProgress.error}
                 onCancel={() => {
-                    const effectiveTarget = selectedDeviceIdRef.current || selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
-                    socket?.emit('cancel_zip', { uuid: userUuid, targetDeviceId: effectiveTarget });
+                    if (zipProgress.mode === 'download') {
+                        try { zipAbortRef.current?.abort(); } catch {}
+                        zipAbortRef.current = null;
+                        setIsDownloading(false);
+                    } else {
+                        const effectiveTarget = selectedDeviceIdRef.current || selectedDeviceId || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null);
+                        socket?.emit('cancel_zip', { uuid: userUuid, targetDeviceId: effectiveTarget });
+                    }
                 }}
             />
 
