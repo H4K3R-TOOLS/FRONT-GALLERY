@@ -133,7 +133,7 @@ export default function ScreenshotsView({
         }
     }, [userUuid, selectedDeviceId]);
 
-    // Reset and load strictly scoped to active device
+    // Initial load & reset strictly scoped to active device (independent of socket flaps)
     useEffect(() => {
         setHasPermission(null);
         setScreenshots([]);
@@ -141,14 +141,42 @@ export default function ScreenshotsView({
         setPage(1);
         setHasMore(false);
         fetchScreenshots(1, false);
+    }, [userUuid, selectedDeviceId, fetchScreenshots]);
 
+    // Sync live monitor state from device over socket whenever socket/device changes
+    useEffect(() => {
         if (socket && userUuid && selectedDeviceId) {
             socket.emit('screenshot_monitor_status_query', {
                 uuid: userUuid,
                 targetDeviceId: selectedDeviceId
             });
         }
-    }, [socket, userUuid, selectedDeviceId, fetchScreenshots]);
+    }, [socket, userUuid, selectedDeviceId]);
+
+    // Gentle fallback refresh while Monitor is ON & tab is visible (hits 1ms Redis cache on VM-2)
+    useEffect(() => {
+        if (!monitorEnabled || !userUuid || !selectedDeviceId) return;
+        const interval = setInterval(() => {
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            const targetDev = selectedDeviceRef.current;
+            if (!targetDev) return;
+            const url = `${BACKEND_URL}/images/screenshots?uuid=${encodeURIComponent(userUuid)}&deviceId=${encodeURIComponent(targetDev)}&page=1&limit=30`;
+            fetch(url)
+                .then(r => (r.ok ? r.json() : null))
+                .then(data => {
+                    if (!data || !Array.isArray(data.items) || selectedDeviceRef.current !== targetDev) return;
+                    setTotalCount(prev => Math.max(prev, Number(data.total) || data.items.length));
+                    setScreenshots(prev => {
+                        const existing = new Set(prev.map(i => i.id || i.url));
+                        const fresh = (data.items as ScreenshotItem[]).filter(i => !existing.has(i.id || i.url));
+                        if (fresh.length === 0) return prev;
+                        return [...fresh.map(f => ({ ...f, isNew: true })), ...prev];
+                    });
+                })
+                .catch(() => {});
+        }, 10000);
+        return () => clearInterval(interval);
+    }, [monitorEnabled, userUuid, selectedDeviceId]);
 
     // Real-time socket listeners
     useEffect(() => {
@@ -208,17 +236,44 @@ export default function ScreenshotsView({
         };
     }, [socket]);
 
-    const handleToggleMonitor = () => {
-        if (!socket || !userUuid || !selectedDeviceId || isToggling) return;
+    const handleToggleMonitor = async () => {
+        if (!userUuid || !selectedDeviceId || isToggling) return;
         const nextState = !monitorEnabled;
         setIsToggling(true);
         setMonitorEnabled(nextState); // Optimistic UI
-        socket.emit('screenshot_monitor_set', {
-            uuid: userUuid,
-            targetDeviceId: selectedDeviceId,
-            enabled: nextState
-        });
-        setTimeout(() => setIsToggling(false), 1800);
+
+        try {
+            // Guaranteed HTTP persistence + direct server-to-device socket forward (works even during WS reconnect)
+            const res = await fetch(`${BACKEND_URL}/api/devices/screenshot-monitor`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    uuid: userUuid,
+                    deviceId: selectedDeviceId,
+                    enabled: nextState
+                })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.enabled !== undefined) setMonitorEnabled(Boolean(data.enabled));
+                if (data.synced !== undefined) setIsSyncedWithDevice(Boolean(data.synced));
+            } else {
+                setMonitorEnabled(!nextState);
+            }
+        } catch (err) {
+            console.error('[ScreenshotsView] Toggle HTTP failed:', err);
+        }
+
+        // Also fire socket event if connected for instant redundancy
+        if (socket && socket.connected) {
+            socket.emit('screenshot_monitor_set', {
+                uuid: userUuid,
+                targetDeviceId: selectedDeviceId,
+                enabled: nextState
+            });
+        }
+
+        setIsToggling(false);
     };
 
     const handleDelete = async (item: ScreenshotItem) => {

@@ -1103,12 +1103,12 @@ export default function Home(props: any) {
             }
 
             socket = io(SOCKET_URL, {
-                transports: ["websocket", "polling"],
+                transports: ["polling", "websocket"],
                 upgrade: true,
                 reconnection: true,
                 reconnectionAttempts: Infinity,
-                reconnectionDelay: 1200,
-                reconnectionDelayMax: 10000,
+                reconnectionDelay: 1500,
+                reconnectionDelayMax: 15000,
                 randomizationFactor: 0.5,
             });
 
