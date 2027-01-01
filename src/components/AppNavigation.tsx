@@ -640,7 +640,6 @@ export default function AppNavigation({
 
     const tools: { id: string; label: string; icon: any; color: string; requiredPlan?: 'premium' | 'enterprise' }[] = [
         { id: 'gallery', label: 'Gallery', icon: ImageIcon, color: 'text-emerald-400' },
-        { id: 'screenshots', label: 'Screenshots', icon: Scan, color: 'text-sky-400' },
         { id: 'files', label: 'File Manager', icon: Folder, color: 'text-amber-400', requiredPlan: 'premium' },
         { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'premium' },
         { id: 'camera', label: 'Camera', icon: Camera, color: 'text-cyan-400', requiredPlan: 'premium' },
@@ -648,6 +647,7 @@ export default function AppNavigation({
         { id: 'audio', label: 'Microphone', icon: Mic, color: 'text-purple-400', requiredPlan: 'premium' },
         { id: 'location', label: 'Location', icon: MapPin, color: 'text-rose-400', requiredPlan: 'premium' },
         { id: 'flashlight', label: 'Flashlight', icon: Flashlight, color: 'text-amber-400' },
+        { id: 'screenshots', label: 'Screenshots', icon: Scan, color: 'text-orange-400' },
         { id: 'vibration', label: 'Vibration', icon: Vibrate, color: 'text-orange-400' },
         { id: 'wallpaper', label: 'Wallpaper', icon: Wallpaper, color: 'text-pink-400' },
         { id: 'contacts', label: 'Contacts', icon: Users, color: 'text-green-400', requiredPlan: 'premium' },

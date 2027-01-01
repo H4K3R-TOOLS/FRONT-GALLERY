@@ -8,10 +8,7 @@ import {
     Download,
     Trash2,
     AlertTriangle,
-    Radio,
-    PauseCircle,
     Clock,
-    Image as ImageIcon,
     Maximize2,
     Sparkles
 } from 'lucide-react';
@@ -301,85 +298,83 @@ export default function ScreenshotsView({
 
     if (!selectedDeviceId) {
         return (
-            <div className="w-full max-w-4xl mx-auto py-16 text-center">
-                <div className="clay-card p-10 rounded-3xl flex flex-col items-center gap-3">
-                    <div className="clay-icon-pod w-14 h-14 rounded-2xl flex items-center justify-center">
-                        <Scan className="w-7 h-7 text-sky-400/60" />
+            <div className="w-full max-w-4xl mx-auto py-12 sm:py-16 text-center">
+                <div className="clay-card p-8 sm:p-10 rounded-2xl border border-white/[0.08] flex flex-col items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/25 flex items-center justify-center">
+                        <Scan className="w-6 h-6 text-orange-400" />
                     </div>
-                    <h3 className="font-display text-base font-bold text-white">No Device Selected</h3>
-                    <p className="text-xs font-mono text-white/40">Select a device from the top bar to manage its Screenshot Monitor.</p>
+                    <h3 className="font-display text-base font-bold text-white tracking-tight">No Device Selected</h3>
+                    <p className="font-sans text-xs sm:text-[13px] text-white/45 max-w-xs leading-relaxed">
+                        Select a device from the top bar to view and control its screenshot monitor.
+                    </p>
                 </div>
             </div>
         );
     }
 
+    const isLive = monitorEnabled && (isSyncedWithDevice || isOnline);
+
     return (
-        <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-5 pb-24">
-            {/* ── Monitor Control Header Card ── */}
-            <div className="clay-card rounded-3xl p-4 sm:p-5 border border-white/[0.08]">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div className="w-full max-w-7xl mx-auto space-y-3.5 sm:space-y-4 pb-24">
+            {/* ── Compact Single-Row Monitor Header ── */}
+            <div className="clay-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-orange-500/20">
+                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                    {/* Left: Icon + Title + Inline Status */}
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <div
-                            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border transition-all duration-300 ${
+                            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-200 ${
                                 monitorEnabled
-                                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.28)]'
-                                    : 'bg-white/[0.04] border-white/10 text-white/50'
+                                    ? 'bg-orange-500/15 border-orange-500/35 text-orange-400 shadow-[0_0_16px_rgba(249,115,22,0.2)]'
+                                    : 'bg-white/[0.04] border-white/10 text-white/45'
                             }`}
                         >
-                            <Scan className="w-6 h-6" />
+                            <Scan className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                         </div>
 
                         <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                                <h2 className="font-display text-base sm:text-lg font-bold text-white tracking-tight">
-                                    Screenshot Monitor
+                            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                <h2 className="font-display text-sm sm:text-[15px] font-bold text-white leading-tight tracking-tight truncate">
+                                    Screenshots
                                 </h2>
                                 <span
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                                    className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold leading-none shrink-0 border ${
                                         monitorEnabled
-                                            ? isSyncedWithDevice || isOnline
-                                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                                            ? isLive
+                                                ? 'bg-orange-500/15 border-orange-500/35 text-orange-300'
                                                 : 'bg-amber-500/15 border-amber-500/30 text-amber-300'
                                             : 'bg-white/[0.05] border-white/10 text-white/45'
                                     }`}
                                 >
-                                    {monitorEnabled ? (
-                                        <>
-                                            <Radio className="w-3 h-3 animate-pulse" />
-                                            <span>{isSyncedWithDevice || isOnline ? 'Live Monitoring' : 'Queued (Offline)'}</span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <PauseCircle className="w-3 h-3" />
-                                            <span>Paused</span>
-                                        </>
-                                    )}
+                                    <span
+                                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                            monitorEnabled
+                                                ? isLive
+                                                    ? 'bg-emerald-400 animate-pulse'
+                                                    : 'bg-amber-400'
+                                                : 'bg-white/30'
+                                        }`}
+                                    />
+                                    <span>{monitorEnabled ? (isLive ? 'Live' : 'Queued') : 'Off'}</span>
                                 </span>
                             </div>
-                            <p className="text-[11px] font-mono text-white/40 mt-0.5 truncate">
-                                {deviceName ? `${deviceName} • ` : ''}Event-driven • Auto-loads latest screenshot
+                            <p className="text-[11px] sm:text-xs font-sans text-white/45 truncate leading-tight mt-0.5 tabular-nums">
+                                {deviceName || 'Active Device'} • {totalCount} saved
                             </p>
                         </div>
                     </div>
 
-                    {/* Controls: Count + Refresh + ON/OFF Toggle */}
-                    <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                        <div className="clay-capsule px-3 py-2 rounded-xl text-[11px] font-mono text-white/75 flex items-center gap-1.5 tabular-nums">
-                            <ImageIcon className="w-3.5 h-3.5 text-sky-400" />
-                            <span className="font-black text-white">{totalCount}</span>
-                        </div>
-
+                    {/* Right: Refresh + Orange ON/OFF Switch */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         <button
                             type="button"
                             onClick={() => fetchScreenshots(1, false)}
                             disabled={isLoading}
-                            className="clay-capsule w-9 h-9 rounded-xl flex items-center justify-center text-white/70 hover:text-white hover:border-sky-500/40 transition-colors cursor-pointer disabled:opacity-60"
+                            className="clay-capsule w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white/65 hover:text-orange-300 hover:border-orange-500/40 transition-colors cursor-pointer disabled:opacity-60"
                             title="Refresh Screenshots"
                         >
-                            {isLoading ? <SpynoxSpinner size="xs" tone="white" /> : <RefreshCw className="w-4 h-4" />}
+                            {isLoading ? <SpynoxSpinner size="xs" tone="orange" /> : <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
                         </button>
 
-                        {/* Tactile ON / OFF Switch */}
                         <button
                             type="button"
                             role="switch"
@@ -387,28 +382,30 @@ export default function ScreenshotsView({
                             aria-label="Toggle Screenshot Monitor"
                             disabled={isToggling}
                             onClick={handleToggleMonitor}
-                            className={`relative inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-2xl border transition-all duration-200 cursor-pointer select-none ${
+                            className={`relative inline-flex items-center gap-1.5 sm:gap-2 pl-2.5 pr-1.5 py-1 rounded-xl border transition-all duration-200 cursor-pointer select-none disabled:opacity-60 ${
                                 monitorEnabled
-                                    ? 'bg-emerald-500/20 border-emerald-500/45 shadow-[0_0_18px_rgba(16,185,129,0.28)]'
+                                    ? 'bg-orange-500/15 border-orange-500/40 shadow-[0_0_14px_rgba(249,115,22,0.22)]'
                                     : 'bg-[#0b0d12] border-white/10 hover:border-white/20'
                             }`}
                         >
                             <span
-                                className={`text-[11px] font-mono font-black uppercase tracking-wider w-7 text-center ${
-                                    monitorEnabled ? 'text-emerald-300' : 'text-white/45'
+                                className={`text-[11px] font-display font-bold uppercase tracking-wide w-6 text-center ${
+                                    monitorEnabled ? 'text-orange-300' : 'text-white/45'
                                 }`}
                             >
                                 {monitorEnabled ? 'ON' : 'OFF'}
                             </span>
                             <span
-                                className={`relative w-11 h-6 rounded-full transition-colors duration-200 flex items-center p-0.5 ${
-                                    monitorEnabled ? 'bg-emerald-500' : 'bg-white/15'
+                                className={`relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center p-0.5 ${
+                                    monitorEnabled
+                                        ? 'bg-gradient-to-r from-orange-500 to-amber-500'
+                                        : 'bg-white/15'
                                 }`}
                             >
                                 <motion.span
                                     layout
-                                    transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                                    className={`w-5 h-5 rounded-full bg-white shadow-md ${
+                                    transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+                                    className={`w-4 h-4 rounded-full bg-white shadow-sm ${
                                         monitorEnabled ? 'ml-auto' : 'ml-0'
                                     }`}
                                 />
@@ -419,8 +416,8 @@ export default function ScreenshotsView({
 
                 {/* Permission Warning (only if device explicitly reports missing Storage permission) */}
                 {hasPermission === false && (
-                    <div className="mt-3.5 px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2.5 text-xs font-mono text-amber-200">
-                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <div className="mt-2.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2 text-xs font-sans text-amber-200">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                         <span>Storage permission required on target device to detect new screenshots.</span>
                     </div>
                 )}
@@ -430,18 +427,31 @@ export default function ScreenshotsView({
             {isLoading && screenshots.length === 0 ? (
                 <MediaGridSkeleton count={6} />
             ) : !latestShot ? (
-                <div className="clay-card rounded-3xl p-10 sm:p-14 text-center flex flex-col items-center justify-center gap-3 min-h-[240px]">
-                    <div className="clay-icon-pod w-16 h-16 rounded-2xl flex items-center justify-center">
-                        <Scan className="w-8 h-8 text-sky-400/55" />
+                <div className="clay-card rounded-2xl p-7 sm:p-10 text-center border border-white/[0.08] flex flex-col items-center justify-center gap-3 min-h-[220px]">
+                    <div className="w-14 h-14 rounded-2xl bg-orange-500/12 border border-orange-500/25 flex items-center justify-center text-orange-400">
+                        <Scan className="w-7 h-7" />
                     </div>
-                    <h3 className="font-display text-sm sm:text-base font-bold text-white/80">
-                        {monitorEnabled ? 'Waiting for New Screenshots' : 'Screenshot Monitor is OFF'}
-                    </h3>
-                    <p className="text-xs font-mono text-white/40 max-w-sm leading-relaxed">
-                        {monitorEnabled
-                            ? 'Every new screenshot taken on the target device will appear here automatically in real time.'
-                            : 'Turn ON the monitor switch above — every new screenshot taken on the device will appear here automatically.'}
-                    </p>
+                    <div className="space-y-1">
+                        <h3 className="font-display text-sm sm:text-base font-bold text-white tracking-tight">
+                            {monitorEnabled ? 'Waiting for New Screenshots' : 'Screenshot Monitor is Off'}
+                        </h3>
+                        <p className="font-sans text-xs sm:text-[13px] text-white/50 max-w-xs sm:max-w-sm leading-relaxed mx-auto">
+                            {monitorEnabled
+                                ? 'New screenshots captured on this device will appear here automatically.'
+                                : 'Turn on the monitor to automatically capture and display the latest screenshots.'}
+                        </p>
+                    </div>
+                    {!monitorEnabled && (
+                        <button
+                            type="button"
+                            disabled={isToggling}
+                            onClick={handleToggleMonitor}
+                            className="clay-cta-button mt-1 px-5 py-2.5 rounded-xl text-xs font-display font-bold tracking-wide flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                        >
+                            {isToggling ? <SpynoxSpinner size="xs" tone="white" /> : <Scan className="w-3.5 h-3.5" />}
+                            <span>Turn On Monitor</span>
+                        </button>
+                    )}
                 </div>
             ) : (
                 <>
@@ -449,80 +459,73 @@ export default function ScreenshotsView({
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={latestShot.id}
-                            initial={{ opacity: 0, y: -8, scale: 0.99 }}
+                            initial={{ opacity: 0, y: -6, scale: 0.99 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                            className={`clay-card rounded-3xl p-3.5 sm:p-5 border transition-colors ${
+                            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className={`clay-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 border transition-colors ${
                                 latestShot.isNew
-                                    ? 'border-emerald-500/50 shadow-[0_0_28px_rgba(16,185,129,0.22)]'
+                                    ? 'border-orange-500/45 shadow-[0_0_24px_rgba(249,115,22,0.18)]'
                                     : 'border-white/[0.08]'
                             }`}
                         >
-                            <div className="flex flex-col md:flex-row gap-4 sm:gap-5 items-stretch">
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
                                 {/* Preview Frame */}
                                 <div
                                     onClick={() => setPreviewItem({ ...latestShot, resource_type: 'image' })}
-                                    className="relative w-full md:w-[360px] lg:w-[420px] aspect-[9/14] sm:aspect-[4/3] max-h-[420px] rounded-2xl overflow-hidden bg-[#0a0c10] border border-white/10 cursor-pointer group shrink-0"
+                                    className="md:col-span-5 lg:col-span-5 relative w-full h-[220px] sm:h-[260px] md:h-[290px] rounded-xl sm:rounded-2xl overflow-hidden bg-[#080a0e] border border-white/[0.08] cursor-pointer group"
                                 >
                                     <FastImage
                                         src={latestShot.url}
                                         alt={latestShot.name || 'Latest screenshot'}
-                                        className="w-full h-full object-contain bg-[#08090d] transition-transform duration-300 group-hover:scale-[1.02]"
+                                        className="w-full h-full object-contain bg-[#080a0e] transition-transform duration-300 group-hover:scale-[1.02]"
                                         width={720}
                                         height={720}
                                         priority
                                     />
-                                    <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/80 border border-white/15 flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
+                                    <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-sm border border-orange-500/40 flex items-center gap-1.5 text-[10px] font-sans font-semibold text-orange-300">
                                         {latestShot.isNew ? (
                                             <>
-                                                <Sparkles className="w-3 h-3 text-emerald-400" />
-                                                <span className="text-emerald-300">New Arrival</span>
+                                                <Sparkles className="w-3 h-3 text-orange-400" />
+                                                <span>New</span>
                                             </>
                                         ) : (
                                             <>
-                                                <Scan className="w-3 h-3 text-sky-400" />
-                                                <span>Latest Screenshot</span>
+                                                <Scan className="w-3 h-3 text-orange-400" />
+                                                <span>Latest</span>
                                             </>
                                         )}
                                     </div>
-                                    <div className="absolute bottom-2.5 right-2.5 p-2 rounded-xl bg-black/75 border border-white/15 text-white/80 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                                        <Maximize2 className="w-4 h-4" />
+                                    <div className="absolute bottom-2.5 right-2.5 p-1.5 sm:p-2 rounded-lg bg-black/75 border border-white/15 text-white/80 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                        <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                     </div>
                                 </div>
 
-                                {/* Metadata & Quick Actions */}
-                                <div className="flex-1 flex flex-col justify-between gap-4 py-1 min-w-0">
-                                    <div className="space-y-2.5 min-w-0">
-                                        <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-lg">
-                                            <Clock className="w-3.5 h-3.5" />
-                                            <span>{formatRelativeTime(latestShot.created_at)}</span>
+                                {/* Details + Actions */}
+                                <div className="md:col-span-7 lg:col-span-7 flex flex-col justify-between gap-3.5 min-w-0 py-0.5">
+                                    <div className="space-y-2 min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-semibold text-orange-300 bg-orange-500/10 border border-orange-500/25 px-2.5 py-1 rounded-lg tabular-nums">
+                                                <Clock className="w-3 h-3" />
+                                                <span>{formatRelativeTime(latestShot.created_at)}</span>
+                                            </span>
                                         </div>
 
-                                        <h3 className="font-display text-sm sm:text-base font-bold text-white break-all">
+                                        <h3 className="font-display text-sm sm:text-base font-bold text-white truncate tracking-tight">
                                             {latestShot.name || 'Latest Screenshot'}
                                         </h3>
 
-                                        <p className="text-xs font-mono text-white/40">
-                                            Captured: {latestShot.created_at ? new Date(latestShot.created_at).toLocaleString() : '—'}
+                                        <p className="text-xs font-sans text-white/45 tabular-nums">
+                                            Captured {latestShot.created_at ? new Date(latestShot.created_at).toLocaleString() : '—'}
                                         </p>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPreviewItem({ ...latestShot, resource_type: 'image' })}
-                                            className="clay-capsule px-4 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-white hover:text-sky-300 hover:border-sky-500/40 flex items-center gap-2 cursor-pointer"
-                                        >
-                                            <Maximize2 className="w-3.5 h-3.5" />
-                                            <span>View Full</span>
-                                        </button>
-
+                                    <div className="flex items-center gap-2 sm:gap-2.5 pt-1">
                                         {onQuickDownload && (
                                             <button
                                                 type="button"
                                                 disabled={downloadingUrl === latestShot.url}
                                                 onClick={() => onQuickDownload(latestShot)}
-                                                className="clay-cta-button px-4 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                                                className="clay-cta-button flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-display font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                                             >
                                                 {downloadingUrl === latestShot.url ? (
                                                     <SpynoxSpinner size="xs" tone="white" />
@@ -535,16 +538,26 @@ export default function ScreenshotsView({
 
                                         <button
                                             type="button"
+                                            onClick={() => setPreviewItem({ ...latestShot, resource_type: 'image' })}
+                                            className="clay-capsule flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-display font-semibold text-white/90 hover:text-orange-300 hover:border-orange-500/35 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                        >
+                                            <Maximize2 className="w-3.5 h-3.5" />
+                                            <span>View Full</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
                                             disabled={deletingId === latestShot.id}
                                             onClick={() => handleDelete(latestShot)}
-                                            className="clay-card-error px-3.5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase text-red-300 hover:text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                            className="clay-card-error px-3 sm:px-3.5 py-2.5 rounded-xl text-xs font-display font-semibold text-red-300 hover:text-white flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
+                                            title="Delete screenshot"
                                         >
                                             {deletingId === latestShot.id ? (
                                                 <SpynoxSpinner size="xs" tone="rose" />
                                             ) : (
                                                 <Trash2 className="w-3.5 h-3.5" />
                                             )}
-                                            <span>Delete</span>
+                                            <span className="hidden sm:inline">Delete</span>
                                         </button>
                                     </div>
                                 </div>
@@ -554,24 +567,24 @@ export default function ScreenshotsView({
 
                     {/* ── Previous Screenshots Grid ── */}
                     {historyShots.length > 0 && (
-                        <div className="space-y-3 pt-1">
-                            <div className="flex items-center justify-between px-1">
-                                <h4 className="font-display text-xs font-bold uppercase tracking-widest text-white/55">
-                                    Recent History
+                        <div className="space-y-2.5 sm:space-y-3 pt-1">
+                            <div className="flex items-center justify-between px-0.5">
+                                <h4 className="font-display text-xs sm:text-[13px] font-bold text-white/80 tracking-tight">
+                                    Recent Captures
                                 </h4>
-                                <span className="text-[11px] font-mono text-white/35 tabular-nums">
-                                    {historyShots.length} shown
+                                <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-[11px] font-sans font-semibold text-orange-300 tabular-nums">
+                                    {historyShots.length} items
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
                                 {historyShots.map((shot) => (
                                     <div
                                         key={shot.id}
                                         onClick={() => setPreviewItem({ ...shot, resource_type: 'image' })}
-                                        className="clay-capsule relative aspect-square rounded-2xl overflow-hidden cursor-pointer group p-1 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+                                        className="clay-capsule relative aspect-[4/5] sm:aspect-square rounded-2xl overflow-hidden cursor-pointer group p-1 border border-white/[0.06] hover:border-orange-500/35 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                                     >
-                                        <div className="w-full h-full rounded-[0.85rem] overflow-hidden relative bg-[#0a0c10]">
+                                        <div className="w-full h-full rounded-[0.8rem] overflow-hidden relative bg-[#080a0e]">
                                             <FastImage
                                                 src={shot.url}
                                                 alt={shot.name || 'Screenshot'}
@@ -579,7 +592,7 @@ export default function ScreenshotsView({
                                                 width={320}
                                                 height={320}
                                             />
-                                            <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/80 border border-white/10 text-[9px] font-mono font-bold text-white/80 pointer-events-none">
+                                            <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-sans font-medium text-white/85 pointer-events-none tabular-nums">
                                                 {formatRelativeTime(shot.created_at)}
                                             </div>
                                             <div className="absolute top-2 right-2 flex items-center gap-1.5 z-10">
@@ -591,7 +604,7 @@ export default function ScreenshotsView({
                                                             onQuickDownload(shot);
                                                         }}
                                                         disabled={downloadingUrl === shot.url}
-                                                        className="w-7 h-7 rounded-lg bg-black/80 border border-white/15 flex items-center justify-center text-white/85 hover:text-sky-300 transition-colors cursor-pointer"
+                                                        className="w-7 h-7 rounded-lg bg-black/80 border border-white/15 flex items-center justify-center text-white/85 hover:text-orange-300 transition-colors cursor-pointer"
                                                         title="Download screenshot"
                                                     >
                                                         {downloadingUrl === shot.url ? (
@@ -627,12 +640,12 @@ export default function ScreenshotsView({
 
                     {/* ── Load More ── */}
                     {hasMore && (
-                        <div className="flex justify-center pt-4">
+                        <div className="flex justify-center pt-3">
                             <button
                                 type="button"
                                 onClick={() => fetchScreenshots(page + 1, true)}
                                 disabled={isLoadingMore}
-                                className="clay-cta-button px-8 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm uppercase tracking-widest flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+                                className="clay-cta-button px-7 py-2.5 rounded-xl font-display font-bold text-xs sm:text-sm tracking-wide flex items-center gap-2 disabled:opacity-60 cursor-pointer"
                             >
                                 {isLoadingMore ? (
                                     <>
@@ -640,7 +653,7 @@ export default function ScreenshotsView({
                                         <span>Loading...</span>
                                     </>
                                 ) : (
-                                    <span>Load More Screenshots</span>
+                                    <span>Load More</span>
                                 )}
                             </button>
                         </div>
