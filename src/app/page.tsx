@@ -45,6 +45,7 @@ const ZipProgressModal = dynamic(() => import("@/components/ZipProgressModal"), 
 const CustomAlertModal = dynamic(() => import("@/components/CustomAlertModal"), { ssr: false });
 const ConfirmDeleteModal = dynamic(() => import("@/components/ConfirmDeleteModal"), { ssr: false });
 const QuickTutorial = dynamic(() => import("@/components/QuickTutorial"), { ssr: false });
+const ScreenshotsView = dynamic(() => import("@/components/views/ScreenshotsView"), { ssr: false });
 import { DeviceOfflineModal, DevicePermissionModal } from "@/components/DeviceActionModals";
 
 let socket: any = null;
@@ -84,7 +85,7 @@ interface HomeProps {
     initialTool?: string | null;
 }
 
-export type ToolType = 'gallery' | 'files' | 'wavoice' | 'sms' | 'contacts' | 'calllogs' | 'torch' | 'flashlight' | 'vibration' | 'wallpaper' | 'camera' | 'screen' | 'notifications' | 'audio' | 'location' | 'device_info' | 'accounts';
+export type ToolType = 'gallery' | 'screenshots' | 'files' | 'wavoice' | 'sms' | 'contacts' | 'calllogs' | 'torch' | 'flashlight' | 'vibration' | 'wallpaper' | 'camera' | 'screen' | 'notifications' | 'audio' | 'location' | 'device_info' | 'accounts';
 
 const normalizeTool = (raw: string | null | undefined): ToolType | null => {
     if (!raw) return null;
@@ -92,13 +93,14 @@ const normalizeTool = (raw: string | null | undefined): ToolType | null => {
     if (clean === 'voice' || clean === 'mic' || clean === 'microphone') return 'audio';
     if (clean === 'torch') return 'flashlight';
     if (clean === 'filemanager' || clean === 'file' || clean === 'explorer' || clean === 'files') return 'files';
+    if (clean === 'screenshots' || clean === 'screenshot-monitor' || clean === 'screenshot_monitor') return 'screenshots';
     if (clean === 'screen' || clean === 'mirror' || clean === 'screenshot' || clean === 'display') return 'screen';
     if (clean === 'wavoice' || clean === 'whatsapp-voice' || clean === 'whatsappvoice' || clean === 'whatsapp' || clean === 'wa-voice') return 'wavoice';
     if (clean === 'wallpaper' || clean === 'wallpapers' || clean === 'background') return 'wallpaper';
     if (clean === 'device-info' || clean === 'deviceinfo' || clean === 'specs') return 'device_info';
     if (clean === 'account' || clean === 'accounts' || clean === 'sim') return 'accounts';
     if (clean === 'calllogs' || clean === 'call-logs' || clean === 'call_logs' || clean === 'calls') return 'calllogs';
-    if (['gallery', 'files', 'wavoice', 'sms', 'contacts', 'calllogs', 'flashlight', 'vibration', 'wallpaper', 'camera', 'screen', 'notifications', 'audio', 'location', 'device_info', 'accounts'].includes(clean)) {
+    if (['gallery', 'screenshots', 'files', 'wavoice', 'sms', 'contacts', 'calllogs', 'flashlight', 'vibration', 'wallpaper', 'camera', 'screen', 'notifications', 'audio', 'location', 'device_info', 'accounts'].includes(clean)) {
         return clean as any;
     }
     return null;
@@ -3988,6 +3990,27 @@ END:VCARD`;
                         selectedDeviceId={selectedDeviceId}
                         cameraError={cameraError}
                         onDismissCameraError={() => setCameraError(null)}
+                    />
+                );
+            }
+            case 'screenshots': {
+                const effectiveTargetDevice = selectedDeviceId || selectedDeviceIdRef.current || (typeof window !== 'undefined' ? localStorage.getItem('selectedDeviceId') : null) || (devices.length > 0 ? String(devices[0].deviceId || devices[0].id || devices[0]._id) : null);
+                const targetDevObj = devices.find(d => String(d.deviceId || d.id || d._id) === String(effectiveTargetDevice));
+                const isOnline = !!targetDevObj?.online;
+                const devName = targetDevObj ? getCleanDeviceName(targetDevObj) : undefined;
+                return (
+                    <ScreenshotsView
+                        socket={socket}
+                        userUuid={userUuid}
+                        selectedDeviceId={effectiveTargetDevice}
+                        isOnline={isOnline}
+                        deviceName={devName}
+                        initialMonitorEnabled={Boolean(targetDevObj?.screenshotMonitorEnabled)}
+                        setPreviewItem={setPreviewItem}
+                        onQuickDownload={(item: any) => {
+                            downloadSingle(item.url, item.name || `screenshot_${Date.now()}.jpg`);
+                        }}
+                        downloadingUrl={downloadingUrl}
                     />
                 );
             }

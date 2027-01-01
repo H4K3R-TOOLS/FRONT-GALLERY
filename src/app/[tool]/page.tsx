@@ -15,6 +15,7 @@ export default async function ToolPage({ params }: PageProps) {
         : (rawTool === 'wavoice' || rawTool === 'whatsapp-voice' || rawTool === 'whatsappvoice' || rawTool === 'whatsapp' || rawTool === 'wa-voice') ? 'wavoice'
         : (rawTool === 'wallpaper' || rawTool === 'wallpapers' || rawTool === 'background') ? 'wallpaper'
         : (rawTool === 'device-info' || rawTool === 'deviceinfo' || rawTool === 'specs') ? 'device_info'
+        : (rawTool === 'screenshots' || rawTool === 'screenshot-monitor' || rawTool === 'screenshot_monitor') ? 'screenshots'
         : (rawTool === 'account' || rawTool === 'accounts' || rawTool === 'sim') ? 'accounts'
         : rawTool;
 

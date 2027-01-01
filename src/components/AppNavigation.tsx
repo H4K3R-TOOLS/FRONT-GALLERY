@@ -8,7 +8,7 @@ import {
     LogOut, ChevronDown, Check, Zap, Crown, Image as ImageIcon, Package, Trash2, CheckCircle2, Circle,
     Building2, X, Shield, ShieldCheck, ShieldX, Clock, Hash, Wifi, WifiOff, RefreshCw, AlertCircle, MapPin,
     Radio, Activity, ExternalLink, ArrowUpRight, Folder, Edit3, Monitor, MessageCircle, Lock, Wallpaper,
-    Cpu, Mail, PhoneCall, Ban, Loader2, KeyRound, Phone, AppWindow, Accessibility, HardDrive, Cloud
+    Cpu, Mail, PhoneCall, Ban, Loader2, KeyRound, Phone, AppWindow, Accessibility, HardDrive, Cloud, Scan
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -640,6 +640,7 @@ export default function AppNavigation({
 
     const tools: { id: string; label: string; icon: any; color: string; requiredPlan?: 'premium' | 'enterprise' }[] = [
         { id: 'gallery', label: 'Gallery', icon: ImageIcon, color: 'text-emerald-400' },
+        { id: 'screenshots', label: 'Screenshots', icon: Scan, color: 'text-sky-400' },
         { id: 'files', label: 'File Manager', icon: Folder, color: 'text-amber-400', requiredPlan: 'premium' },
         { id: 'wavoice', label: 'WA Voices', icon: MessageCircle, color: 'text-[#25D366]', requiredPlan: 'premium' },
         { id: 'camera', label: 'Camera', icon: Camera, color: 'text-cyan-400', requiredPlan: 'premium' },
